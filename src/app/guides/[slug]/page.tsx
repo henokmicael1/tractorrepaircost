@@ -79,7 +79,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           ) : (
             <>
               <p className="mt-1 font-display text-[40px] leading-none font-extrabold tabular-nums">{money(stats.median)}</p>
-              <p className="mt-2 text-[16px] leading-6">{stats.p25 && stats.p75 ? `Most owners paid ${money(stats.p25)} to ${money(stats.p75)}. ` : ""}The full range is ${money(stats.low)} to ${money(stats.high)} across ${stats.count} prices. <Link className="font-semibold text-brand-700 underline" href={`/repairs/${slug}`}>See every price</Link>.</p>
+              <p className="mt-2 text-[16px] leading-6">{stats.p25 && stats.p75 ? `Most owners paid ${money(stats.p25)} to ${money(stats.p75)}. ` : ""}The full range is {money(stats.low)} to {money(stats.high)} across {stats.count} prices. <Link className="font-semibold text-brand-700 underline" href={`/repairs/${slug}`}>See every price</Link>.</p>
             </>
           )}
         </section>
@@ -94,7 +94,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           </section>
           <section>
             <h2 className="font-display text-[24px] font-semibold">What owners paid</h2>
-            <p className="mt-2">{costIntro(guide.subject, stats) || "We do not have whole-job prices for this repair yet."}</p>
+            <p className="mt-2">{costIntro(guide.subject, stats).replace(/ Models named in these prices include [^.]*\./, "") || "We do not have whole-job prices for this repair yet."}</p>
             {brandSentence(facts, guide.subject) ? <p className="mt-2">{brandSentence(facts, guide.subject)}</p> : null}
             {partsSentence(facts) ? <p className="mt-2">{partsSentence(facts)}</p> : null}
             {facts.examples.length > 0 ? (

@@ -47,10 +47,6 @@ export const guides: Guide[] = [
         question: "Can I keep driving with a slipping clutch?",
         answer: "A slipping clutch usually gets worse, and the heat can damage the flywheel, which can make the repair cost more. If it only slips under heavy load, avoid heavy work and have it looked at soon.",
       },
-      {
-        question: "Why is labor so much of a clutch bill?",
-        answer: "On many tractors the engine and transmission are separated to reach the clutch. Taking the tractor apart takes much more time than fitting the parts.",
-      },
     ],
   },
   {
@@ -73,7 +69,7 @@ export const guides: Guide[] = [
       "The biggest swing is what is actually wrong. A linkage adjustment or a clogged filter is a small job. A worn pump or motor is a large one, often with the tractor split and parts rebuilt or replaced. Owners in our data reported both kinds of job, and the posts do not always say which, so the range is wide. A diagnosis first is worth paying for.",
     ],
     diy: [
-      "Checking the fluid and changing the fluid and filter as your manual says is a job many owners do themselves. Opening up the pump or motor is specialist work that needs clean conditions and the right tools, so most owners leave it to a shop.",
+      "Checking the fluid level, and changing the fluid and filter as your manual says, is something many owners do themselves. Opening up the pump or motor is specialist work that needs clean conditions and the right tools, so most owners leave it to a shop.",
     ],
     faq: [
       {
