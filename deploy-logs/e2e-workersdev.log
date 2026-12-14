@@ -1,0 +1,58 @@
+pass no overflow / @ 375 0
+pass no overflow /kubota/clutch-replacement @ 375 0
+pass no overflow /check @ 375 0
+pass no overflow /add @ 375 0
+pass no overflow / @ 768 0
+pass no overflow /kubota/clutch-replacement @ 768 0
+pass no overflow /check @ 768 0
+pass no overflow /add @ 768 0
+pass no overflow / @ 1024 0
+pass no overflow /kubota/clutch-replacement @ 1024 0
+pass no overflow /check @ 1024 0
+pass no overflow /add @ 1024 0
+pass no overflow / @ 1280 0
+pass no overflow /kubota/clutch-replacement @ 1280 0
+pass no overflow /check @ 1280 0
+pass no overflow /add @ 1280 0
+pass home chip Kubota clutch 
+pass home chip Hydraulic reseal 
+pass home chip HST 
+pass nav repairs 
+pass brand page 
+pass repair page 
+pass paid quoted legend 
+pass source button 
+pass report problem icon 
+pass price in title 
+pass one h1 
+pass faq and breadcrumb json 
+pass indexed clutch page 
+pass all brands page 
+pass quote above range 
+pass thin check note 
+pass shop questions 
+pass quote near typical 
+pass quote below range 
+pass search injecter 
+pass search hst 
+pass search jd 
+pass search no result 
+pass search model number 
+pass model page 
+pass labor rates 
+pass share image 
+pass privacy 
+pass methodology 
+pass 404 
+pass share redirects 
+pass mobile menu 
+FAIL suite crashed TimeoutError: locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('form[action=\'/api/submissions\'] button[type=submit], form[action=\'/api/submissions\'] button').first()
+
+
+48 passed, 1 failed
+ - suite crashed TimeoutError: locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('form[action=\'/api/submissions\'] button[type=submit], form[action=\'/api/submissions\'] button').first()
+

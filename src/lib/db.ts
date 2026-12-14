@@ -1,11 +1,11 @@
-import { d1Schema, toSqlite } from "./sqlite";
+import { toSqlite } from "./sqlite";
 
 type Query = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
 
 type D1Prepared = { all: () => Promise<{ results?: Record<string, unknown>[] }>; run: () => Promise<unknown> };
 type D1Database = { prepare: (query: string) => { bind: (...values: unknown[]) => D1Prepared }; exec: (query: string) => Promise<unknown> };
 
-const runtime = globalThis as unknown as { __trcSchema?: Promise<void>; __trcAdmin?: string; __cfBeacon?: string };
+const runtime = globalThis as unknown as { __trcAdmin?: string; __cfBeacon?: string };
 
 /** Copy Worker secrets into the process and return D1 when this request is on Cloudflare. */
 export async function primeWorker(): Promise<D1Database | null> {
@@ -22,16 +22,8 @@ export async function primeWorker(): Promise<D1Database | null> {
   if (beacon) runtime.__cfBeacon = beacon;
   const database = env?.DB;
   if (!database) return null;
-  runtime.__trcSchema ??= applyD1Schema(database);
-  await runtime.__trcSchema;
+  // The schema comes from migrations/d1 (wrangler d1 migrations apply). Never cache a promise across requests in a Worker.
   return database;
-}
-
-async function applyD1Schema(database: D1Database): Promise<void> {
-  const statements = d1Schema.split(";").map((statement) => statement.trim()).filter((statement) => statement.length > 0);
-  for (const statement of statements) {
-    await database.prepare(statement).run();
-  }
 }
 
 function bindValue(value: unknown): unknown {

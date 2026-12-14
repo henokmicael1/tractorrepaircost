@@ -1,0 +1,67 @@
+pass no overflow / @ 375 0
+pass no overflow /kubota/clutch-replacement @ 375 0
+pass no overflow /check @ 375 0
+pass no overflow /add @ 375 0
+pass no overflow / @ 768 0
+pass no overflow /kubota/clutch-replacement @ 768 0
+pass no overflow /check @ 768 0
+pass no overflow /add @ 768 0
+pass no overflow / @ 1024 0
+pass no overflow /kubota/clutch-replacement @ 1024 0
+pass no overflow /check @ 1024 0
+pass no overflow /add @ 1024 0
+pass no overflow / @ 1280 0
+pass no overflow /kubota/clutch-replacement @ 1280 0
+pass no overflow /check @ 1280 0
+pass no overflow /add @ 1280 0
+pass home chip Kubota clutch 
+pass home chip Hydraulic reseal 
+pass home chip HST 
+pass nav repairs 
+pass brand page 
+pass repair page 
+pass paid quoted legend 
+pass source button 
+pass report problem icon 
+pass price in title 
+pass one h1 
+pass faq and breadcrumb json 
+pass indexed clutch page 
+FAIL all brands page 
+pass quote above range 
+pass thin check note 
+pass shop questions 
+FAIL quote near typical 
+pass quote below range 
+pass search injecter 
+FAIL search hst 
+pass search jd 
+pass search no result 
+FAIL search model number 
+pass model page 
+FAIL labor rates 
+pass share image 
+FAIL privacy 
+FAIL methodology 
+FAIL 404 
+pass share redirects 
+FAIL mobile menu 
+FAIL suite crashed TimeoutError: locator.selectOption: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('select[name=repair]')
+
+
+39 passed, 10 failed
+ - all brands page 
+ - quote near typical 
+ - search hst 
+ - search model number 
+ - labor rates 
+ - privacy 
+ - methodology 
+ - 404 
+ - mobile menu 
+ - suite crashed TimeoutError: locator.selectOption: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('select[name=repair]')
+
