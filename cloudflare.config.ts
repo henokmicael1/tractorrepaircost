@@ -15,6 +15,7 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       DB: bindings.d1({ name: "tractor-repair-cost", id: "3286ead3-31d9-4da1-8d03-fbbf59447a15" }),
       TRACTOR_REPAIR_ADMIN_TOKEN: bindings.secret(),
+      CF_BEACON_TOKEN: bindings.secret(),
     },
   }),
 });

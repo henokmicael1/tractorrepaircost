@@ -2,11 +2,12 @@ export type BrandContent = {
   slug: string;
   name: string;
   tractorDataUrl: string;
+  aliases?: string[];
 };
 
 export const brandContent: BrandContent[] = [
   { slug: "kubota", name: "Kubota", tractorDataUrl: "https://www.tractordata.com/farm-tractors/tractor-brands/kubota/kubota-tractors.html" },
-  { slug: "john-deere", name: "John Deere", tractorDataUrl: "https://www.tractordata.com/farm-tractors/tractor-brands/johndeere/johndeere-tractors.html" },
+  { slug: "john-deere", name: "John Deere", tractorDataUrl: "https://www.tractordata.com/farm-tractors/tractor-brands/johndeere/johndeere-tractors.html", aliases: ["jd", "deere"] },
   { slug: "new-holland", name: "New Holland", tractorDataUrl: "https://www.tractordata.com/farm-tractors/tractor-brands/newholland/newholland-tractors.html" },
   { slug: "kioti", name: "Kioti", tractorDataUrl: "https://www.tractordata.com/farm-tractors/tractor-brands/kioti/kioti-tractors.html" },
   { slug: "massey-ferguson", name: "Massey Ferguson", tractorDataUrl: "https://www.tractordata.com/farm-tractors/tractor-brands/masseyferguson/masseyferguson-tractors.html" },

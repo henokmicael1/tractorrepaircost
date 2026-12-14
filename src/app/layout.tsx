@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Inter, Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
 import { site, siteOrigin } from "@/config";
 import { brandContent } from "../../content/brands";
 import { repairContent } from "../../content/repairs";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { primeWorker } from "@/lib/db";
 import "./globals.css";
 
 const sans = Inter({
@@ -46,13 +48,19 @@ export const viewport: Viewport = {
 
 const searchItems = [
   ...repairContent.map((repair) => ({ kind: "repair" as const, label: repair.name, href: `/repairs/${repair.slug}`, aliases: repair.aliases })),
-  ...brandContent.map((brand) => ({ kind: "brand" as const, label: brand.name, href: `/${brand.slug}`, aliases: [brand.slug] })),
+  ...brandContent.map((brand) => ({ kind: "brand" as const, label: brand.name, href: `/${brand.slug}`, aliases: [brand.slug, ...(brand.aliases ?? [])] })),
 ];
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  await primeWorker();
+  const beacon = (process.env.CF_BEACON_TOKEN ?? (globalThis as { __cfBeacon?: string }).__cfBeacon ?? "").trim();
+  const beaconToken = /^[A-Za-z0-9_-]{8,80}$/.test(beacon) ? beacon : "";
   return (
     <html lang="en" className={`${sans.variable} ${display.variable} ${serif.variable}`}>
       <body className="min-h-dvh bg-paper text-ink antialiased">
+        {beaconToken ? (
+          <Script src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: beaconToken })} strategy="afterInteractive" />
+        ) : null}
         <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-card focus:px-3 focus:py-2">
           Skip to content
         </a>

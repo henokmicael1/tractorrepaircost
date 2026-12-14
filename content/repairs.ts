@@ -54,7 +54,7 @@ export const repairContent: RepairContent[] = [
   {
     slug: "injectors",
     name: "Injectors",
-    aliases: ["injector", "injection pump", "fuel injection"],
+    aliases: ["injector", "injecter", "injection pump", "fuel injection"],
     shortDescription: "What owners paid for injector and injection-pump work.",
     whatChangesPrice: [
       "One injector versus a full set, or the injection pump itself.",

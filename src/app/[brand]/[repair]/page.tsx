@@ -4,13 +4,13 @@ import { site, siteOrigin } from "@/config";
 import { RepairScreen } from "@/components/repair-screen";
 import { brandContentBySlug } from "../../../../content/brands";
 import { repairContentBySlug } from "../../../../content/repairs";
-import { money } from "@/lib/format";
 import { byBrandRepair, byRepair, indexableRepair, knownRepair, prepared, prices, repairSiblings } from "@/lib/assemble";
 import type { PriceQuery } from "@/lib/filters";
-import { headlinePrices, percentile, roundStat, statPrice, tierFor } from "@/lib/stats";
+import { headlinePrices, statPrice, tierFor } from "@/lib/stats";
+import { priceMeta } from "@/lib/seo";
 
 const slugPattern = /^[a-z0-9-]{1,80}$/;
-const reserved = new Set(["repairs", "check", "add", "methodology", "about", "shops", "admin", "api", "privacy", "brands", "share"]);
+const reserved = new Set(["repairs", "check", "add", "methodology", "about", "shops", "admin", "api", "privacy", "brands", "share", "labor-rates"]);
 
 export async function generateMetadata({ params }: { params: Promise<{ brand: string; repair: string }> }): Promise<Metadata> {
   const { brand, repair } = await params;
@@ -20,16 +20,14 @@ export async function generateMetadata({ params }: { params: Promise<{ brand: st
   if (!info || !brandName || reserved.has(brand)) return { title: "Repair prices" };
   const rows = headlinePrices(byBrandRepair(all, brand, repair)).rows.map(statPrice).sort((a, b) => a - b);
   const tier = tierFor(rows.length);
-  const title = `${brandName} ${info.name.toLowerCase()} cost: real prices owners paid`;
-  const description = rows.length < 5 || tier === "few" || tier === "too-few" || tier === "none"
-    ? `Prices for a ${brandName} ${info.name.toLowerCase()}. Each price links to its source.`
-    : `${rows.length} prices for a ${brandName} ${info.name.toLowerCase()}. ${tier === "early" ? "Early estimate" : "Typical"}: ${money(roundStat(rows[Math.floor((rows.length - 1) / 2)] ?? 0))}. Most owners paid ${money(roundStat(rows.length >= 10 ? percentile(rows, 0.25) : rows[0] ?? 0))} to ${money(roundStat(rows.length >= 10 ? percentile(rows, 0.75) : rows[rows.length - 1] ?? 0))}. Each price links to its source.`;
+  const meta = priceMeta(`${brandName} ${info.name.toLowerCase()}`, rows, tier);
   return {
-    title: { absolute: `${title} | ${site.name}` },
-    description,
+    title: { absolute: `${meta.title} | ${site.name}` },
+    description: meta.description,
     alternates: { canonical: `/${brand}/${repair}` },
     robots: indexableRepair(rows.length, "brand") ? { index: true, follow: true } : { index: false, follow: true },
-    openGraph: { title, description, url: `${siteOrigin}/${brand}/${repair}` },
+    openGraph: { title: meta.title, description: meta.description, url: `${siteOrigin}/${brand}/${repair}` },
+    twitter: { card: "summary_large_image", title: meta.title, description: meta.description },
   };
 }
 
@@ -55,7 +53,7 @@ export default async function BrandRepairPage({
   return (
     <RepairScreen
       crumbs={[{ href: "/", label: "Home" }, { href: `/${brand}`, label: brandName }, { label: info.name }]}
-      title={`${brandName} ${info.name.toLowerCase()} cost`}
+      title={`How much does a ${brandName} ${info.name.toLowerCase()} cost?`}
       repairName={info.name}
       repairSlug={repair}
       brandSlug={brand}

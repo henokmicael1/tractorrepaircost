@@ -1,4 +1,5 @@
 import { sql } from "./db";
+import { recordEvent } from "./events";
 import type { PriceRecord, Provider } from "./normalize";
 import type { DataStage } from "./stage";
 import { zipStored } from "./zip";
@@ -107,6 +108,12 @@ export async function insertSubmission(input: {
       input.notes ?? null,
     ],
   );
+  await recordEvent({
+    name: "add_submitted",
+    repair: input.repairSlug,
+    brand: input.brandSlug,
+    bucket: input.invoiceBytes ? "photo" : "none",
+  });
 }
 
 export function submissionsAreFull(count: number): boolean {
@@ -206,6 +213,9 @@ export async function decideSubmission(
   );
   const row = rows[0];
   if (!row) return null;
+  if (decision === "approved") {
+    await recordEvent({ name: "add_approved", repair: row.repair_slug, brand: row.brand_slug });
+  }
   return { brandSlug: row.brand_slug, repairSlug: row.repair_slug };
 }
 

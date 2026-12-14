@@ -5,5 +5,6 @@ declare module "cloudflare:workers" {
       exec: (query: string) => Promise<unknown>;
     };
     TRACTOR_REPAIR_ADMIN_TOKEN?: string;
+    CF_BEACON_TOKEN?: string;
   };
 }

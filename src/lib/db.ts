@@ -5,19 +5,21 @@ type Query = <T = Record<string, unknown>>(text: string, params?: unknown[]) => 
 type D1Prepared = { all: () => Promise<{ results?: Record<string, unknown>[] }>; run: () => Promise<unknown> };
 type D1Database = { prepare: (query: string) => { bind: (...values: unknown[]) => D1Prepared }; exec: (query: string) => Promise<unknown> };
 
-const runtime = globalThis as unknown as { __trcSchema?: Promise<void>; __trcAdmin?: string };
+const runtime = globalThis as unknown as { __trcSchema?: Promise<void>; __trcAdmin?: string; __cfBeacon?: string };
 
 /** Copy Worker secrets into the process and return D1 when this request is on Cloudflare. */
 export async function primeWorker(): Promise<D1Database | null> {
-  let loaded: { env?: { DB?: D1Database; TRACTOR_REPAIR_ADMIN_TOKEN?: string } };
+  let loaded: { env?: { DB?: D1Database; TRACTOR_REPAIR_ADMIN_TOKEN?: string; CF_BEACON_TOKEN?: string } };
   try {
     loaded = await import(/* webpackIgnore: true */ /* @vite-ignore */ "cloudflare:workers");
   } catch {
     return null;
   }
   const env = loaded.env;
-  const token = env.TRACTOR_REPAIR_ADMIN_TOKEN?.trim() ?? "";
+  const token = env?.TRACTOR_REPAIR_ADMIN_TOKEN?.trim() ?? "";
   if (token) runtime.__trcAdmin = token;
+  const beacon = env?.CF_BEACON_TOKEN?.trim() ?? "";
+  if (beacon) runtime.__cfBeacon = beacon;
   const database = env?.DB;
   if (!database) return null;
   runtime.__trcSchema ??= applyD1Schema(database);

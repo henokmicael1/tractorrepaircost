@@ -28,17 +28,19 @@ export function FilterBar({
     const query = params.toString();
     router.push(query ? `${pathname}?${query}` : pathname);
   }
-  const segment = "inline-flex min-h-12 min-w-16 items-center justify-center border-2 border-line-strong px-3 text-[16px] font-semibold";
+  const segment = "inline-flex min-h-12 min-w-16 items-center justify-center rounded-lg px-3 text-[16px] font-semibold transition duration-150";
+  const selected = "bg-white text-ink shadow-card";
+  const idle = "text-muted";
   return (
-    <form className="grid gap-3" action={pathname} method="get">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Paid or quoted">
-        <button type="button" className={`${segment} ${!paid && !quoted ? "bg-soil" : "bg-card"}`} onClick={() => push({ paid: undefined, quoted: undefined })}>All</button>
-        <button type="button" className={`${segment} ${paid ? "bg-soil" : "bg-card"}`} onClick={() => push({ paid: "1", quoted: undefined })}>Paid</button>
-        <button type="button" className={`${segment} ${quoted ? "bg-soil" : "bg-card"}`} onClick={() => push({ quoted: "1", paid: undefined })}>Quoted</button>
+    <form className="grid gap-3 sm:grid-cols-2" action={pathname} method="get">
+      <div className="inline-flex w-fit rounded-xl bg-soil p-1 sm:col-span-2" role="group" aria-label="Paid or quoted">
+        <button type="button" className={`${segment} ${!paid && !quoted ? selected : idle}`} onClick={() => push({ paid: undefined, quoted: undefined })}>All</button>
+        <button type="button" className={`${segment} ${paid ? selected : idle}`} onClick={() => push({ paid: "1", quoted: undefined })}>Paid</button>
+        <button type="button" className={`${segment} ${quoted ? selected : idle}`} onClick={() => push({ quoted: "1", paid: undefined })}>Quoted</button>
       </div>
       <label className="grid gap-1 text-[16px] font-semibold">
         Who did the work
-        <select name="by" defaultValue={by} className="h-14 rounded-[8px] border-2 border-line-strong bg-card px-3 text-[18px] font-normal" onChange={(event) => push({ by: event.target.value || undefined })}>
+        <select name="by" defaultValue={by} className="h-14 rounded-xl border border-line bg-white px-3 text-[18px] font-normal" onChange={(event) => push({ by: event.target.value || undefined })}>
           <option value="">Anyone</option>
           <option value="dealer">Dealer</option>
           <option value="independent">Independent shop</option>
@@ -52,13 +54,13 @@ export function FilterBar({
       {sinceDisabled && !since ? <p className="text-[16px] text-muted">Fewer than 3 prices since 2021</p> : null}
       <label className="grid gap-1 text-[16px] font-semibold">
         Sort
-        <select name="sort" defaultValue={sort} className="h-14 rounded-[8px] border-2 border-line-strong bg-card px-3 text-[18px] font-normal" onChange={(event) => push({ sort: event.target.value })}>
+        <select name="sort" defaultValue={sort} className="h-14 rounded-xl border border-line bg-white px-3 text-[18px] font-normal" onChange={(event) => push({ sort: event.target.value })}>
           <option value="new">Newest first</option>
           <option value="low">Lowest price</option>
           <option value="high">Highest price</option>
         </select>
       </label>
-      <button type="submit" className="min-h-12 rounded-[12px] border-2 border-line-strong px-4 text-[16px] font-semibold md:hidden">Apply filters</button>
+      <button type="submit" className="min-h-12 rounded-xl bg-field-tint px-4 text-[16px] font-semibold text-field sm:col-span-2 md:hidden">Apply filters</button>
     </form>
   );
 }

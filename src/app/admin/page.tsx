@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { hasAdminSession } from "@/lib/admin-auth";
 import { money, providerLabel } from "@/lib/format";
 import { listSubmissions, type SubmissionCard } from "@/lib/submissions";
+import { usageReport, type UsageReport } from "@/lib/events";
 
 export const metadata: Metadata = {
   title: "Review shared prices",
@@ -48,6 +49,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   }
 
   const rows = await listSubmissions("production");
+  const usage = await usageReport();
   const waiting = rows.filter((row) => row.status === "pending");
   const reviewed = rows.filter((row) => row.status !== "pending");
 
@@ -67,6 +69,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </button>
         </form>
       </div>
+
+      <Usage usage={usage} />
 
       <section className="mt-6">
         <h2 className="text-xl font-bold">{waiting.length === 0 ? "Nothing is waiting" : `${waiting.length} waiting`}</h2>
@@ -103,6 +107,47 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </section>
       ) : null}
     </div>
+  );
+}
+
+function Usage({ usage }: { usage: UsageReport | null }) {
+  if (!usage) return <p className="mt-6 text-muted">Usage counts show up once the Cloudflare database is in use.</p>;
+  const names = ["search", "quote", "add_started", "add_submitted", "add_approved", "share", "not_found"];
+  return (
+    <section className="panel mt-6 p-5">
+      <h2 className="font-display text-2xl font-semibold">Usage</h2>
+      <p className="mt-2 text-muted">Counts only. No names, photos, or addresses.</p>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <CountList title="Last 7 days" counts={usage.days7} names={names} />
+        <CountList title="Last 30 days" counts={usage.days30} names={names} />
+      </div>
+      <h3 className="mt-6 text-lg font-semibold">Top searches, 30 days</h3>
+      <QueryList rows={usage.topSearches} empty="No searches yet." />
+      <h3 className="mt-6 text-lg font-semibold">Searches with no result, 30 days</h3>
+      <QueryList rows={usage.zeroSearches} empty="None." />
+      <h3 className="mt-6 text-lg font-semibold">Add-a-price funnel, 30 days</h3>
+      <p className="mt-2">Started {usage.funnel.started} · Submitted {usage.funnel.submitted} · Approved {usage.funnel.approved} · With a photo {usage.funnel.photos}</p>
+    </section>
+  );
+}
+
+function CountList({ title, counts, names }: { title: string; counts: Record<string, number>; names: string[] }) {
+  return (
+    <div>
+      <h3 className="text-lg font-semibold">{title}</h3>
+      <ul className="mt-2 space-y-1">
+        {names.map((name) => <li key={name}>{name.replaceAll("_", " ")}: {counts[name] ?? 0}</li>)}
+      </ul>
+    </div>
+  );
+}
+
+function QueryList({ rows, empty }: { rows: { query: string; count: number }[]; empty: string }) {
+  if (rows.length === 0) return <p className="mt-2 text-muted">{empty}</p>;
+  return (
+    <ul className="mt-2 space-y-1">
+      {rows.map((row) => <li key={row.query}>{row.query} · {row.count}</li>)}
+    </ul>
   );
 }
 

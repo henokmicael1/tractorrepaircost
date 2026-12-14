@@ -3,8 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
+import { rankSearch, type SearchItem } from "@/lib/search";
 
-export type SearchItem = { kind: "repair" | "brand"; label: string; href: string; aliases: string[] };
+export type { SearchItem };
 
 export function SearchCombobox({ items, compact = false }: { items: SearchItem[]; compact?: boolean }) {
   const router = useRouter();
@@ -22,9 +23,7 @@ export function SearchCombobox({ items, compact = false }: { items: SearchItem[]
 
   const matches = useMemo(() => {
     if (!debounced) return items.slice(0, 6);
-    return items
-      .filter((item) => `${item.label} ${item.aliases.join(" ")}`.toLowerCase().includes(debounced))
-      .slice(0, 6);
+    return rankSearch(debounced, items);
   }, [debounced, items]);
 
   function go(href?: string) {
@@ -85,7 +84,7 @@ export function SearchCombobox({ items, compact = false }: { items: SearchItem[]
                   go(item.href);
                 }}
               >
-                <span className="mr-3 text-[16px] text-muted">{item.kind === "brand" ? "Brand" : "Repair"}</span>
+                <span className="mr-3 text-[16px] text-muted">{item.kind === "brand" ? "Brand" : item.kind === "model" ? "Model" : "Repair"}</span>
                 {item.label}
               </button>
             </li>

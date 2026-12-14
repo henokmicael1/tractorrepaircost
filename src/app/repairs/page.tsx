@@ -6,6 +6,8 @@ import { brandContent } from "../../../content/brands";
 import { repairContent } from "../../../content/repairs";
 import { money } from "@/lib/format";
 import { prices } from "@/lib/assemble";
+import { recordEvent } from "@/lib/events";
+import { modelSearchItems, rankSearch } from "@/lib/search";
 import { headlinePrices, roundStat, statPrice } from "@/lib/stats";
 
 export const metadata: Metadata = {
@@ -23,27 +25,46 @@ export default async function RepairsPage({ searchParams }: { searchParams: Prom
     const values = rows.map(statPrice).sort((a, b) => a - b);
     const mid = values[Math.floor((values.length - 1) / 2)] ?? 0;
     return { ...repair, count: rows.length, typical: rows.length >= 5 ? money(roundStat(mid)) : null };
-  }).filter((repair) => !query || `${repair.name} ${repair.aliases.join(" ")}`.toLowerCase().includes(query));
-  const brands = brandContent.filter((brand) => !query || brand.name.toLowerCase().includes(query));
-  const ready = cards.filter((repair) => repair.count >= 8);
-  const collecting = cards.filter((repair) => repair.count < 8);
+  });
   const items = [
     ...repairContent.map((repair) => ({ kind: "repair" as const, label: repair.name, href: `/repairs/${repair.slug}`, aliases: repair.aliases })),
-    ...brandContent.map((brand) => ({ kind: "brand" as const, label: brand.name, href: `/${brand.slug}`, aliases: [] })),
+    ...brandContent.map((brand) => ({ kind: "brand" as const, label: brand.name, href: `/${brand.slug}`, aliases: brand.aliases ?? [] })),
+    ...modelSearchItems(all),
   ];
+  const ranked = query ? rankSearch(query, items) : [];
+  const repairHrefs = new Set(ranked.filter((item) => item.kind === "repair").map((item) => item.href));
+  const matchedCards = query ? cards.filter((repair) => repairHrefs.has(`/repairs/${repair.slug}`)) : cards;
+  const brands = query ? ranked.filter((item) => item.kind === "brand") : [];
+  const models = query ? ranked.filter((item) => item.kind === "model") : [];
+  if (query) await recordEvent({ name: "search", query, found: ranked.length > 0 });
+  const ready = matchedCards.filter((repair) => repair.count >= 8);
+  const collecting = matchedCards.filter((repair) => repair.count < 8);
   return (
     <div>
       <h1 className="font-display text-[32px] font-bold leading-[38px]">{query ? `Results for “${q.trim()}”` : "Tractor repair costs"}</h1>
       <div className="mt-6 max-w-xl"><SearchCombobox items={items} /></div>
-      {query && cards.length === 0 && brands.length === 0 ? (
-        <p className="mt-8 text-[18px] leading-7">
-          No match. <a className="text-field underline" href="mailto:privacy@tractorrepaircost.com?subject=Looking%20for%20a%20repair">Tell us what you are looking for</a>
-        </p>
+      {query && ranked.length === 0 ? (
+        <div className="panel mt-8 p-5">
+          <p className="text-[18px] leading-7">No match for “{q.trim()}”. These pages are the closest we have.</p>
+          <ul className="mt-4 space-y-2">
+            {cards.filter((repair) => repair.count >= 8).slice(0, 3).map((repair) => (
+              <li key={repair.slug}><Link className="text-field underline" href={`/repairs/${repair.slug}`}>{repair.name}</Link></li>
+            ))}
+          </ul>
+          <p className="mt-4"><Link className="inline-flex min-h-12 items-center font-semibold text-field underline" href="/add">Tell us what you paid</Link></p>
+        </div>
+      ) : null}
+      {models.length > 0 ? (
+        <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+          {models.map((model) => (
+            <li key={model.href}><Link className="tile block min-h-[88px] p-4 text-ink no-underline" href={model.href}>{model.label}</Link></li>
+          ))}
+        </ul>
       ) : null}
       {query && brands.length > 0 ? (
         <ul className="mt-8 grid gap-3 sm:grid-cols-2">
           {brands.map((brand) => (
-            <li key={brand.slug}><Link className="tile block min-h-[88px] p-4 text-ink no-underline" href={`/${brand.slug}`}>{brand.name}</Link></li>
+            <li key={brand.href}><Link className="tile block min-h-[88px] p-4 text-ink no-underline" href={brand.href}>{brand.label}</Link></li>
           ))}
         </ul>
       ) : null}

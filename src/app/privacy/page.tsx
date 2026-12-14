@@ -39,6 +39,16 @@ export default function PrivacyPage() {
       </section>
 
       <section>
+        <h2 className="text-xl font-bold">What we count</h2>
+        <p className="mt-2">
+          We count how the site is used: the search text and whether it found a page, quote checks by repair and whether the quote was high, low, or close, when someone starts, submits, or has a price approved, whether a photo was attached, share-link clicks, and pages that were not found. These counts have no name, no photo, and no IP address. The review page shows the last 7 days and the last 30 days.
+        </p>
+        <p className="mt-2">
+          If Cloudflare Web Analytics is turned on, its beacon is a separate counter from Cloudflare. We do not send it a price, a photo, or a search.
+        </p>
+      </section>
+
+      <section>
         <h2 className="text-xl font-bold">Ask us to delete something</h2>
         <p className="mt-2">
           Email <a className="font-bold text-forest underline" href="mailto:privacy@tractorrepaircost.com">privacy@tractorrepaircost.com</a> and tell us which price to remove. We will take it off the site.

@@ -28,6 +28,7 @@ export function SiteFooter() {
           <h2 className="text-[16px] font-semibold">About</h2>
           <ul className="mt-3 space-y-2 text-[16px] leading-6">
             <li><Link className="text-ink no-underline hover:underline" href="/methodology">How we get prices</Link></li>
+            <li><Link className="text-ink no-underline hover:underline" href="/labor-rates">Dealer vs independent labor</Link></li>
             <li><Link className="text-ink no-underline hover:underline" href="/about">About us</Link></li>
             <li><Link className="text-ink no-underline hover:underline" href="/privacy">Privacy</Link></li>
             <li><a className="text-ink no-underline hover:underline" href="mailto:privacy@tractorrepaircost.com">privacy@tractorrepaircost.com</a></li>

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleHelp, Info } from "lucide-react";
 import { repairContent } from "../../../content/repairs";
 import { brandContent } from "../../../content/brands";
 import { money } from "@/lib/format";
 import { byBrandRepair, byRepair, prices } from "@/lib/assemble";
+import { recordEvent } from "@/lib/events";
 import { judgeQuote, median, roundStat, statPrice, verdictTitle } from "@/lib/stats";
 import { RangeBar } from "@/components/range-bar";
 
@@ -40,14 +41,14 @@ export default async function CheckPage({
           <form action="/check" method="get" className="mt-6 grid gap-4">
             <label className="grid gap-1 text-[16px] font-semibold">
               What repair?
-              <select name="repair" defaultValue={params.repair ?? ""} required className="h-14 rounded-[8px] border-2 border-line-strong bg-card px-3 text-[18px] font-normal">
+              <select name="repair" defaultValue={params.repair ?? ""} required className="h-14 rounded-xl border border-line bg-white px-3 text-[18px] font-normal">
                 <option value="">Select a repair</option>
                 {repairContent.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
               </select>
             </label>
             <label className="grid gap-1 text-[16px] font-semibold">
               What is the quote?
-              <input name="quote" inputMode="decimal" required defaultValue={params.quote ?? ""} placeholder="3200" className="h-14 rounded-[8px] border-2 border-line-strong px-3 text-[18px]" />
+              <input name="quote" inputMode="decimal" required defaultValue={params.quote ?? ""} placeholder="3200" className="h-14 rounded-xl border border-line bg-white px-3 text-[18px]" />
             </label>
             <fieldset>
               <legend className="text-[16px] font-semibold">What does the quote cover?</legend>
@@ -69,13 +70,13 @@ export default async function CheckPage({
               <summary className="flex min-h-14 cursor-pointer items-center text-[18px] font-semibold">More details</summary>
               <label className="mt-2 grid gap-1 text-[16px] font-semibold">
                 What tractor brand?
-                <select name="brand" defaultValue={params.brand ?? ""} className="h-14 rounded-[8px] border-2 border-line-strong bg-card px-3 text-[18px] font-normal">
+                <select name="brand" defaultValue={params.brand ?? ""} className="h-14 rounded-xl border border-line bg-white px-3 text-[18px] font-normal">
                   <option value="">Any brand</option>
                   {brandContent.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
                 </select>
               </label>
             </details>
-            <button className="min-h-[52px] rounded-[12px] bg-rust text-[18px] font-semibold text-white" type="submit">Check this quote</button>
+            <button className="min-h-[52px] rounded-xl bg-rust text-[18px] font-semibold text-white" type="submit">Check this quote</button>
           </form>
           <p className="mt-4 text-[16px] text-muted">We don’t ask for your name, phone number, or location.</p>
         </>
@@ -86,14 +87,14 @@ export default async function CheckPage({
 
 function Radio({ name, value, label, defaultChecked }: { name: string; value: string; label: string; defaultChecked: boolean }) {
   return (
-    <label className="flex min-h-14 items-center gap-3 border-2 border-line-strong bg-card px-3 text-[18px]">
+    <label className="flex min-h-14 items-center gap-3 rounded-xl border border-line bg-white px-3 text-[18px]">
       <input type="radio" name={name} value={value} defaultChecked={defaultChecked} />
       {label}
     </label>
   );
 }
 
-function Result({
+async function Result({
   all,
   repairSlug,
   repairName,
@@ -136,6 +137,8 @@ function Result({
         : `${money(-gap)} below the typical ${money(typical)}`;
   const brandName = brandContent.find((item) => item.slug === brand)?.name;
   const title = verdictTitle(judged.higherThan, judged.total, quote, low);
+  const bucket = title.startsWith("Higher") || title.startsWith("On the high") ? "high" : title.startsWith("Lower") ? "low" : title.startsWith("Close") ? "typical" : "unknown";
+  await recordEvent({ name: "quote", repair: repairSlug, brand: brand || null, bucket });
   const tone = title.startsWith("Close") ? "bg-field-tint" : title.startsWith("Lower") ? "bg-blue-tint" : title.startsWith("We can") ? "bg-soil" : title.startsWith("On the high") ? "bg-amber-tint" : "bg-red-tint";
   const sentence = judged.verdict === "unknown"
     ? `We have only ${judged.total} prices for this repair, so we can’t say if your quote is high or low.`
@@ -172,14 +175,15 @@ function Result({
         ) : null}
         {comparison ? <p className="mt-4 text-[18px] leading-7">{comparison}</p> : null}
       </section>
-      <section className="mt-8 panel p-5">
-        <h2 className="font-display text-[24px] font-semibold">Questions to ask the shop</h2>
+      <section className="panel mt-8 p-5">
+        <span className="inline-flex size-10 items-center justify-center rounded-xl bg-field-tint text-field"><CircleHelp size={22} aria-hidden /></span>
+        <h2 className="mt-4 font-display text-[24px] font-semibold">Questions to ask the shop</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5">{ask.map((item) => <li key={item}>{item}</li>)}</ul>
       </section>
       <section className="mt-8 rounded-2xl bg-field-tint p-5">
         <h2 className="font-display text-[24px] font-semibold">Help the next owner. What did you end up paying?</h2>
         <p className="mt-2 text-[18px]">Takes about a minute. Anonymous.</p>
-        <Link href={`/add?repair=${repairSlug}&brand=${brand}&quote=${quote}&status=quoted`} className="mt-4 flex min-h-[52px] items-center justify-center rounded-[12px] bg-rust text-[18px] font-semibold text-white no-underline">Add what you paid</Link>
+        <Link href={`/add?repair=${repairSlug}&brand=${brand}&quote=${quote}&status=quoted`} className="mt-4 flex min-h-[52px] items-center justify-center rounded-xl bg-rust text-[18px] font-semibold text-white no-underline">Add what you paid</Link>
       </section>
       <p className="mt-4"><Link className="text-field underline" href={brand ? `/${brand}/${repairSlug}` : `/repairs/${repairSlug}`}>See the {values.length} prices behind this</Link></p>
       <p className="mt-2"><Link className="text-field underline" href="/check">Check a different quote</Link></p>

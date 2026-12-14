@@ -54,4 +54,15 @@ create table if not exists rate_events (
   created_at text not null default (datetime('now'))
 );
 create index if not exists rate_events_bucket_key on rate_events (bucket, key_hash, created_at);
+create table if not exists events (
+  id integer primary key autoincrement,
+  created_at text not null default (datetime('now')),
+  name text not null,
+  repair text,
+  brand text,
+  query text,
+  found integer,
+  bucket text
+);
+create index if not exists events_name_time on events (name, created_at);
 `;

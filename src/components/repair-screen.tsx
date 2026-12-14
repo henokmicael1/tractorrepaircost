@@ -1,10 +1,13 @@
 import Link from "next/link";
-import { AlertTriangle, ExternalLink, Info, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CircleHelp, ExternalLink, Flag, Info, List, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import type { RepairContent } from "../../content/repairs";
 import { repairFaqs } from "../../content/repairs";
+import { siteOrigin } from "@/config";
 import { money, safeHttp } from "@/lib/format";
+import { CopyPageLink } from "./copy-page-link";
 import type { PriceRecord } from "@/lib/normalize";
 import { monthYear } from "@/lib/present";
+import { modelSlug } from "@/lib/search";
 import { headlinePrices, median, roundStat, statPrice, tierFor } from "@/lib/stats";
 import { FilterBar } from "./filter-bar";
 import { RangeBar, type PriceDot } from "./range-bar";
@@ -59,23 +62,45 @@ export function RepairScreen({
   const sinceCount = prices.filter((price) => price.priceType === "total" && price.provider !== "diy" && (price.year ?? 0) >= 2021).length;
   const filteredFew = (query.paid === "1" || query.quoted === "1" || query.since === "2021" || Boolean(query.by)) && headline.length < 3;
   const faqs = repairFaqs(brandName ? `${brandName} ${repairName}` : repairName);
-  const jsonLd = {
+  const subject = brandName ? `${brandName} ${repairName}` : repairName;
+  const graphs: object[] = [{
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: crumbs.map((crumb, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: crumb.label,
-      ...(crumb.href ? { item: crumb.href } : {}),
+      ...(crumb.href ? { item: `${siteOrigin}${crumb.href}` } : {}),
     })),
-  };
+  }];
+  if (headline.length >= 3 && (tier === "early" || tier === "typical")) {
+    graphs.push({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: [{
+        "@type": "Question",
+        name: `How much does a ${subject.toLowerCase()} cost?`,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: `From ${headline.length} whole-job prices, the typical price is ${money(roundStat(mid))}.`,
+        },
+      }],
+    });
+    graphs.push({
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      name: `${subject} prices`,
+      description: `${headline.length} owner-reported whole-job prices. No star rating.`,
+      variableMeasured: "repair price in US dollars",
+    });
+  }
   const visible = prices.filter((price) => price.priceType === "total");
   const first = visible.slice(0, 8);
   const rest = visible.slice(8);
 
   return (
     <article className="pb-28 min-[1100px]:pb-0">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graphs) }} />
       <nav aria-label="Breadcrumb" className="text-[16px] leading-6">
         {crumbs.map((crumb, index) => (
           <span key={crumb.label}>
@@ -116,7 +141,8 @@ export function RepairScreen({
         <aside className="mt-6 min-w-0 min-[1100px]:col-span-4 min-[1100px]:col-start-9 min-[1100px]:row-start-1 min-[1100px]:mt-0">
           <div className="min-[1100px]:sticky min-[1100px]:top-[88px] space-y-4">
             <div className="panel p-5">
-              <h2 className="font-display text-[22px] font-semibold">Got a quote?</h2>
+              <span className="inline-flex size-10 items-center justify-center rounded-xl bg-field-tint text-field"><CircleHelp size={22} aria-hidden /></span>
+              <h2 className="mt-4 font-display text-[22px] font-semibold">Got a quote?</h2>
               <form action="/check" method="get" className="mt-4 grid gap-3">
                 <input type="hidden" name="repair" value={repairSlug} />
                 {brandSlug ? <input type="hidden" name="brand" value={brandSlug} /> : null}
@@ -126,8 +152,10 @@ export function RepairScreen({
               </form>
             </div>
             <div className="rounded-2xl bg-field-tint p-5">
-              <h2 className="font-display text-[22px] font-semibold">Paid for this repair?</h2>
+              <span className="inline-flex size-10 items-center justify-center rounded-xl bg-white text-field"><ShieldCheck size={22} aria-hidden /></span>
+              <h2 className="mt-4 font-display text-[22px] font-semibold">Paid for this repair?</h2>
               <Link href={addHref} className="mt-4 flex min-h-[52px] items-center justify-center rounded-xl bg-white text-[18px] font-semibold text-field no-underline transition duration-150 hover:bg-field-tint">Add what you paid</Link>
+              <CopyPageLink repair={repairSlug} brand={brandSlug} />
             </div>
           </div>
         </aside>
@@ -145,13 +173,13 @@ export function RepairScreen({
             <div className="mt-4">
               <FilterBar paid={query.paid === "1"} quoted={query.quoted === "1"} since={query.since === "2021"} by={query.by ?? ""} sort={query.sort ?? "new"} sinceDisabled={sinceCount < 3} />
             </div>
-            <div className="mt-6 divide-y divide-line">
+            <div className="mt-6 grid gap-3">
               {first.map((price) => <PriceLine key={price.id} price={price} />)}
             </div>
             {rest.length > 0 ? (
-              <details className="mt-2">
+              <details className="mt-3">
                 <summary className="flex min-h-14 cursor-pointer items-center text-[18px] font-semibold">Show {rest.length} more</summary>
-                <div className="divide-y divide-line">
+                <div className="mt-3 grid gap-3">
                   {rest.map((price) => <PriceLine key={price.id} price={price} />)}
                 </div>
               </details>
@@ -166,15 +194,17 @@ export function RepairScreen({
               <ShopLine label="Independent shop" values={independentValues} />
             </section>
           ) : null}
-          <section className="mt-12 max-w-prose">
-            <h2 className="font-display text-[24px] font-semibold leading-8">What changes the price</h2>
+          <section className="panel mt-12 max-w-prose p-5">
+            <span className="inline-flex size-10 items-center justify-center rounded-xl bg-field-tint text-field"><SlidersHorizontal size={22} aria-hidden /></span>
+            <h2 className="mt-4 font-display text-[24px] font-semibold leading-8">What changes the price</h2>
             <p className="mt-2 text-[16px] text-muted">Our notes, not from the price list.</p>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-[18px] leading-7">
               {(content?.whatChangesPrice ?? ["Tractor size.", "New or rebuilt parts.", "How many hours the job takes."]).map((item) => <li key={item}>{item}</li>)}
             </ul>
           </section>
-          <section className="mt-12 max-w-prose panel p-5">
-            <h2 className="font-display text-[24px] font-semibold leading-8">Questions to ask the shop</h2>
+          <section className="panel mt-6 max-w-prose p-5">
+            <span className="inline-flex size-10 items-center justify-center rounded-xl bg-field-tint text-field"><CircleHelp size={22} aria-hidden /></span>
+            <h2 className="mt-4 font-display text-[24px] font-semibold leading-8">Questions to ask the shop</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-[18px] leading-7">
               {(content?.askTheShop ?? ["What is included?", "Are the parts new or rebuilt?", "How many hours of labor?"]).map((item) => <li key={item}>{item}</li>)}
             </ul>
@@ -183,6 +213,21 @@ export function RepairScreen({
             <p className="mt-12 text-[18px] leading-7">
               <a className="text-field underline decoration-2" href={tractorDataUrl} target="_blank" rel="noopener noreferrer">Look up your tractor on TractorData.com</a>
             </p>
+          ) : null}
+          {modelCards(prices).length > 0 ? (
+            <section className="mt-12">
+              <h2 className="font-display text-[24px] font-semibold leading-8">Models in these prices</h2>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {modelCards(prices).map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} className="tile block min-h-[88px] p-4 text-ink no-underline">
+                      <span className="block text-[20px] font-semibold leading-7">{item.name}</span>
+                      <span className="mt-1 block text-[16px] text-muted">{item.count} prices</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ) : null}
           {siblings.length > 0 ? (
             <section className="mt-12">
@@ -199,8 +244,9 @@ export function RepairScreen({
               </ul>
             </section>
           ) : null}
-          <section className="mt-12 max-w-prose">
-            <h2 className="font-display text-[24px] font-semibold leading-8">Questions</h2>
+          <section className="panel mt-12 max-w-prose p-5">
+            <span className="inline-flex size-10 items-center justify-center rounded-xl bg-field-tint text-field"><List size={22} aria-hidden /></span>
+            <h2 className="mt-4 font-display text-[24px] font-semibold leading-8">Questions</h2>
             {faqs.map((item) => (
               <details key={item.question} className="border-b border-line">
                 <summary className="flex min-h-14 cursor-pointer items-center text-[18px] font-semibold">{item.question}</summary>
@@ -217,6 +263,20 @@ export function RepairScreen({
       <StickyBar href={checkHref} label="Check my quote" secondaryHref={addHref} />
     </article>
   );
+}
+
+function modelCards(rows: PriceRecord[]) {
+  const counts = new Map<string, { href: string; name: string; count: number }>();
+  for (const price of rows) {
+    if (!price.model || price.brandSlug === "unknown") continue;
+    const slug = modelSlug(price.model);
+    if (!slug) continue;
+    const href = `/${price.brandSlug}/model/${slug}`;
+    const current = counts.get(href) ?? { href, name: `${price.brand} ${price.model}`, count: 0 };
+    current.count += 1;
+    counts.set(href, current);
+  }
+  return [...counts.values()].sort((a, b) => b.count - a.count).slice(0, 6);
 }
 
 function PriceHeadline({
@@ -289,29 +349,28 @@ function PriceHeadline({
 
 function PriceLine({ price }: { price: PriceRecord }) {
   const when = monthYear(price.year, price.month);
-  const bits = [price.brandSlug === "unknown" ? null : price.brand, price.model, when].filter(Boolean);
   const source = price.origin === "owner" ? null : safeHttp(price.sourceUrl);
+  const who = price.provider === "dealer" ? "Dealer" : price.provider === "independent" ? "Independent" : price.provider === "diy" ? "DIY" : null;
   return (
-    <div className="py-4">
-      <p className="nums font-display text-[24px] font-semibold leading-7 tracking-tight">{money(price.price)}</p>
+    <article className="panel p-4">
+      <div className="flex items-start justify-between gap-3">
+        <p className="nums font-display text-[28px] font-semibold leading-8 tracking-tight">{money(price.price)}</p>
+        <a className="inline-flex size-12 items-center justify-center rounded-xl text-muted no-underline hover:bg-soil hover:text-ink" href={`mailto:privacy@tractorrepaircost.com?subject=${encodeURIComponent(`Price ${price.id}`)}`} aria-label="Report a problem">
+          <Flag size={18} aria-hidden />
+        </a>
+      </div>
       <p className="mt-2 flex flex-wrap gap-2 text-[16px] leading-6">
         <span className="inline-flex items-center rounded-full bg-field-tint px-3 py-1 text-field">{price.kind === "quoted" ? "Quoted" : price.kind === "paid" ? "Paid" : "Reported"}</span>
-        {price.provider === "dealer" ? <span className="inline-flex items-center rounded-full bg-soil px-3 py-1">Dealer</span> : null}
-        {price.provider === "independent" ? <span className="inline-flex items-center rounded-full bg-soil px-3 py-1">Independent</span> : null}
-        {price.provider === "diy" ? <span className="inline-flex items-center rounded-full bg-soil px-3 py-1">DIY</span> : null}
+        {who ? <span className="inline-flex items-center rounded-full bg-soil px-3 py-1">{who}</span> : null}
         {price.verified ? <span className="inline-flex items-center gap-1 rounded-full bg-field px-3 py-1 text-white"><ShieldCheck size={18} aria-hidden /> Verified</span> : null}
-        {price.origin === "owner" ? <span className="inline-flex items-center rounded-full bg-soil px-3 py-1">Owner submitted</span> : <span className="inline-flex items-center rounded-full bg-soil px-3 py-1">Forum post</span>}
       </p>
-      {bits.length > 0 ? <p className="mt-2 text-[18px] leading-7">{bits.join(" · ")}</p> : null}
+      <p className="mt-2 text-[16px] leading-6 text-muted">{[price.model, when, price.origin === "owner" ? "Owner submitted" : null].filter(Boolean).join(" · ")}</p>
       {source ? (
-        <a className="mt-2 inline-flex min-h-12 items-center gap-2 text-field underline" href={source} target="_blank" rel="noopener nofollow ugc">
-          {price.sourceName}{when ? `, ${when}` : ""} <ExternalLink size={18} aria-hidden />
+        <a className="mt-2 inline-flex min-h-12 items-center gap-1 rounded-xl bg-soil px-3 text-[16px] font-semibold text-ink no-underline" href={source} target="_blank" rel="noopener nofollow ugc">
+          Source <ExternalLink size={16} aria-hidden />
         </a>
-      ) : (
-        <p className="mt-2 text-[16px] leading-6">{price.origin === "owner" ? "Owner submitted" : price.sourceName}{when ? `, ${when}` : ""}</p>
-      )}
-      <a className="mt-1 inline-flex min-h-12 items-center text-[16px] text-field underline" href={`mailto:privacy@tractorrepaircost.com?subject=${encodeURIComponent(`Price ${price.id}`)}`}>Report a problem</a>
-    </div>
+      ) : null}
+    </article>
   );
 }
 

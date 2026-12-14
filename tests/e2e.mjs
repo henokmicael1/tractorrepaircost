@@ -48,8 +48,16 @@ try {
   await desktop.goto(base + "/kubota");
   record("brand page", (await desktop.locator("h1").innerText()).includes("Kubota"));
   await desktop.goto(base + "/kubota/clutch-replacement");
-  record("repair page", (await desktop.locator("h1").innerText()).toLowerCase().includes("clutch"));
+  record("repair page", (await desktop.locator("h1").innerText()).toLowerCase().includes("how much does a kubota clutch"));
   record("paid quoted legend", (await desktop.locator("[data-range-chart]").innerText()).includes("paid"));
+  record("source button", (await desktop.getByRole("link", { name: "Source" }).count()) > 0);
+  record("report problem icon", (await desktop.getByRole("link", { name: "Report a problem" }).count()) > 0);
+  const clutchTitle = await desktop.title();
+  record("price in title", /\$3,600 typical/.test(clutchTitle) && clutchTitle.includes("TractorRepairCost"));
+  record("one h1", (await desktop.locator("h1").count()) === 1);
+  const clutchHtml = await desktop.content();
+  record("faq and breadcrumb json", clutchHtml.includes("FAQPage") && clutchHtml.includes("BreadcrumbList") && !clutchHtml.includes("AggregateRating"));
+  record("indexed clutch page", !clutchHtml.includes("noindex"));
   await desktop.goto(base + "/repairs/clutch-replacement");
   record("all brands page", (await desktop.locator("h1").innerText()).toLowerCase().includes("clutch"));
 
@@ -64,8 +72,26 @@ try {
   await desktop.goto(base + "/check?repair=clutch-replacement&brand=kubota&quote=200&covers=total");
   record("quote below range", (await desktop.locator("body").innerText()).includes("Lower than"));
 
+  await desktop.goto(base + "/repairs?q=injecter");
+  record("search injecter", (await desktop.locator("body").innerText()).includes("Injectors"));
+  await desktop.goto(base + "/repairs?q=hst");
+  record("search hst", (await desktop.locator("body").innerText()).toLowerCase().includes("hydrostatic"));
+  await desktop.goto(base + "/repairs?q=jd");
+  record("search jd", (await desktop.locator("body").innerText()).includes("John Deere"));
+  await desktop.goto(base + "/repairs?q=zzznone");
+  const emptySearch = await desktop.locator("body").innerText();
+  record("search no result", emptySearch.includes("No match") && emptySearch.includes("Tell us what you paid"));
+  await desktop.goto(base + "/repairs?q=3510");
+  record("search model number", (await desktop.locator("body").innerText()).includes("3510"));
+  await desktop.goto(base + "/branson/model/3510");
+  record("model page", (await desktop.locator("h1").innerText()).includes("3510"));
+  await desktop.goto(base + "/labor-rates");
+  record("labor rates", (await desktop.locator("h1").innerText()).toLowerCase().includes("dealer vs independent"));
+  const og = await desktop.request.get(base + "/kubota/clutch-replacement/opengraph-image");
+  record("share image", og.status() === 200 && (og.headers()["content-type"] ?? "").includes("image"));
+
   await desktop.goto(base + "/privacy");
-  record("privacy", (await desktop.locator("h1").innerText()).includes("Privacy"));
+  record("privacy", (await desktop.locator("body").innerText()).includes("no IP address"));
   await desktop.goto(base + "/methodology");
   record("methodology", (await desktop.locator("h1").innerText()).toLowerCase().includes("price"));
   const missing = await desktop.goto(base + "/no-such-page");
@@ -131,6 +157,7 @@ try {
   await desktop.waitForURL("**/admin");
   const queue = await desktop.locator("body").innerText();
   record("good admin token", queue.includes("Review") || queue.includes("4300") || queue.includes("Approve"));
+  record("usage last 7 days", queue.includes("Last 7 days") && queue.includes("Last 30 days") && queue.includes("Top searches"));
 
   const card = desktop.locator("li").filter({ hasText: "$4,300" });
   if (await card.count()) {

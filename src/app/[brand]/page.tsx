@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Wrench } from "lucide-react";
 import { notFound } from "next/navigation";
 import { site } from "@/config";
 import { brandContentBySlug } from "../../../content/brands";
@@ -8,7 +9,7 @@ import { money } from "@/lib/format";
 import { prices } from "@/lib/assemble";
 import { headlinePrices, roundStat, statPrice } from "@/lib/stats";
 
-const reserved = new Set(["repairs", "check", "add", "methodology", "about", "shops", "admin", "api", "privacy", "brands", "share"]);
+const reserved = new Set(["repairs", "check", "add", "methodology", "about", "shops", "admin", "api", "privacy", "brands", "share", "labor-rates"]);
 
 export async function generateMetadata({ params }: { params: Promise<{ brand: string }> }): Promise<Metadata> {
   const { brand } = await params;
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ brand: st
     title: { absolute: `${name} tractor repair costs | ${site.name}` },
     description: `${count} prices for ${name} repairs, each with a source.`,
     alternates: { canonical: `/${brand}` },
-    robots: count >= 10 ? { index: true, follow: true } : { index: false, follow: true },
+    robots: count >= 3 ? { index: true, follow: true } : { index: false, follow: true },
   };
 }
 
@@ -50,7 +51,10 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
         {ready.map((repair) => (
           <li key={repair.slug}>
             <Link href={`/${brand}/${repair.slug}`} className="tile block min-h-[88px] p-4 text-ink no-underline">
-              <span className="block text-[20px] font-semibold">{repair.name}</span>
+              <span className="inline-flex size-10 items-center justify-center rounded-xl bg-field-tint text-field">
+                <Wrench size={22} aria-hidden />
+              </span>
+              <span className="mt-3 block text-[20px] font-semibold">{repair.name}</span>
               <span className="mt-1 block text-[16px] text-muted">{repair.count} prices · typical {repair.typical}</span>
             </Link>
           </li>
@@ -59,18 +63,19 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
       {collecting.length > 0 ? (
         <section className="mt-10">
           <h2 className="font-display text-[24px] font-semibold">Still collecting</h2>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
             {collecting.map((repair) => (
               <li key={repair.slug}>
-                <Link className="inline-flex min-h-12 items-center text-field underline" href={repair.count > 0 ? `/${brand}/${repair.slug}` : `/add?brand=${brand}&repair=${repair.slug}`}>
-                  {repair.name}: add a price
+                <Link className="tile block min-h-[88px] p-4 text-ink no-underline" href={repair.count > 0 ? `/${brand}/${repair.slug}` : `/add?brand=${brand}&repair=${repair.slug}`}>
+                  <span className="block text-[18px] font-semibold">{repair.name}</span>
+                  <span className="mt-1 block text-[16px] text-muted">{repair.count > 0 ? `${repair.count} prices · add another` : "Add a price"}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
-      <Link href={`/check?brand=${brand}`} className="mt-8 flex min-h-[52px] items-center justify-center rounded-[12px] border-2 border-line-strong text-[18px] font-semibold no-underline sm:inline-flex sm:px-5">Check a quote for a {name}</Link>
+      <Link href={`/check?brand=${brand}`} className="mt-8 flex min-h-[52px] items-center justify-center rounded-xl bg-rust text-[18px] font-semibold text-white no-underline sm:inline-flex sm:px-5">Check a quote for a {name}</Link>
       {info ? <p className="mt-6"><a className="text-field underline" href={info.tractorDataUrl} target="_blank" rel="noopener noreferrer">{name} specs on TractorData.com</a></p> : null}
       <p className="mt-4"><Link className="text-field underline" href={`/add?brand=${brand}`}>Add what you paid</Link></p>
     </div>

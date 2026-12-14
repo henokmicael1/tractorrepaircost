@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { recordEvent } from "@/lib/events";
 
-export default function NotFound() {
+export default async function NotFound() {
+  await recordEvent({ name: "not_found" });
   return (
     <div className="max-w-prose">
       <h1 className="font-display text-[32px] font-bold leading-[38px]">We couldn’t find that page</h1>

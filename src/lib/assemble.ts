@@ -21,8 +21,8 @@ export function knownRepair(slug: string, rows: PriceRecord[]) {
   return repairContentBySlug(slug) ?? (rows.some((price) => price.repairSlug === slug) ? { slug, name: rows.find((price) => price.repairSlug === slug)?.repair ?? slug, aliases: [], shortDescription: "", whatChangesPrice: [], askTheShop: [], faq: [] } : null);
 }
 
-export function indexableRepair(count: number, scope: "all" | "brand"): boolean {
-  return scope === "all" ? count >= 8 : count >= 5;
+export function indexableRepair(count: number, _scope: "all" | "brand"): boolean {
+  return count >= 3;
 }
 
 export function cardLine(rows: PriceRecord[]): { count: number; typical: string | null } {
