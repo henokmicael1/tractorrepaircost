@@ -113,7 +113,7 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
   const ready = cards.filter((card) => card.count >= 5);
   const few = cards.filter((card) => card.count > 0 && card.count < 5);
   const none = cards.filter((card) => card.count === 0);
-  const costly = [...ready].sort((a, b) => (b.typicalValue ?? 0) - (a.typicalValue ?? 0))[0];
+  const costly = [...ready.filter((card) => card.count >= 10)].sort((a, b) => (b.typicalValue ?? 0) - (a.typicalValue ?? 0))[0];
   const common = tops[0];
   const answer = stats.count === 0
     ? "No " + name + " prices yet."
@@ -122,7 +122,7 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
       : stats.count + " real " + name + " repair prices so far.";
   const sub = stats.count === 0
     ? "If you paid for a " + name + " repair, adding your price helps the next owner."
-    : (costly && common && costly.slug !== common.slug && costly.typicalValue ? "The costliest common job is " + repairPhrase(costly.slug, costly.name) + ", at about " + money(costly.typicalValue) + ". " : "") + "Every price links to the post it came from.";
+    : (costly && common && costly.slug !== common.slug && costly.typicalValue ? "Of repairs with 10 or more prices, the costliest is " + repairPhrase(costly.slug, costly.name) + ", at about " + money(costly.typicalValue) + ". " : "") + "Every price links to the post it came from.";
   const picker = linked.slice(0, 6).map((card) => ({ href: "/" + brand + "/" + card.slug, label: card.name, note: pricesWord(card.count), value: card.count >= 5 ? card.typical : null }));
   return (
     <div>
