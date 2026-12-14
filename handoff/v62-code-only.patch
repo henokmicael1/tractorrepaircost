@@ -1,0 +1,222 @@
+diff --git a/package.json b/package.json
+index 6e14cce..7f064ad 100644
+--- a/package.json
++++ b/package.json
+@@ -8,7 +8,7 @@
+     "start": "next start",
+     "lint": "eslint",
+     "import": "tsx scripts/import-prices.ts",
+-    "test": "node --import tsx --test src/lib/normalize.test.ts src/lib/stats.test.ts src/lib/zip.test.ts src/lib/verdict.test.ts src/lib/guard.test.ts src/lib/csv.test.ts src/lib/admin-auth.test.ts src/lib/sqlite.test.ts src/lib/search.test.ts src/lib/events.test.ts",
++    "test": "node --import tsx --test src/lib/normalize.test.ts src/lib/stats.test.ts src/lib/zip.test.ts src/lib/verdict.test.ts src/lib/guard.test.ts src/lib/csv.test.ts src/lib/admin-auth.test.ts src/lib/sqlite.test.ts src/lib/search.test.ts src/lib/events.test.ts src/lib/slugs.test.ts",
+     "e2e": "node tests/e2e.mjs",
+     "dev:vinext": "vite dev --port 8787",
+     "dev:worker": "vite dev --port 8787 --host 127.0.0.1",
+diff --git a/src/app/[brand]/model/[model]/page.tsx b/src/app/[brand]/model/[model]/page.tsx
+index 7bd8781..428ac11 100644
+--- a/src/app/[brand]/model/[model]/page.tsx
++++ b/src/app/[brand]/model/[model]/page.tsx
+@@ -7,15 +7,13 @@ import { brandContentBySlug } from "../../../../../content/brands";
+ import { money } from "@/lib/format";
+ import { pricesWord } from "@/lib/format";
+ import { getAllPrices } from "@/lib/catalog";
+-import { modelSlug } from "@/lib/search";
++import { modelPageRows } from "@/lib/slugs";
+ import { headlinePrices, roundStat, statPrice } from "@/lib/stats";
+ 
+-const slugPattern = /^[a-z0-9]{1,40}$/;
+-
+ export async function generateMetadata({ params }: { params: Promise<{ brand: string; model: string }> }): Promise<Metadata> {
+   const { brand, model } = await params;
+   const all = await getAllPrices();
+-  const rows = all.filter((price) => price.brandSlug === brand && price.model && modelSlug(price.model) === model);
++  const rows = modelPageRows(all, brand, model);
+   const name = rows[0] ? `${rows[0].brand} ${rows[0].model}` : null;
+   if (!name) return { title: "Model" };
+   return {
+@@ -29,9 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<{ brand: st
+ 
+ export default async function ModelPage({ params }: { params: Promise<{ brand: string; model: string }> }) {
+   const { brand, model } = await params;
+-  if (!slugPattern.test(brand) || !slugPattern.test(model) || brand === "unknown") notFound();
+   const all = await getAllPrices();
+-  const rows = all.filter((price) => price.brandSlug === brand && price.model && modelSlug(price.model) === model);
++  const rows = modelPageRows(all, brand, model);
+   if (rows.length === 0) notFound();
+   const sample = rows[0];
+   const name = `${sample.brand} ${sample.model}`;
+diff --git a/src/app/sitemap.ts b/src/app/sitemap.ts
+index 463d45b..716b754 100644
+--- a/src/app/sitemap.ts
++++ b/src/app/sitemap.ts
+@@ -2,12 +2,12 @@ import type { MetadataRoute } from "next";
+ import { siteOrigin } from "@/config";
+ import { brandContent } from "../../content/brands";
+ import { repairContent } from "../../content/repairs";
+-import { importedPrices } from "@/lib/catalog";
+-import { modelSlug } from "@/lib/search";
++import { getAllPrices } from "@/lib/catalog";
++import { sitemapModelKeys } from "@/lib/slugs";
+ import { headlinePrices } from "@/lib/stats";
+ 
+ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+-  const all = importedPrices();
++  const all = await getAllPrices();
+   const now = new Date();
+   const repairs = repairContent
+     .filter((repair) => headlinePrices(all.filter((price) => price.repairSlug === repair.slug)).rows.length >= 3)
+@@ -25,15 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+     const count = headlinePrices(all.filter((row) => row.brandSlug === price.brandSlug && row.repairSlug === price.repairSlug)).rows.length;
+     if (count >= 3) combos.push({ url: `${siteOrigin}/${key}`, lastModified: now });
+   }
+-  const models = new Map<string, number>();
+-  for (const price of all) {
+-    if (!price.model || price.brandSlug === "unknown") continue;
+-    const key = `${price.brandSlug}/model/${modelSlug(price.model)}`;
+-    models.set(key, (models.get(key) ?? 0) + 1);
+-  }
+-  const modelPages = [...models.entries()]
+-    .filter(([, count]) => count >= 3)
+-    .map(([key]) => ({ url: `${siteOrigin}/${key}`, lastModified: now }));
++  const modelPages = sitemapModelKeys(all).map((key) => ({ url: siteOrigin + "/" + key, lastModified: now }));
+   return [
+     { url: siteOrigin, lastModified: now },
+     { url: `${siteOrigin}/repairs`, lastModified: now },
+diff --git a/src/lib/slugs.test.ts b/src/lib/slugs.test.ts
+new file mode 100644
+index 0000000..325ca20
+--- /dev/null
++++ b/src/lib/slugs.test.ts
+@@ -0,0 +1,31 @@
++import assert from "node:assert/strict";
++import { describe, it } from "node:test";
++import prices from "../data/prices.json";
++import { brandSlugPattern, modelPageRows, modelSlugPattern, sitemapModelKeys } from "./slugs";
++
++type Row = { brandSlug: string; model: string | null };
++const rows = (prices as unknown as { prices: Row[] }).prices;
++
++describe("model page slugs", () => {
++  it("accepts hyphenated brand slugs (john-deere, new-holland, massey-ferguson)", () => {
++    for (const brand of ["john-deere", "new-holland", "massey-ferguson", "kubota"]) assert.equal(brandSlugPattern.test(brand), true, brand);
++    assert.equal(modelSlugPattern.test("1025r"), true);
++    assert.equal(modelSlugPattern.test("1025-r"), false);
++  });
++
++  it("serves the model pages that used to 404", () => {
++    assert.ok(modelPageRows(rows, "john-deere", "1025r").length >= 3);
++    assert.ok(modelPageRows(rows, "new-holland", "1920").length >= 3);
++    assert.equal(modelPageRows(rows, "unknown", "1025r").length, 0);
++  });
++
++  it("lists in the sitemap only model pages that exist and have 3 or more prices", () => {
++    const keys = sitemapModelKeys(rows);
++    assert.ok(keys.length > 10);
++    assert.ok(keys.includes("john-deere/model/1025r"));
++    for (const key of keys) {
++      const [brand, , model] = key.split("/");
++      assert.ok(modelPageRows(rows, brand, model).length >= 3, key);
++    }
++  });
++});
+diff --git a/src/lib/slugs.ts b/src/lib/slugs.ts
+new file mode 100644
+index 0000000..8ebfc8d
+--- /dev/null
++++ b/src/lib/slugs.ts
+@@ -0,0 +1,26 @@
++import { modelSlug } from "./search";
++
++/** Brand and repair slugs contain hyphens ("john-deere"); model slugs never do (see modelSlug). */
++export const brandSlugPattern = /^[a-z0-9-]{1,80}$/;
++export const modelSlugPattern = /^[a-z0-9]{1,40}$/;
++
++type ModelRow = { brandSlug: string; model: string | null };
++
++/** The rows behind a model page. Shared by the page and the sitemap so they cannot disagree. */
++export function modelPageRows<T extends ModelRow>(rows: T[], brand: string, model: string): T[] {
++  if (!brandSlugPattern.test(brand) || !modelSlugPattern.test(model) || brand === "unknown") return [];
++  return rows.filter((price) => price.brandSlug === brand && price.model && modelSlug(price.model) === model);
++}
++
++/** Model pages that are indexable (3 or more prices) and belong in the sitemap. Every key resolves to a 200 page. */
++export function sitemapModelKeys(rows: ModelRow[], minPrices = 3): string[] {
++  const counts = new Map<string, number>();
++  for (const price of rows) {
++    if (!price.model || price.brandSlug === "unknown") continue;
++    const slug = modelSlug(price.model);
++    if (!brandSlugPattern.test(price.brandSlug) || !modelSlugPattern.test(slug)) continue;
++    const key = price.brandSlug + "/model/" + slug;
++    counts.set(key, (counts.get(key) ?? 0) + 1);
++  }
++  return [...counts.entries()].filter(([, count]) => count >= minPrices).map(([key]) => key);
++}
+diff --git a/src/worker.ts b/src/worker.ts
+index 27e2d4d..b353355 100644
+--- a/src/worker.ts
++++ b/src/worker.ts
+@@ -29,9 +29,13 @@ function cacheableDocument(request: Request): boolean {
+   return true;
+ }
+ 
++declare const __TRC_BUILD__: string;
++const BUILD = typeof __TRC_BUILD__ === "string" ? __TRC_BUILD__ : "dev";
++
++/** Keyed by build id so HTML cached by a previous deploy (which may link deleted CSS) is never served. */
+ function cacheKey(request: Request): Request {
+   const url = new URL(request.url);
+-  return new Request(url.origin + url.pathname + url.search, { method: "GET" });
++  return new Request(url.origin + "/__trc_build/" + BUILD + url.pathname + url.search, { method: "GET" });
+ }
+ 
+ function clientCacheControl(): string {
+diff --git a/tests/e2e.mjs b/tests/e2e.mjs
+index 4d5fd49..6910f38 100644
+--- a/tests/e2e.mjs
++++ b/tests/e2e.mjs
+@@ -30,6 +30,22 @@ async function overflow(page) {
+ }
+ 
+ try {
++  // Every URL listed in sitemap.xml must answer 200 with its stylesheet reachable.
++  {
++    const sitemap = await fetch(base + "/sitemap.xml", { headers: { "x-trc-test": "1" } });
++    const xml = await sitemap.text();
++    const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
++    const bad = [];
++    for (const path of paths) {
++      const response = await fetch(base + path, { headers: { "x-trc-test": "1" } });
++      const html = await response.text();
++      const css = html.match(/\/_next\/static\/css\/[A-Za-z0-9_-]+\.css/);
++      let cssStatus = 200;
++      if (css) cssStatus = (await fetch(base + css[0])).status;
++      if (response.status !== 200 || cssStatus !== 200) bad.push(path + " " + response.status + " css " + cssStatus);
++    }
++    record("sitemap urls all 200 (" + paths.length + ")", paths.length > 40 && bad.length === 0, bad.slice(0, 5).join("; "));
++  }
+   for (const width of [375, 768, 1024, 1280]) {
+     const page = await pageAt(width);
+     for (const path of ["/", "/kubota/clutch-replacement", "/check", "/add"]) {
+diff --git a/vite.config.ts b/vite.config.ts
+index 947e598..eed205e 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -1,8 +1,19 @@
+ import { defineConfig } from "vite";
+ import vinext from "vinext";
++import { execSync } from "node:child_process";
+ import { cloudflare } from "@cloudflare/vite-plugin";
+ 
++// Cache namespace for src/worker.ts: changes with every commit, so a deploy never reads HTML cached by an older build.
++function buildId(): string {
++  try {
++    return execSync("git rev-parse --short=12 HEAD").toString().trim();
++  } catch {
++    return Date.now().toString(36);
++  }
++}
++
+ export default defineConfig({
++  define: { __TRC_BUILD__: JSON.stringify(buildId()) },
+   plugins: [
+     vinext(),
+     cloudflare({

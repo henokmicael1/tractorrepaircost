@@ -1,0 +1,57 @@
+From bd6d6aeef0280b0f476a977ea5caa640394c7395 Mon Sep 17 00:00:00 2001
+From: Grok Bot <bot@example.com>
+Date: Sun, 13 Dec 2026 23:37:42 -0600
+Subject: [PATCH 1/4] Key the HTML edge cache by build id so deploys never
+ serve stale HTML pointing at deleted CSS
+
+---
+ src/worker.ts  |  6 +++++-
+ vite.config.ts | 11 +++++++++++
+ 2 files changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/src/worker.ts b/src/worker.ts
+index 27e2d4d..b353355 100644
+--- a/src/worker.ts
++++ b/src/worker.ts
+@@ -29,9 +29,13 @@ function cacheableDocument(request: Request): boolean {
+   return true;
+ }
+ 
++declare const __TRC_BUILD__: string;
++const BUILD = typeof __TRC_BUILD__ === "string" ? __TRC_BUILD__ : "dev";
++
++/** Keyed by build id so HTML cached by a previous deploy (which may link deleted CSS) is never served. */
+ function cacheKey(request: Request): Request {
+   const url = new URL(request.url);
+-  return new Request(url.origin + url.pathname + url.search, { method: "GET" });
++  return new Request(url.origin + "/__trc_build/" + BUILD + url.pathname + url.search, { method: "GET" });
+ }
+ 
+ function clientCacheControl(): string {
+diff --git a/vite.config.ts b/vite.config.ts
+index 947e598..eed205e 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -1,8 +1,19 @@
+ import { defineConfig } from "vite";
+ import vinext from "vinext";
++import { execSync } from "node:child_process";
+ import { cloudflare } from "@cloudflare/vite-plugin";
+ 
++// Cache namespace for src/worker.ts: changes with every commit, so a deploy never reads HTML cached by an older build.
++function buildId(): string {
++  try {
++    return execSync("git rev-parse --short=12 HEAD").toString().trim();
++  } catch {
++    return Date.now().toString(36);
++  }
++}
++
+ export default defineConfig({
++  define: { __TRC_BUILD__: JSON.stringify(buildId()) },
+   plugins: [
+     vinext(),
+     cloudflare({
+-- 
+2.47.3
+
