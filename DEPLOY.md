@@ -111,3 +111,12 @@ Prod checks: smoke 17 URLs all 200; sitemap sweep 61/61 = 200 (19 model pages in
 - Staging 18c1f54d: e2e 138/138, loadtest 1200 requests 0 failures, no 5xx/1102 in tail. CPU medians (ms, cache miss) flat vs ux-v11: /kubota 16, /john-deere 18.5, /repairs/clutch-replacement 51, /repairs/hydraulic-cylinder-reseal 50, /repairs/loader-cylinder-reseal 35.
 - D1 backup /workspace/trc-backups/d1-pre-data-v12-20261214-140701.sql; bookmark 00000069-00000054-00005141-fe6e99b696dcf1c3712f0c5951f2532a. No migration. D1 seed_prices not mirrored (site reads bundled JSON).
 - Prod: smoke 20 URLs 200 (labor-rates only trips the old "poster)" text check on a hidden React key; visible text is clean), sitemap 118/118 200, 150 light-load requests all 200, tail 0 5xx/1102, beacon once, www 301. IndexNow 118 URLs accepted.
+
+## UX v13 (branch ux-v13, from data-v12)
+- Production version d75a6de4-dec8-4fa7-bea0-0d2ca87a1240. Rollback: npx wrangler rollback 960838f8-7ceb-4d39-9219-c277c74985da.
+- Model pages stay at /<brand>/model/<slug> (existing indexed URLs). A model gets a page only with 3+ whole-job prices (MODEL_MIN_WHOLE_JOB in src/lib/slugs.ts): 17 pages. Thin model URLs 308 to the brand page and are dropped from the sitemap, search and all links (22 removed). New brand index /<brand>/models (6 brands). Price rows link the model when it has a page.
+- /repair-or-replace: client-side calculator (src/lib/replace.ts, unit tested). Rules of thumb: under 25% of value repair, 25-50% judgment call, over 50% price a replacement. Quote compared with our typical/most-paid band (5+ prices) or range (3-4). Counts "calc_used" via POST /api/e (no migration; event_counts.event is text).
+- Workers have no real clock at module init (Date is 1970): compute the year on the client.
+- Staging 29cd3b47: e2e 161/161, loadtest 1200 requests 0 failures, tail 0 5xx/1102. Local A/B (same machine, v12 vs v13 builds) shows no render regression. Prod CPU medians (ms): /kubota 19, /john-deere 16, /kubota/clutch-replacement 38, /repairs/clutch-replacement 50.5, /repairs/hydraulic-cylinder-reseal 48.5, model page 15-18, /kubota/models 12, /repair-or-replace 3.5.
+- D1 backup /workspace/trc-backups/d1-pre-ux-v13-20261214-144325.sql; bookmark 00000072-0000002a-00005141-0c2b249338ba32147e5e390f221ddfd1. No migration.
+- Prod: smoke 23 URLs 200 (labor-rates only trips the hidden React-key "poster)" check), sitemap 103/103 200, 150 light-load all 200, tail 0 5xx/1102, beacon once, www 301, thin model 308. IndexNow 103 URLs accepted.
