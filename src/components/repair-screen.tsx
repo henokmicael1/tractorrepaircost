@@ -7,6 +7,7 @@ import { costFaqs, costIntro, crumbList, dataLastModified, jsonLd, priceDataset,
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { guideBySlug } from "../../content/guides";
 import { CheckBar } from "./check-bar";
 import { Helpful } from "./helpful";
 import { CopyList } from "./copy-list";
@@ -144,6 +145,9 @@ export function RepairScreen({
             <p className="mt-2 text-[14px] text-n-600">Paid ticks are solid. Quoted ticks are open. {headline.length} prices · {paidCount} paid · {quotedCount} quoted{newest ? ` · newest ${monthYear(newest.year, newest.month)}` : ""} · <Link className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline" href="/methodology">How we calculate</Link></p>
             {thin ? <Button asChild className="mt-4"><Link href={addHref}>Add a price</Link></Button> : null}
           </section>
+          {guideBySlug(repairSlug) ? (
+            <p className="mt-4 text-[16px] leading-6">New to this repair? <Link className="font-semibold text-brand-700 underline" href={`/guides/${repairSlug}`}>Read the plain-English guide to {repairPhrase(repairSlug, repairName)} cost</Link>: signs, what changes the price, and what to ask the shop.</p>
+          ) : null}
           {thin && allBrand ? (
             <p className="mt-4 text-[16px]"><Link className="font-semibold text-brand-700 underline" href={allBrand.href}>All brands for this repair</Link> · {allBrand.count} prices, {money(allBrand.low)}–{money(allBrand.high)}</p>
           ) : null}

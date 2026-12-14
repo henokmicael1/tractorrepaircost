@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ratesFile from "@/data/labor-rates.json";
 import { site, siteOrigin } from "@/config";
+import { socialImages } from "@/lib/seo";
 import { RangeBar } from "@/components/range-bar";
 import { money, sourceHost } from "@/lib/format";
 import { median, percentile, roundStat } from "@/lib/stats";
 
 export const metadata: Metadata = {
   title: { absolute: `Dealer vs independent tractor labor rates | ${site.name}` },
-  description: "Hourly shop rates for tractor repair, split between dealer and independent shops.",
+  description: "Hourly tractor repair labor rates from dealers and independent shops, with the shop, place and source for each rate. Not mixed into whole-job prices.",
   alternates: { canonical: "/labor-rates" },
-  openGraph: { title: "Dealer vs independent tractor labor rates", url: `${siteOrigin}/labor-rates` },
+  openGraph: { type: "website", siteName: site.name, images: socialImages, title: "Dealer vs independent tractor labor rates", url: `${siteOrigin}/labor-rates` },
+  twitter: { card: "summary_large_image", images: ["/og.png"], title: "Dealer vs independent tractor labor rates" },
 };
 
 type Rate = { rate: number; rateType: string; shop: string; provider: string; brand: string | null; city: string | null; state: string | null; sourceUrl: string; asOf: string; note: string | null };

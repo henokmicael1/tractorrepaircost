@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { prepared } from "@/lib/prepared";
 import { socialImages } from "@/lib/seo";
 
-const brandsTitle = `Tractor Brands: Repair Costs for ${prepared.brands.slice(0, 3).map((brand) => brand.name).join(", ")} and More | ${site.name}`;
+const brandsTitle = `Tractor Repair Costs by Brand: ${prepared.brands.slice(0, 2).map((brand) => brand.name).join(", ")} and More`;
 const brandsDescription = `Real repair prices for ${prepared.brands.length} tractor brands, including ${prepared.brands.slice(0, 4).map((brand) => brand.name).join(", ")}. Pick a brand to see what owners paid, each price with a source link.`;
 
 export const metadata: Metadata = {

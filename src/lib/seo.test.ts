@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isStagingHost } from "./event-guard";
 import type { PriceRecord } from "./normalize";
-import { costDescription, costFaqs, costIntro, costTitle, jsonLd, repairLabel, repairPhrase, seoStats } from "./seo";
+import { costDescription, costFaqs, costIntro, costTitle, costTitleBrand, jsonLd, repairLabel, repairPhrase, seoStats } from "./seo";
 
 function row(price: number, extra: Partial<PriceRecord> = {}): PriceRecord {
   return { id: String(price), brand: "Kubota", brandSlug: "kubota", repair: "Clutch replacement", repairSlug: "clutch-replacement", model: null, price, priceHigh: null, priceType: "total", kind: "paid", provider: null, year: 2024, month: null, region: null, sourceName: "x", sourceUrl: null, verified: false, origin: "forum", ...extra } as PriceRecord;
@@ -23,7 +23,13 @@ test("stats use whole-job rows only", () => {
 
 test("title is keyword-led and uses real numbers", () => {
   const title = costTitle("Kubota Clutch Replacement", seoStats(rows));
-  assert.equal(title, "Kubota Clutch Replacement Cost: 6 Real Prices ($1,800–$4,400) | TractorRepairCost");
+  assert.equal(title, "Kubota Clutch Replacement Cost: $1,800–$4,400 (6 prices)");
+  assert.ok(title.length <= 64);
+  const long = costTitle("Kubota Transmission and Rear End Repair", seoStats(rows));
+  assert.ok(long.length <= 64, long);
+  assert.match(long, /\$1,800–\$4,400/);
+  assert.equal(costTitleBrand("Bobcat", 4), "Bobcat Tractor Repair Costs: 4 Real Prices | TractorRepairCost");
+  assert.equal(costTitleBrand("Massey Ferguson", 8), "Massey Ferguson Tractor Repair Costs: 8 Real Prices");
 });
 
 test("description stays within 160 characters and carries the count", () => {

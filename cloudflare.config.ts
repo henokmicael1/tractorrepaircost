@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
       assets: {
         htmlHandling: "none",
         notFoundHandling: "none",
-        runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*", "!/search.json", "!/photos/*", "!/favicon.ico", "!/apple-touch-icon.png", "!/icon-192.png", "!/icon-512.png", "!/og.png", "!/4d10a96fc02c9aaf3c730e583c838cdb.txt"],
+        runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*", "!/search.json", "!/photos/*", "!/favicon.ico", "!/apple-touch-icon.png", "!/icon-192.png", "!/icon-512.png", "!/og.png", "!/4d10a96fc02c9aaf3c730e583c838cdb.txt", "!/data/tractor-repair-prices.csv"],
       },
       env: {
         ASSETS: bindings.assets(),

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { siteOrigin } from "@/config";
 import { getAllPrices } from "@/lib/catalog";
 import { repairTypes } from "@/lib/prepared";
+import { guides } from "../../content/guides";
 import { buildDate, dataLastModified, isCatchAllRepair } from "@/lib/seo";
 import { sitemapModelKeys } from "@/lib/slugs";
 import { headlinePrices } from "@/lib/stats";
@@ -37,6 +38,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteOrigin}/methodology`, lastModified: built },
     { url: `${siteOrigin}/about`, lastModified: built },
     { url: `${siteOrigin}/labor-rates`, lastModified: data },
+    { url: `${siteOrigin}/data`, lastModified: data },
+    { url: `${siteOrigin}/guides`, lastModified: data },
+    ...guides.filter((guide) => (repairCounts.get(guide.slug) ?? 0) >= 3).map((guide) => ({ url: `${siteOrigin}/guides/${guide.slug}`, lastModified: data })),
     { url: `${siteOrigin}/privacy`, lastModified: built },
     ...repairs,
     ...brands,

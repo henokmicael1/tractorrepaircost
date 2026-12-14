@@ -112,17 +112,29 @@ function realPrices(count: number): string {
 }
 
 const SUFFIX = " | TractorRepairCost";
+/** Longest title we aim for. Search results show about 60 characters. */
+export const TITLE_TARGET = 64;
 
-/** "Kubota Clutch Replacement Cost: 11 Real Prices ($1,800–$4,400) | TractorRepairCost". Drops the range when too long. */
+/**
+ * "Kubota Clutch Replacement Cost: $1,381–$6,718 (11 prices)". Keeps the real range and count, and drops
+ * pieces until the title is about 60 characters so search results do not cut it off.
+ */
 export function costTitle(subject: string, stats: SeoStats): string {
-  if (stats.count === 0) return `${subject} Cost${SUFFIX}`;
-  const full = `${subject} Cost: ${realPrices(stats.count)} (${money(stats.low)}–${money(stats.high)})`;
-  if ((full + SUFFIX).length <= 92 && stats.low !== stats.high) return full + SUFFIX;
-  return `${subject} Cost: ${realPrices(stats.count)}${SUFFIX}`;
+  if (stats.count === 0) return `${subject} Cost`;
+  const range = stats.low === stats.high ? money(stats.low) : `${money(stats.low)}–${money(stats.high)}`;
+  const options = [
+    `${subject} Cost: ${range} (${stats.count === 1 ? "1 price" : `${stats.count} prices`})`,
+    `${subject} Cost: ${range}`,
+    `${subject} Cost: ${realPrices(stats.count)}`,
+    `${subject} Cost`,
+  ];
+  return options.find((option) => option.length <= TITLE_TARGET) ?? options[options.length - 1] ?? `${subject} Cost`;
 }
 
 export function costTitleBrand(name: string, count: number): string {
-  return count > 0 ? `${name} Tractor Repair Costs: ${realPrices(count)} by Repair${SUFFIX}` : `${name} Tractor Repair Costs${SUFFIX}`;
+  const base = count > 0 ? `${name} Tractor Repair Costs: ${realPrices(count)}` : `${name} Tractor Repair Costs`;
+  const branded = `${base}${SUFFIX}`;
+  return branded.length <= 68 ? branded : base;
 }
 
 /** Fits as many phrases as it can under 160 characters. */

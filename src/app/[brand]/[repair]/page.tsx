@@ -11,7 +11,7 @@ import { headlinePrices, statPrice } from "@/lib/stats";
 import { costDescription, costTitle, isCatchAllRepair, repairLabel, repairPhrase, seoStats, socialImages } from "@/lib/seo";
 
 const slugPattern = /^[a-z0-9-]{1,80}$/;
-const reserved = new Set(["repairs", "check", "add", "methodology", "about", "shops", "admin", "api", "privacy", "brands", "share", "labor-rates"]);
+const reserved = new Set(["repairs", "check", "add", "methodology", "about", "shops", "admin", "api", "privacy", "brands", "share", "labor-rates", "guides", "data"]);
 
 export async function generateMetadata({ params }: { params: Promise<{ brand: string; repair: string }> }): Promise<Metadata> {
   const { brand, repair } = await params;

@@ -12,7 +12,7 @@ import { rankSearch } from "@/lib/search";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string }> }): Promise<Metadata> {
   const { q = "" } = await searchParams;
-  const title = `Tractor Repair Costs by Repair Type: ${prepared.facts.prices} Real Prices | ${site.name}`;
+  const title = `Tractor Repair Costs by Type: ${prepared.facts.prices} Real Prices | ${site.name}`;
   const description = `Prices owners paid for ${prepared.facts.repairs} kinds of tractor repair, from clutch replacement to hydrostatic transmission and injectors. Every price links to its source.`;
   return {
     title: { absolute: title },

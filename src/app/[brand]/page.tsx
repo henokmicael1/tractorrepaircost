@@ -16,7 +16,7 @@ import { modelSlugPattern } from "@/lib/slugs";
 import { headlinePrices, median, roundStat, statPrice, typicalAmount } from "@/lib/stats";
 import { monthYear } from "@/lib/present";
 
-const reserved = new Set(["repairs", "check", "add", "methodology", "about", "shops", "admin", "api", "privacy", "brands", "share", "labor-rates"]);
+const reserved = new Set(["repairs", "check", "add", "methodology", "about", "shops", "admin", "api", "privacy", "brands", "share", "labor-rates", "guides", "data"]);
 
 /** Repairs for one brand with five or more whole-job prices, most prices first. */
 function repairTops(own: PriceRecord[]) {

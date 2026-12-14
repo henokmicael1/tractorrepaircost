@@ -15,6 +15,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 const links = [
   { href: "/repairs", label: "Repairs" },
   { href: "/brands", label: "Brands" },
+  { href: "/guides", label: "Guides" },
   { href: "/check", label: "Check a quote" },
   { href: "/labor-rates", label: "Labor rates" },
 ];
