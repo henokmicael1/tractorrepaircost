@@ -86,3 +86,12 @@ Prod checks: smoke 17 URLs all 200; sitemap sweep 61/61 = 200 (19 model pages in
 - Titles: costTitle() now builds "Brand Repair Cost: $low-$high (N prices)" and drops pieces to stay at 64 characters or fewer. e2e checks every sitemap title is 70 or fewer.
 - Re-run IndexNow after each release: node scripts/seo/indexnow.mjs
 - CPU per cache-miss render (staging, sequential, tail): repair pages 26-37 ms median, guides about 11 ms, /guides and /data about 3 ms. Scripts: /workspace/seo/v9/cpu-by-page.sh, shots.mjs.
+
+## Analytics v10 (2026-12-14, live)
+- Branch analytics-v10 (commit 6083c42). Production version b6000456-9342-4778-8ed4-2f3058a68d88. Rollback: npx wrangler rollback 8ad7115f-2c98-47a1-90d7-896ae27d2b59.
+- Cloudflare Web Analytics: the existing RUM site for tractorrepaircost.com (site tag fad06a9e4fba4a2d818090652f575d28) auto-injects its beacon once per page for browser visitors. CF_BEACON_TOKEN stays UNSET on prod on purpose; setting it would load a second beacon and double count. Staging (workers.dev) gets no auto-injection and has no beacon.
+- First-party counts: migrations/d1/0004_event_counts.sql (event_counts day/event/source/count, UTC days). Browser tracker src/components/action-counts.tsx posts to POST /api/e (sendBeacon). Landing source kept in sessionStorage (trc_src). Admin read: GET /api/admin/counts?days=7 with "Authorization: Bearer <admin token>" or the admin cookie.
+- Staging shares prod D1, so staging visits add to the same counts.
+- Headless browsers (navigator.webdriver, HeadlessChrome UA) are not counted, so automated checks must override both to test counting.
+- Report: /workspace/analytics/report.sh [days]. Browser check: /workspace/analytics/browser-check.mjs <base> <shotdir>.
+- D1 backup /workspace/trc-backups/d1-pre-analytics-v10-prod-20261214-121107.sql.
