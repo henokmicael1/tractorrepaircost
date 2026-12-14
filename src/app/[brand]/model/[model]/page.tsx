@@ -7,15 +7,13 @@ import { brandContentBySlug } from "../../../../../content/brands";
 import { money } from "@/lib/format";
 import { pricesWord } from "@/lib/format";
 import { getAllPrices } from "@/lib/catalog";
-import { modelSlug } from "@/lib/search";
+import { modelPageRows } from "@/lib/slugs";
 import { headlinePrices, roundStat, statPrice } from "@/lib/stats";
-
-const slugPattern = /^[a-z0-9]{1,40}$/;
 
 export async function generateMetadata({ params }: { params: Promise<{ brand: string; model: string }> }): Promise<Metadata> {
   const { brand, model } = await params;
   const all = await getAllPrices();
-  const rows = all.filter((price) => price.brandSlug === brand && price.model && modelSlug(price.model) === model);
+  const rows = modelPageRows(all, brand, model);
   const name = rows[0] ? `${rows[0].brand} ${rows[0].model}` : null;
   if (!name) return { title: "Model" };
   return {
@@ -29,9 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<{ brand: st
 
 export default async function ModelPage({ params }: { params: Promise<{ brand: string; model: string }> }) {
   const { brand, model } = await params;
-  if (!slugPattern.test(brand) || !slugPattern.test(model) || brand === "unknown") notFound();
   const all = await getAllPrices();
-  const rows = all.filter((price) => price.brandSlug === brand && price.model && modelSlug(price.model) === model);
+  const rows = modelPageRows(all, brand, model);
   if (rows.length === 0) notFound();
   const sample = rows[0];
   const name = `${sample.brand} ${sample.model}`;

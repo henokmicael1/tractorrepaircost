@@ -2,12 +2,12 @@ import type { MetadataRoute } from "next";
 import { siteOrigin } from "@/config";
 import { brandContent } from "../../content/brands";
 import { repairContent } from "../../content/repairs";
-import { importedPrices } from "@/lib/catalog";
-import { modelSlug } from "@/lib/search";
+import { getAllPrices } from "@/lib/catalog";
+import { sitemapModelKeys } from "@/lib/slugs";
 import { headlinePrices } from "@/lib/stats";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const all = importedPrices();
+  const all = await getAllPrices();
   const now = new Date();
   const repairs = repairContent
     .filter((repair) => headlinePrices(all.filter((price) => price.repairSlug === repair.slug)).rows.length >= 3)
@@ -25,15 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const count = headlinePrices(all.filter((row) => row.brandSlug === price.brandSlug && row.repairSlug === price.repairSlug)).rows.length;
     if (count >= 3) combos.push({ url: `${siteOrigin}/${key}`, lastModified: now });
   }
-  const models = new Map<string, number>();
-  for (const price of all) {
-    if (!price.model || price.brandSlug === "unknown") continue;
-    const key = `${price.brandSlug}/model/${modelSlug(price.model)}`;
-    models.set(key, (models.get(key) ?? 0) + 1);
-  }
-  const modelPages = [...models.entries()]
-    .filter(([, count]) => count >= 3)
-    .map(([key]) => ({ url: `${siteOrigin}/${key}`, lastModified: now }));
+  const modelPages = sitemapModelKeys(all).map((key) => ({ url: siteOrigin + "/" + key, lastModified: now }));
   return [
     { url: siteOrigin, lastModified: now },
     { url: `${siteOrigin}/repairs`, lastModified: now },

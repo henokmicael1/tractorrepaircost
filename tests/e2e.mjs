@@ -30,6 +30,22 @@ async function overflow(page) {
 }
 
 try {
+  // Every URL listed in sitemap.xml must answer 200 with its stylesheet reachable.
+  {
+    const sitemap = await fetch(base + "/sitemap.xml", { headers: { "x-trc-test": "1" } });
+    const xml = await sitemap.text();
+    const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
+    const bad = [];
+    for (const path of paths) {
+      const response = await fetch(base + path, { headers: { "x-trc-test": "1" } });
+      const html = await response.text();
+      const css = html.match(/\/_next\/static\/css\/[A-Za-z0-9_-]+\.css/);
+      let cssStatus = 200;
+      if (css) cssStatus = (await fetch(base + css[0])).status;
+      if (response.status !== 200 || cssStatus !== 200) bad.push(path + " " + response.status + " css " + cssStatus);
+    }
+    record("sitemap urls all 200 (" + paths.length + ")", paths.length > 40 && bad.length === 0, bad.slice(0, 5).join("; "));
+  }
   for (const width of [375, 768, 1024, 1280]) {
     const page = await pageAt(width);
     for (const path of ["/", "/kubota/clutch-replacement", "/check", "/add"]) {
