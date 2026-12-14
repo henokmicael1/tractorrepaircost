@@ -72,9 +72,10 @@ function build(): { data: CalcData; total: number; brandCount: number; costliest
   return { data: { repairs, brands, brandStats }, total: head.length, brandCount: brands.length, costliest };
 }
 
-const built = build();
+let built: ReturnType<typeof build> | null = null;
 
 export default function RepairOrReplacePage() {
+  built ??= build();
   const { data, total, brandCount, costliest } = built;
   const crumbs = [{ href: "/", label: "Home" }, { label: "Repair or replace?" }];
   const app = {

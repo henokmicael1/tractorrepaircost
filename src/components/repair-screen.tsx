@@ -298,7 +298,7 @@ function modelCards(rows: PriceRecord[]) {
   const counts = new Map<string, { href: string; name: string; count: number }>();
   for (const price of rows) {
     if (!price.model || price.brandSlug === "unknown") continue;
-    const href = modelHref(price.brandSlug, price.model, bundledModelPages);
+    const href = modelHref(price.brandSlug, price.model, bundledModelPages());
     if (!href) continue;
     const current = counts.get(href) ?? { href, name: price.model, count: 0 };
     current.count += 1;

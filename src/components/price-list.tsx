@@ -46,8 +46,8 @@ function who(price: PriceRecord) {
 /** Model name, linked to its model page when the model has one. */
 function ModelName({ price, link }: { price: PriceRecord; link: boolean }) {
   if (!price.model) return null;
-  const href = link ? modelHref(price.brandSlug, price.model, bundledModelPages) : null;
-  return href ? <Link prefetch={false} className="font-semibold text-brand-700 underline" href={href}>{price.model}</Link> : <>{price.model}</>;
+  const href = link ? modelHref(price.brandSlug, price.model, bundledModelPages()) : null;
+  return href ? <a className="font-semibold text-brand-700 underline" href={href}>{price.model}</a> : <>{price.model}</>;
 }
 
 function DesktopRow({ price, showBrand, linkModels }: { price: PriceRecord; showBrand: boolean; linkModels: boolean }) {

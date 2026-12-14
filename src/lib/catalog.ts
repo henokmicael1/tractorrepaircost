@@ -34,7 +34,11 @@ function loadBundled(): PriceRecord[] {
 /** Plain data, built once when the isolate starts. Not a Promise. */
 const bundledPrices: PriceRecord[] = loadBundled();
 /** "brand/slug" keys of models with their own page, from the bundled prices. Used to link price rows. */
-export const bundledModelPages: ReadonlySet<string> = modelPageKeys(bundledPrices);
+let modelPagesMemo: ReadonlySet<string> | null = null;
+export function bundledModelPages(): ReadonlySet<string> {
+  modelPagesMemo ??= modelPageKeys(bundledPrices);
+  return modelPagesMemo;
+}
 const ownerHold = globalThis as unknown as { __trcOwners?: { at: number; rows: PriceRecord[] } };
 
 export function importedPrices(): PriceRecord[] {
