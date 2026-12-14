@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { site, siteOrigin } from "@/config";
 import { LandingHero } from "@/components/landing-hero";
+import { DuotonePhoto } from "@/components/duotone-photo";
 import { guideBySlug, guides } from "../../../../content/guides";
 import { repairContentBySlug } from "../../../../content/repairs";
 import { byRepair } from "@/lib/assemble";
@@ -78,6 +79,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         title={title}
         answer={answer}
         sub={<>{thin ? "" : "From " + stats.count + " real prices, " + money(stats.low) + " to " + money(stats.high) + ". "}By TractorRepairCost · Updated {longDate(modified)}. Every number on this page comes from a price we list, and each of those links to its source.</>}
+        asideDesktopOnly
+        aside={<DuotonePhoto name="shop" width={1120} height={840} alt="A mechanic tightening a bolt on an engine, with no maker's name visible." className="h-auto w-full rounded-[8px] border border-n-200 object-cover" />}
         chips={[{ href: "/repairs/" + slug, label: "See every price", strong: true }, { href: "/check?repair=" + slug, label: "Check my quote" }, { href: "#explained", label: "Read the guide" }]}
       />
       <div className="shell after-hero">

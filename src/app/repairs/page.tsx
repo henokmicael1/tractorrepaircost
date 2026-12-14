@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site, siteOrigin } from "@/config";
-import { LandingHero, StatsStrip, TableKey } from "@/components/landing-hero";
+import { HeroListCard, LandingHero, StatsStrip, TableKey } from "@/components/landing-hero";
 import { repairsTakeaway } from "@/lib/takeaways";
 import { money } from "@/lib/format";
 import { roundStat } from "@/lib/stats";
@@ -48,8 +48,10 @@ export default async function RepairsPage({ searchParams }: { searchParams: Prom
         crumbExtra={[{ "@context": "https://schema.org", "@type": "ItemList", name: "Tractor repair costs by repair type", itemListElement: cards.filter((repair) => repair.count >= 3).map((repair, index) => ({ "@type": "ListItem", position: index + 1, name: "Tractor " + repairLabel(repair.slug, repair.name) + " Cost", url: siteOrigin + "/repairs/" + repair.slug })) }]}
         eyebrow="All brands · real repair prices"
         title={query ? "Results for “" + query + "”" : "Tractor repair costs"}
-        answer={query ? undefined : takeaway ?? undefined}
-        sub={query ? undefined : facts.priceLabel + " across " + facts.repairs + " repairs. Find your repair below, or search."}
+        answer={query ? undefined : takeaway?.main}
+        sub={query ? undefined : (takeaway?.extra ? takeaway.extra + " " : "") + facts.priceLabel + " across " + facts.repairs + " repairs."}
+        asideDesktopOnly
+        aside={query ? undefined : <HeroListCard title="Most-priced repairs (typical price)" rows={[...ready].sort((x, y) => y.count - x.count).slice(0, 6).map((row) => ({ href: "/repairs/" + row.slug, label: row.name, note: pricesWord(row.count), value: row.typical }))} footer="Typical = the middle price. Half paid more, half paid less." />}
         chipsLabel="Or pick your brand"
         chips={brandChips}
       >

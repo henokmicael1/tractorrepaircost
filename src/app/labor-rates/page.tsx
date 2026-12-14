@@ -3,7 +3,7 @@ import Link from "next/link";
 import ratesFile from "@/data/labor-rates.json";
 import { site, siteOrigin } from "@/config";
 import { socialImages } from "@/lib/seo";
-import { LandingHero, StatsStrip, TableKey } from "@/components/landing-hero";
+import { HeroListCard, LandingHero, StatsStrip, TableKey } from "@/components/landing-hero";
 import { money, sourceHost } from "@/lib/format";
 import { median, percentile, roundStat } from "@/lib/stats";
 import { laborTakeaway, rateTypeLabel, shopLabel } from "@/lib/takeaways";
@@ -43,6 +43,8 @@ export default function LaborRatesPage() {
         title="Dealer vs independent labor rates"
         answer={takeaway ?? undefined}
         sub={"Typical dealer rate " + money(dealer.typical) + " an hour (" + dealer.count + " rates), independent shops " + money(independent.typical) + " (" + independent.count + " rates). Labor only, so these are not mixed into the whole-job repair prices."}
+        asideDesktopOnly
+        aside={<HeroListCard title="Typical rate per hour" rows={rows.map((row) => ({ href: "#shops", label: row.label, note: row.count + " rates" + (row.band ? ", most " + row.band : ""), value: row.count >= 3 ? money(row.typical) : null }))} footer="Typical = the middle rate. Half of shops charge more, half less." />}
         chips={[{ href: "/check", label: "Check a quote", strong: true }, { href: "#shops", label: "See every shop" }, { href: "/repairs", label: "Whole-job repair prices" }]}
       />
       <StatsStrip items={[

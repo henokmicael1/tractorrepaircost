@@ -20,6 +20,7 @@ export function LandingHero({
   chips = [],
   chipsLabel,
   aside,
+  asideDesktopOnly = false,
   children,
 }: {
   crumbs?: Crumb[];
@@ -31,6 +32,7 @@ export function LandingHero({
   chips?: HeroChip[];
   chipsLabel?: string;
   aside?: ReactNode;
+  asideDesktopOnly?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -58,7 +60,7 @@ export function LandingHero({
             </div>
           ) : null}
         </div>
-        {aside ? <div className="min-w-0 lg:mt-12">{aside}</div> : null}
+        {aside ? <div className={"min-w-0 lg:mt-12 " + (asideDesktopOnly ? "hidden lg:block" : "")}>{aside}</div> : null}
       </div>
     </section>
   );
@@ -94,4 +96,24 @@ export function StatsStrip({ items }: { items: StripItem[] }) {
 /** One plain sentence that explains the table columns. */
 export function TableKey({ children }: { children: ReactNode }) {
   return <p className="mt-2 max-w-[80ch] rounded-[4px] bg-brand-50 px-3 py-2 text-[14px] leading-5 text-n-700" data-table-key="">{children}</p>;
+}
+
+/** White card list used beside the hero text: repair name on the left, price on the right. */
+export function HeroListCard({ title, rows, footer }: { title: string; rows: { href: string; label: string; value?: string | null; note?: string }[]; footer?: ReactNode }) {
+  return (
+    <section className="rounded-[8px] bg-white p-4 text-n-900 sm:p-5">
+      <h2 className="text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">{title}</h2>
+      <ul className="mt-2 divide-y divide-n-200">
+        {rows.map((row) => (
+          <li key={row.href}>
+            <Link href={row.href} className="flex min-h-12 items-center justify-between gap-3 py-1.5 text-n-900 no-underline hover:text-brand-700">
+              <span className="min-w-0 font-semibold">{row.label}{row.note ? <span className="block text-[13px] font-normal text-n-600">{row.note}</span> : null}</span>
+              {row.value ? <span className="shrink-0 font-display text-[18px] font-bold tabular-nums">{row.value}</span> : <span aria-hidden className="text-n-500">→</span>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {footer ? <div className="mt-2 text-[13px] leading-5 text-n-600">{footer}</div> : null}
+    </section>
+  );
 }

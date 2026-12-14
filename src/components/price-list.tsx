@@ -12,12 +12,12 @@ export function PriceList({ rows, showBrand = false }: { rows: PriceRecord[]; sh
       <div className="hidden md:block">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="h-10 bg-n-50 text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">
+            <tr className="h-10 bg-n-50 text-[13px] font-semibold text-n-600">
               <th className="px-4 text-right">Price</th>
-              <th className="px-2">Status</th>
-              <th className="px-2">Who</th>
+              <th className="px-2">Paid or quoted</th>
+              <th className="px-2">Shop</th>
               <th className="px-2">{showBrand ? "Brand" : "Model"}</th>
-              <th className="px-2">Date</th>
+              <th className="px-2">When</th>
               <th className="px-2">Source</th>
               <th className="w-11" />
             </tr>

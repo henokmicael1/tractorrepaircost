@@ -30,16 +30,17 @@ export function laborTakeaway(dealer: { typical: number; count: number }, indepe
 
 export type TakeawayRow = { name: string; count: number; typical: number | null };
 
-/** Most-reported repair and costliest typical repair, from rows with 5+ prices. */
-export function repairsTakeaway(rows: TakeawayRow[]): string | null {
+/** Most-reported repair (5+ prices) and the costliest repair among those with 10+ prices. */
+export function repairsTakeaway(rows: TakeawayRow[]): { main: string; extra: string | null } | null {
   const ready = rows.filter((row) => row.count >= 5 && row.typical !== null);
   if (ready.length === 0) return null;
   const common = [...ready].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))[0]!;
-  const costly = [...ready].sort((a, b) => (b.typical ?? 0) - (a.typical ?? 0) || a.name.localeCompare(b.name))[0]!;
-  const first = lower(common.name) + " is the repair owners report most (" + common.count + " prices, typically " + money(common.typical ?? 0) + ").";
-  const sentence = first.charAt(0).toUpperCase() + first.slice(1);
-  if (costly.name === common.name) return sentence;
-  return sentence + " The costliest common job is " + lower(costly.name) + ", at about " + money(costly.typical ?? 0) + ".";
+  const solid = ready.filter((row) => row.count >= 10);
+  const costly = [...solid].sort((a, b) => (b.typical ?? 0) - (a.typical ?? 0) || a.name.localeCompare(b.name))[0];
+  const first = lower(common.name) + " is the repair owners report most, typically " + money(common.typical ?? 0) + ".";
+  const main = first.charAt(0).toUpperCase() + first.slice(1);
+  const extra = costly && costly.name !== common.name ? "Of repairs with 10 or more prices, the costliest is " + lower(costly.name) + ", at about " + money(costly.typical ?? 0) + "." : null;
+  return { main, extra };
 }
 
 function lower(name: string): string {

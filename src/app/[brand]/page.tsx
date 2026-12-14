@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { site, siteOrigin } from "@/config";
-import { LandingHero, StatsStrip, TableKey } from "@/components/landing-hero";
+import { HeroListCard, LandingHero, StatsStrip, TableKey } from "@/components/landing-hero";
 import { brandContentBySlug } from "../../../content/brands";
 import { repairContent } from "../../../content/repairs";
 import { money, pricesWord } from "@/lib/format";
@@ -118,12 +118,12 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
   const answer = stats.count === 0
     ? "No " + name + " prices yet."
     : common
-      ? "The repair " + name + " owners report most is " + common.phrase + ", typically " + money(common.median) + "."
+      ? "Most-reported " + name + " repair: " + common.phrase + ", typically " + money(common.median) + "."
       : stats.count + " real " + name + " repair prices so far.";
   const sub = stats.count === 0
     ? "If you paid for a " + name + " repair, adding your price helps the next owner."
-    : (costly && common && costly.slug !== common.slug && costly.typicalValue ? "The costliest common job is " + repairPhrase(costly.slug, costly.name) + ", at about " + money(costly.typicalValue) + ". " : "") + "Pick your repair below. Every price links to the post it came from.";
-  const picker = linked.slice(0, 7).map((card) => ({ href: "/" + brand + "/" + card.slug, label: card.typical && card.count >= 5 ? card.name + " · " + card.typical : card.name }));
+    : (costly && common && costly.slug !== common.slug && costly.typicalValue ? "The costliest common job is " + repairPhrase(costly.slug, costly.name) + ", at about " + money(costly.typicalValue) + ". " : "") + "Every price links to the post it came from.";
+  const picker = linked.slice(0, 6).map((card) => ({ href: "/" + brand + "/" + card.slug, label: card.name, note: pricesWord(card.count), value: card.count >= 5 ? card.typical : null }));
   return (
     <div>
       <LandingHero
@@ -133,8 +133,8 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
         title={name + " Tractor Repair Costs"}
         answer={answer}
         sub={sub}
-        chipsLabel={picker.length ? "What needs fixing?" : undefined}
-        chips={[...picker, { href: "/check?brand=" + brand, label: "Check my quote", strong: true }]}
+        chips={[{ href: "/check?brand=" + brand, label: "Check my quote", strong: true }, { href: "#repairs", label: "All " + name + " repairs" }, { href: "/add?brand=" + brand, label: "Add what you paid" }]}
+        aside={picker.length ? <HeroListCard title={"What needs fixing? Pick your repair"} rows={picker} footer="Price shown is typical (the middle price), once a repair has 5 prices." /> : undefined}
       />
       <StatsStrip items={[
         { value: String(stats.count), label: "Real " + name + " prices" },

@@ -28,6 +28,6 @@ test("repairs takeaway", () => {
     { name: "Hydrostatic transmission (HST)", count: 10, typical: 4900 },
     { name: "Head gasket", count: 3, typical: 9000 },
   ]);
-  assert.equal(text, "Hydraulic cylinder reseal is the repair owners report most (43 prices, typically $250). The costliest common job is hydrostatic transmission (HST), at about $4,900.");
+  assert.deepEqual(text, { main: "Hydraulic cylinder reseal is the repair owners report most, typically $250.", extra: "Of repairs with 10 or more prices, the costliest is hydrostatic transmission (HST), at about $4,900." });
   assert.equal(repairsTakeaway([]), null);
 });
