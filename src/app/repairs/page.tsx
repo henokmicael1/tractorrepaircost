@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/config";
-import { SearchCombobox } from "@/components/search-combobox";
+import { RepairGlyph } from "@/components/glyphs";
+import { RangeBar } from "@/components/range-bar";
+import { RepairsFilter } from "@/components/repairs-filter";
 import { brandContent } from "../../../content/brands";
 import { repairContent } from "../../../content/repairs";
-import { money } from "@/lib/format";
+import { money, pricesWord } from "@/lib/format";
 import { prices } from "@/lib/assemble";
+import { siteFacts } from "@/lib/facts";
 import { recordEvent } from "@/lib/events";
 import { modelSearchItems, rankSearch } from "@/lib/search";
-import { headlinePrices, roundStat, statPrice } from "@/lib/stats";
+import { headlinePrices, median, percentile, roundStat, statPrice } from "@/lib/stats";
 
 export const metadata: Metadata = {
   title: { absolute: `Tractor repair costs | ${site.name}` },
@@ -18,13 +21,24 @@ export const metadata: Metadata = {
 
 export default async function RepairsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
-  const query = q.trim().toLowerCase();
+  const query = q.trim();
   const all = await prices();
+  const facts = siteFacts(all);
   const cards = repairContent.map((repair) => {
     const rows = headlinePrices(all.filter((price) => price.repairSlug === repair.slug)).rows;
     const values = rows.map(statPrice).sort((a, b) => a - b);
-    const mid = values[Math.floor((values.length - 1) / 2)] ?? 0;
-    return { ...repair, count: rows.length, typical: rows.length >= 5 ? money(roundStat(mid)) : null };
+    const mid = values.length ? median(values) : 0;
+    return {
+      ...repair,
+      count: rows.length,
+      low: values[0] ?? 0,
+      high: values[values.length - 1] ?? 0,
+      p25: values.length ? percentile(values, 0.25) : 0,
+      p75: values.length ? percentile(values, 0.75) : 0,
+      mid,
+      typical: rows.length >= 5 ? money(roundStat(mid)) : null,
+      band: rows.length >= 10 ? `${money(roundStat(percentile(values, 0.25)))}–${money(roundStat(percentile(values, 0.75)))}` : null,
+    };
   });
   const items = [
     ...repairContent.map((repair) => ({ kind: "repair" as const, label: repair.name, href: `/repairs/${repair.slug}`, aliases: repair.aliases })),
@@ -33,60 +47,69 @@ export default async function RepairsPage({ searchParams }: { searchParams: Prom
   ];
   const ranked = query ? rankSearch(query, items) : [];
   const repairHrefs = new Set(ranked.filter((item) => item.kind === "repair").map((item) => item.href));
-  const matchedCards = query ? cards.filter((repair) => repairHrefs.has(`/repairs/${repair.slug}`)) : cards;
-  const brands = query ? ranked.filter((item) => item.kind === "brand") : [];
-  const models = query ? ranked.filter((item) => item.kind === "model") : [];
+  const matched = query ? cards.filter((repair) => repairHrefs.has(`/repairs/${repair.slug}`)) : cards;
   if (query) await recordEvent({ name: "search", query, found: ranked.length > 0 });
-  const ready = matchedCards.filter((repair) => repair.count >= 8);
-  const collecting = matchedCards.filter((repair) => repair.count < 8);
+  const ready = matched.filter((repair) => repair.count >= 5);
+  const collecting = matched.filter((repair) => repair.count < 5);
+  const brands = ranked.filter((item) => item.kind === "brand");
+  const models = ranked.filter((item) => item.kind === "model");
   return (
-    <div>
-      <h1 className="font-display text-[32px] font-bold leading-[38px]">{query ? `Results for “${q.trim()}”` : "Tractor repair costs"}</h1>
-      <div className="mt-6 max-w-xl"><SearchCombobox items={items} /></div>
+    <div className="shell">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <h1 className="font-display text-[28px] leading-[34px] font-extrabold min-[640px]:text-[36px] min-[640px]:leading-[42px]">{query ? `Results for “${query}”` : "Tractor repair costs"}</h1>
+        <RepairsFilter initial={query} />
+      </div>
+      <p className="mt-2 text-[14px] text-n-600">{facts.priceLabel} across {facts.repairs} repairs</p>
       {query && ranked.length === 0 ? (
-        <div className="panel mt-8 p-5">
-          <p className="text-[18px] leading-7">No match for “{q.trim()}”. These pages are the closest we have.</p>
-          <ul className="mt-4 space-y-2">
+        <div className="mt-8 max-w-[560px]">
+          <h2 className="font-display text-[22px] font-bold">No match for “{query}”</h2>
+          <ul className="mt-4 divide-y divide-n-200 border-y border-n-200">
             {cards.filter((repair) => repair.count >= 8).slice(0, 3).map((repair) => (
-              <li key={repair.slug}><Link className="text-field underline" href={`/repairs/${repair.slug}`}>{repair.name}</Link></li>
+              <li key={repair.slug}><Link className="flex h-14 items-center font-semibold text-n-900 no-underline" href={`/repairs/${repair.slug}`}>{repair.name}</Link></li>
             ))}
           </ul>
-          <p className="mt-4"><Link className="inline-flex min-h-12 items-center font-semibold text-field underline" href="/add">Tell us what you paid</Link></p>
+          <Link className="mt-4 inline-flex h-12 items-center bg-brand-700 px-5 text-[15px] font-semibold text-white no-underline" href="/add">Add this repair</Link>
         </div>
       ) : null}
-      {models.length > 0 ? (
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-          {models.map((model) => (
-            <li key={model.href}><Link className="tile block min-h-[88px] p-4 text-ink no-underline" href={model.href}>{model.label}</Link></li>
-          ))}
-        </ul>
-      ) : null}
-      {query && brands.length > 0 ? (
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-          {brands.map((brand) => (
-            <li key={brand.href}><Link className="tile block min-h-[88px] p-4 text-ink no-underline" href={brand.href}>{brand.label}</Link></li>
-          ))}
-        </ul>
-      ) : null}
-      <Group title={query ? "Repairs" : "Ready"} items={ready} />
-      <Group title="Still collecting" items={collecting} />
+      {models.length > 0 ? <LinkRow items={models.map((item) => ({ href: item.href, label: item.label }))} /> : null}
+      {brands.length > 0 ? <LinkRow items={brands.map((item) => ({ href: item.href, label: item.label }))} /> : null}
+      <Section title="Repairs with prices" count={ready.length} rows={ready} />
+      <Section title="Still collecting" count={collecting.length} rows={collecting} muted />
     </div>
   );
 }
 
-function Group({ title, items }: { title: string; items: { slug: string; name: string; count: number; typical: string | null }[] }) {
-  if (items.length === 0) return null;
+function LinkRow({ items }: { items: { href: string; label: string }[] }) {
   return (
-    <section className="mt-10">
-      <h2 className="font-display text-[24px] font-semibold">{title}</h2>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-        {items.map((item) => (
-          <li key={item.slug}>
-            <Link href={`/repairs/${item.slug}`} className="tile block min-h-[88px] p-4 text-ink no-underline">
-              <span className="block text-[20px] font-semibold">{item.name}</span>
-              <span className="mt-1 block text-[16px] text-muted">{item.count >= 5 && item.typical ? `${item.count} prices · typical ${item.typical}` : "Collecting prices"}</span>
-            </Link>
-          </li>
+    <ul className="mt-6 grid gap-2 sm:grid-cols-2">
+      {items.map((item) => <li key={item.href}><Link className="flex h-12 items-center rounded-[4px] border border-n-200 px-3 font-semibold no-underline" href={item.href}>{item.label}</Link></li>)}
+    </ul>
+  );
+}
+
+function Section({ title, count, rows, muted = false }: { title: string; count: number; rows: { slug: string; name: string; count: number; typical: string | null; band: string | null; low: number; high: number; p25: number; p75: number; mid: number }[]; muted?: boolean }) {
+  if (rows.length === 0) return null;
+  return (
+    <section className="mt-8">
+      <p className="text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">{title} ({count})</p>
+      <div className="mt-2 hidden md:block">
+        <table className="w-full text-left">
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.slug} className="h-14 border-t border-n-200">
+                <td><Link className="inline-flex items-center gap-2 font-semibold no-underline" href={row.count > 0 ? `/repairs/${row.slug}` : `/add?repair=${row.slug}`}><RepairGlyph slug={row.slug} />{row.name}</Link></td>
+                <td className="font-display text-[20px] font-bold tabular-nums">{row.typical ?? "—"}</td>
+                <td className="text-[14px]">{row.band ?? "—"}</td>
+                <td>{row.count >= 5 ? <RangeBar min={row.low} max={row.high} p25={row.p25} p75={row.p75} median={row.mid} compact band={row.count >= 10} /> : null}</td>
+                <td className="text-right">{muted ? <Link className="text-[14px] font-semibold text-brand-700 no-underline" href={`/add?repair=${row.slug}`}>Add a price</Link> : row.count}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul className="divide-y divide-n-200 border-y border-n-200 md:hidden">
+        {rows.map((row) => (
+          <li key={row.slug}><Link className="flex min-h-14 items-center justify-between no-underline" href={row.count > 0 ? `/repairs/${row.slug}` : `/add?repair=${row.slug}`}><span className="font-semibold">{row.name}</span><span className="text-[14px] text-n-600">{row.typical ? `${row.typical} · ${pricesWord(row.count)}` : "Add a price"}</span></Link></li>
         ))}
       </ul>
     </section>

@@ -65,4 +65,23 @@ create table if not exists events (
   bucket text
 );
 create index if not exists events_name_time on events (name, created_at);
+create table if not exists seed_prices (
+  id text primary key,
+  brand text not null,
+  brand_slug text not null,
+  repair text not null,
+  repair_slug text not null,
+  model text,
+  price_usd integer not null,
+  price_high integer,
+  price_type text not null,
+  kind text not null,
+  provider text,
+  job_year integer,
+  job_month integer,
+  region text,
+  source_name text not null,
+  source_url text,
+  verified integer not null default 0
+);
 `;

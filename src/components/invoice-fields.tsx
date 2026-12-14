@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { site } from "@/config";
+import { CheckboxField } from "@/components/ui/choice";
 
 async function shrinkPhoto(input: HTMLInputElement, file: File) {
   try {
@@ -28,6 +29,7 @@ async function shrinkPhoto(input: HTMLInputElement, file: File) {
 
 export function InvoiceFields() {
   const [photoAttached, setPhotoAttached] = useState(false);
+  const [consent, setConsent] = useState(false);
   return (
     <div>
       <label htmlFor="invoice" className="font-bold">
@@ -38,7 +40,7 @@ export function InvoiceFields() {
         name="invoice"
         type="file"
         accept="image/jpeg,image/png,image/webp,image/gif"
-        className="mt-2 block w-full text-base file:mr-3 file:min-h-12 file:rounded-xl file:border-0 file:bg-moss file:px-4 file:font-bold file:text-forest-dark"
+        className="mt-2 block w-full text-[16px] file:mr-3 file:h-11 file:rounded-[4px] file:border file:border-n-300 file:bg-white file:px-3 file:font-semibold"
         onChange={(event) => {
           const input = event.target;
           const file = input.files?.[0];
@@ -49,14 +51,10 @@ export function InvoiceFields() {
       <p className="mt-2 text-sm text-muted">
         Optional, up to 4 MB. Large photos are reduced so they can be stored. Feel free to cover your name, address, phone and serial number. Only our reviewer sees the photo, and it&apos;s deleted after review.
       </p>
-      <label className="choice mt-3">
-        <input type="checkbox" name="invoiceConsent" value="yes" required={photoAttached} />
-        <span>This is my own invoice, and I agree to {site.name} using the price details from it.</span>
-      </label>
-      <p className="mt-2 text-sm">
-        <Link className="font-bold text-forest underline" href="/privacy">
-          Privacy
-        </Link>
+      <CheckboxField name="invoiceConsent" checked={consent} onCheckedChange={setConsent} label={`This is my own invoice, and I agree to ${site.name} using the price details from it.`} />
+      {photoAttached && !consent ? <p className="mt-1 text-[14px] text-signal-600">Check the box before sending a photo.</p> : null}
+      <p className="mt-2 text-[14px]">
+        <Link className="font-semibold text-brand-700 underline" href="/privacy">Privacy</Link>
       </p>
     </div>
   );

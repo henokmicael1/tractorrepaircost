@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Wrench } from "lucide-react";
 import { notFound } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 import { site } from "@/config";
+import { Button } from "@/components/ui/button";
 import { brandContentBySlug } from "../../../content/brands";
 import { repairContent } from "../../../content/repairs";
-import { money } from "@/lib/format";
+import { money, pricesWord } from "@/lib/format";
 import { prices } from "@/lib/assemble";
-import { headlinePrices, roundStat, statPrice } from "@/lib/stats";
+import { headlinePrices, median, roundStat, statPrice } from "@/lib/stats";
+import { monthYear } from "@/lib/present";
 
 const reserved = new Set(["repairs", "check", "add", "methodology", "about", "shops", "admin", "api", "privacy", "brands", "share", "labor-rates"]);
 
@@ -20,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ brand: st
   const count = headlinePrices(all.filter((price) => price.brandSlug === brand)).rows.length;
   return {
     title: { absolute: `${name} tractor repair costs | ${site.name}` },
-    description: `${count} prices for ${name} repairs, each with a source.`,
+    description: `${pricesWord(count)} for ${name} repairs, each with a source.`,
     alternates: { canonical: `/${brand}` },
     robots: count >= 3 ? { index: true, follow: true } : { index: false, follow: true },
   };
@@ -34,50 +36,50 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
   const sample = all.find((price) => price.brandSlug === brand);
   if (!info && !sample) notFound();
   const name = info?.name ?? sample?.brand ?? brand;
+  const own = all.filter((price) => price.brandSlug === brand);
+  const head = headlinePrices(own).rows;
+  const values = head.map(statPrice).sort((a, b) => a - b);
+  const mid = values.length ? median(values) : 0;
+  const newest = [...own].sort((a, b) => (b.year ?? 0) - (a.year ?? 0))[0];
   const cards = repairContent.map((repair) => {
-    const rows = headlinePrices(all.filter((price) => price.brandSlug === brand && price.repairSlug === repair.slug)).rows;
-    const values = rows.map(statPrice).sort((a, b) => a - b);
-    return { ...repair, count: rows.length, typical: rows.length >= 5 ? money(roundStat(values[Math.floor((values.length - 1) / 2)] ?? 0)) : null };
+    const rows = headlinePrices(own.filter((price) => price.repairSlug === repair.slug)).rows;
+    const set = rows.map(statPrice).sort((a, b) => a - b);
+    return { ...repair, count: rows.length, typical: rows.length >= 5 ? money(roundStat(set[Math.floor((set.length - 1) / 2)] ?? 0)) : null };
   });
   const ready = cards.filter((repair) => repair.count >= 5);
   const collecting = cards.filter((repair) => repair.count < 5);
-  const total = headlinePrices(all.filter((price) => price.brandSlug === brand)).rows.length;
+  const top = [...cards].sort((a, b) => b.count - a.count)[0];
   return (
-    <div>
-      <nav className="text-[16px]"><Link className="text-field underline" href="/">Home</Link> › <span aria-current="page">{name}</span></nav>
-      <h1 className="mt-4 font-display text-[32px] font-bold leading-[38px]">{name} tractor repair costs</h1>
-      <p className="mt-3 text-[18px] leading-7">{total} prices across {ready.length} repairs</p>
-      <ul className="mt-8 grid gap-3 lg:grid-cols-2">
+    <div className="shell">
+      <nav className="flex items-center gap-1 text-[14px] text-n-600"><Link className="no-underline hover:underline" href="/">Home</Link><ChevronRight className="size-3.5" aria-hidden /><span>{name}</span></nav>
+      <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <h1 className="font-display text-[28px] leading-[34px] font-extrabold min-[640px]:text-[36px]">{name} tractor repair costs</h1>
+        <div className="flex gap-2">
+          <Button asChild variant="secondary" size="compact"><Link href={`/check?brand=${brand}`}>Check a quote</Link></Button>
+          <Button asChild size="compact"><Link href={`/add?brand=${brand}`}>Add a price</Link></Button>
+        </div>
+      </div>
+      <ul className="mt-6 grid gap-3 border-y border-n-200 py-4 sm:grid-cols-3">
+        <li><p className="text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">Median across repairs</p><p className="font-display text-[32px] font-bold tabular-nums">{head.length >= 5 ? money(roundStat(mid)) : "—"}</p></li>
+        <li><p className="text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">Most reported</p><p className="font-display text-[20px] font-bold">{top ? `${top.name} · ${pricesWord(top.count)}` : "—"}</p></li>
+        <li><p className="text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">Newest price</p><p className="font-display text-[20px] font-bold">{newest ? monthYear(newest.year, newest.month) ?? "—" : "—"}</p></li>
+      </ul>
+      <p className="mt-6 text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">Repairs with prices ({ready.length})</p>
+      <ul className="mt-2 divide-y divide-n-200 border-y border-n-200">
         {ready.map((repair) => (
-          <li key={repair.slug}>
-            <Link href={`/${brand}/${repair.slug}`} className="tile block min-h-[88px] p-4 text-ink no-underline">
-              <span className="inline-flex size-10 items-center justify-center rounded-xl bg-field-tint text-field">
-                <Wrench size={22} aria-hidden />
-              </span>
-              <span className="mt-3 block text-[20px] font-semibold">{repair.name}</span>
-              <span className="mt-1 block text-[16px] text-muted">{repair.count} prices · typical {repair.typical}</span>
-            </Link>
-          </li>
+          <li key={repair.slug}><Link className="flex min-h-14 items-center justify-between no-underline" href={`/${brand}/${repair.slug}`}><span className="font-semibold">{repair.name}</span><span className="text-[14px] tabular-nums">{repair.typical} · {pricesWord(repair.count)}</span></Link></li>
         ))}
       </ul>
       {collecting.length > 0 ? (
-        <section className="mt-10">
-          <h2 className="font-display text-[24px] font-semibold">Still collecting</h2>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+        <section className="mt-8">
+          <p className="text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">Still collecting ({collecting.length})</p>
+          <ul className="mt-2 grid gap-2 sm:grid-cols-2">
             {collecting.map((repair) => (
-              <li key={repair.slug}>
-                <Link className="tile block min-h-[88px] p-4 text-ink no-underline" href={repair.count > 0 ? `/${brand}/${repair.slug}` : `/add?brand=${brand}&repair=${repair.slug}`}>
-                  <span className="block text-[18px] font-semibold">{repair.name}</span>
-                  <span className="mt-1 block text-[16px] text-muted">{repair.count > 0 ? `${repair.count} prices · add another` : "Add a price"}</span>
-                </Link>
-              </li>
+              <li key={repair.slug}><Link className="block rounded-[6px] border border-n-200 p-4 no-underline" href={repair.count > 0 ? `/${brand}/${repair.slug}` : `/add?brand=${brand}&repair=${repair.slug}`}><span className="block font-semibold">{repair.name}</span><span className="mt-1 block text-[14px] text-n-600">{repair.count > 0 ? `${pricesWord(repair.count)} · add another` : "Add a price"}</span></Link></li>
             ))}
           </ul>
         </section>
       ) : null}
-      <Link href={`/check?brand=${brand}`} className="mt-8 flex min-h-[52px] items-center justify-center rounded-xl bg-rust text-[18px] font-semibold text-white no-underline sm:inline-flex sm:px-5">Check a quote for a {name}</Link>
-      {info ? <p className="mt-6"><a className="text-field underline" href={info.tractorDataUrl} target="_blank" rel="noopener noreferrer">{name} specs on TractorData.com</a></p> : null}
-      <p className="mt-4"><Link className="text-field underline" href={`/add?brand=${brand}`}>Add what you paid</Link></p>
     </div>
   );
 }

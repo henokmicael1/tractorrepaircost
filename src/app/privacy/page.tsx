@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <article className="space-y-5 text-lg leading-snug">
+    <article className="shell max-w-[680px] space-y-5 text-[18px] leading-7">
       <h1 className="font-display text-4xl leading-tight text-forest-dark">Privacy</h1>
       <p>This page says what {site.name} keeps, and what we do not show.</p>
 
@@ -41,7 +41,7 @@ export default function PrivacyPage() {
       <section>
         <h2 className="text-xl font-bold">What we count</h2>
         <p className="mt-2">
-          We count how the site is used: the search text and whether it found a page, quote checks by repair and whether the quote was high, low, or close, when someone starts, submits, or has a price approved, whether a photo was attached, share-link clicks, and pages that were not found. These counts have no name, no photo, and no IP address. The review page shows the last 7 days and the last 30 days.
+          We count how the site is used: the search text and whether it found a page, quote checks by repair and whether the quote was high, low, or close, when someone starts, submits, or has a price approved, whether a photo was attached, share-link clicks, whether a repair or quote page was helpful, and the path of a page that was not found. These counts have no name, no photo, and no IP address. We do not count bots, and we do not count our own test runs. The review page shows human counts by day, plus the last 7 days and the last 30 days.
         </p>
         <p className="mt-2">
           If Cloudflare Web Analytics is turned on, its beacon is a separate counter from Cloudflare. We do not send it a price, a photo, or a search.

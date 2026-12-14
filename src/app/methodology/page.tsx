@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/config";
+import { Badge } from "@/components/ui/badge";
 import { prices } from "@/lib/assemble";
+import { siteFacts } from "@/lib/facts";
 import { headlinePrices } from "@/lib/stats";
 
 export const metadata: Metadata = {
@@ -11,10 +13,10 @@ export const metadata: Metadata = {
 
 export default async function MethodologyPage() {
   const all = await prices();
+  const facts = siteFacts(all);
   const whole = headlinePrices(all).rows.length;
-  const repairs = new Set(all.map((price) => price.repairSlug)).size;
   return (
-    <article className="max-w-prose space-y-8 text-[18px] leading-7">
+    <article className="shell max-w-[680px] space-y-8 text-[18px] leading-7">
       <h1 className="font-display text-[32px] font-bold leading-[38px]">How we get and check prices</h1>
       <section>
         <h2 className="font-display text-[24px] font-semibold">Where prices come from</h2>
@@ -22,7 +24,7 @@ export default async function MethodologyPage() {
       </section>
       <section>
         <h2 className="font-display text-[24px] font-semibold">How we check each price</h2>
-        <p className="mt-2">Every forum price was read by a person. We removed other equipment, joke or made-up numbers, secondhand stories, and prices we couldn’t tie to a repair. The site now shows {all.length} prices across {repairs} repairs, including {whole} whole-job prices.</p>
+        <p className="mt-2">Every forum price was read by a person. We removed other equipment, joke or made-up numbers, secondhand stories, and prices we couldn’t tie to a repair. The site now shows {facts.priceLabel} across {facts.repairs} repairs, including {whole} whole-job prices.</p>
       </section>
       <section>
         <h2 className="font-display text-[24px] font-semibold">What the labels mean</h2>
@@ -30,8 +32,8 @@ export default async function MethodologyPage() {
           <li>Forum post: a price from a public thread, with a link.</li>
           <li>Owner submitted: a price someone added here.</li>
           <li>Verified invoice: that owner also sent a photo, which a person checked.</li>
-          <li>Paid: money that changed hands.</li>
-          <li>Quoted: a price a shop gave, not yet paid.</li>
+          <li className="flex items-center gap-2"><Badge tone="paid">Paid</Badge> money that changed hands.</li>
+          <li className="flex items-center gap-2"><Badge tone="quoted">Quoted</Badge> a price a shop gave, not yet paid.</li>
         </ul>
       </section>
       <section>

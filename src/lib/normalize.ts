@@ -240,9 +240,20 @@ function column(row: Record<string, string>, names: string[]): string {
 
 function priceTypeOf(raw: string): PriceType {
   const key = keyOf(raw);
-  if (key === "labor" || key === "labour") return "labor";
-  if (key === "parts" || key === "part") return "parts";
+  if (key === "labor" || key === "labour" || key === "labor only" || key === "labour only") return "labor";
+  if (key === "parts" || key === "part" || key === "parts only") return "parts";
   return "total";
+}
+
+/** Stored seed names. The app still reads total, parts, and labor. */
+export function storedPriceType(type: PriceType): "whole_job" | "parts_only" | "labor_only" {
+  if (type === "labor") return "labor_only";
+  if (type === "parts") return "parts_only";
+  return "whole_job";
+}
+
+export function readPriceType(raw: string): PriceType {
+  return priceTypeOf(raw);
 }
 
 function kindOf(raw: string): PriceKind {

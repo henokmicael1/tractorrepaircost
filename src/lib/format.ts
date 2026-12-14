@@ -6,6 +6,15 @@ const moneyFormat = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
 });
 
+export function sourceHost(url: string | null): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+}
+
 export function money(value: number): string {
   return moneyFormat.format(value);
 }

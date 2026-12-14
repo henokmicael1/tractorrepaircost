@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { verifiedBotFromCf } from "@/lib/event-guard";
+
+type RequestWithCf = NextRequest & { cf?: { botManagement?: { verifiedBot?: boolean }; verifiedBotCategory?: string } };
 
 export function middleware(request: NextRequest) {
   const host = request.headers.get("host")?.split(":")[0] ?? "";
@@ -9,5 +12,8 @@ export function middleware(request: NextRequest) {
     url.hostname = "tractorrepaircost.com";
     return NextResponse.redirect(url, 301);
   }
-  return NextResponse.next();
+  const headers = new Headers(request.headers);
+  headers.set("x-trc-path", request.nextUrl.pathname.slice(0, 120));
+  if (verifiedBotFromCf((request as RequestWithCf).cf)) headers.set("x-trc-bot", "1");
+  return NextResponse.next({ request: { headers } });
 }

@@ -23,7 +23,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             ? "That token did not match."
             : "Enter the review token to see prices people shared.";
     return (
-      <div>
+      <div className="shell max-w-[640px]">
         <h1 className="font-display text-4xl leading-tight text-forest-dark">Owner review</h1>
         <p className="mt-3 text-lg">{message}</p>
         <form action="/api/admin/login" method="post" className="mt-5 space-y-4">
@@ -54,7 +54,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const reviewed = rows.filter((row) => row.status !== "pending");
 
   return (
-    <div>
+    <div className="shell">
       <h1 className="font-display text-4xl leading-tight text-forest-dark">Review shared prices</h1>
       <p className="mt-3 text-lg">Approve a price to show it on the site. Reject it to leave it off.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -127,6 +127,23 @@ function Usage({ usage }: { usage: UsageReport | null }) {
       <QueryList rows={usage.zeroSearches} empty="None." />
       <h3 className="mt-6 text-lg font-semibold">Add-a-price funnel, 30 days</h3>
       <p className="mt-2">Started {usage.funnel.started} · Submitted {usage.funnel.submitted} · Approved {usage.funnel.approved} · With a photo {usage.funnel.photos}</p>
+      <h3 className="mt-6 text-lg font-semibold">Human counts by day</h3>
+      <p className="mt-1 text-muted">Searches, quote checks, and add-a-price starts and submissions. Bots and test runs are left out.</p>
+      {usage.daily.length === 0 ? <p className="mt-2 text-muted">No human counts yet.</p> : (
+        <ul className="mt-2 space-y-1">
+          {usage.daily.map((day) => (
+            <li key={day.day}>{day.day}: {day.search} searches · {day.quote} quote checks · {day.addStarted} started · {day.addSubmitted} submitted</li>
+          ))}
+        </ul>
+      )}
+      <h3 className="mt-6 text-lg font-semibold">Was this helpful, 30 days</h3>
+      {usage.feedback.length === 0 ? <p className="mt-2 text-muted">No answers yet.</p> : (
+        <ul className="mt-2 space-y-1">
+          {usage.feedback.map((row) => <li key={row.page}>{row.page}: {row.yes} yes · {row.no} no</li>)}
+        </ul>
+      )}
+      <h3 className="mt-6 text-lg font-semibold">Missing pages, 7 days</h3>
+      <QueryList rows={usage.brokenLinks.map((row) => ({ query: row.path, count: row.count }))} empty="None." />
     </section>
   );
 }

@@ -45,7 +45,7 @@ export default async function AllRepairPage({
   return (
     <RepairScreen
       crumbs={[{ href: "/", label: "Home" }, { href: "/repairs", label: "Repairs" }, { label: info.name }]}
-      title={`How much does a tractor ${info.name.toLowerCase()} cost?`}
+      title={`${info.name} cost`}
       repairName={info.name}
       repairSlug={repair}
       prices={prepared(raw, query)}
