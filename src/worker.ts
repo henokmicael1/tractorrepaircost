@@ -29,9 +29,13 @@ function cacheableDocument(request: Request): boolean {
   return true;
 }
 
+declare const __TRC_BUILD__: string;
+const BUILD = typeof __TRC_BUILD__ === "string" ? __TRC_BUILD__ : "dev";
+
+/** Keyed by build id so HTML cached by a previous deploy (which may link deleted CSS) is never served. */
 function cacheKey(request: Request): Request {
   const url = new URL(request.url);
-  return new Request(url.origin + url.pathname + url.search, { method: "GET" });
+  return new Request(url.origin + "/__trc_build/" + BUILD + url.pathname + url.search, { method: "GET" });
 }
 
 function clientCacheControl(): string {
