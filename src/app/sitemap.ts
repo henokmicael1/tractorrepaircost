@@ -1,39 +1,43 @@
 import type { MetadataRoute } from "next";
 import { siteOrigin } from "@/config";
-import { brandContent } from "../../content/brands";
-import { repairContent } from "../../content/repairs";
 import { getAllPrices } from "@/lib/catalog";
+import { repairTypes } from "@/lib/prepared";
+import { buildDate, dataLastModified, isCatchAllRepair } from "@/lib/seo";
 import { sitemapModelKeys } from "@/lib/slugs";
 import { headlinePrices } from "@/lib/stats";
 
+/**
+ * Every indexable page, with the day it last changed. Data pages use the day the price data last
+ * changed in git; static pages use the build day. The date is never "now".
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const all = await getAllPrices();
-  const now = new Date();
-  const repairs = repairContent
-    .filter((repair) => headlinePrices(all.filter((price) => price.repairSlug === repair.slug)).rows.length >= 3)
-    .map((repair) => ({ url: `${siteOrigin}/repairs/${repair.slug}`, lastModified: now }));
-  const brands = brandContent
-    .filter((brand) => headlinePrices(all.filter((price) => price.brandSlug === brand.slug)).rows.length >= 3)
-    .map((brand) => ({ url: `${siteOrigin}/${brand.slug}`, lastModified: now }));
-  const combos: MetadataRoute.Sitemap = [];
-  const seen = new Set<string>();
-  for (const price of all) {
-    if (price.brandSlug === "unknown") continue;
+  const data = dataLastModified();
+  const built = buildDate();
+  const wholeJob = new Map<string, number>();
+  const brandNames = new Map<string, number>();
+  const repairCounts = new Map<string, number>();
+  for (const price of headlinePrices(all).rows) {
+    if (price.brandSlug === "unknown" || isCatchAllRepair(price.repairSlug)) continue;
     const key = `${price.brandSlug}/${price.repairSlug}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const count = headlinePrices(all.filter((row) => row.brandSlug === price.brandSlug && row.repairSlug === price.repairSlug)).rows.length;
-    if (count >= 3) combos.push({ url: `${siteOrigin}/${key}`, lastModified: now });
+    wholeJob.set(key, (wholeJob.get(key) ?? 0) + 1);
+    brandNames.set(price.brandSlug, (brandNames.get(price.brandSlug) ?? 0) + 1);
+    repairCounts.set(price.repairSlug, (repairCounts.get(price.repairSlug) ?? 0) + 1);
   }
-  const modelPages = sitemapModelKeys(all).map((key) => ({ url: siteOrigin + "/" + key, lastModified: now }));
+  const repairs = repairTypes(all)
+    .filter((repair) => (repairCounts.get(repair.slug) ?? 0) >= 3 && !isCatchAllRepair(repair.slug))
+    .map((repair) => ({ url: `${siteOrigin}/repairs/${repair.slug}`, lastModified: data }));
+  const brands = [...brandNames.entries()].filter(([, count]) => count >= 3).map(([slug]) => ({ url: `${siteOrigin}/${slug}`, lastModified: data }));
+  const combos = [...wholeJob.entries()].filter(([, count]) => count >= 3).map(([key]) => ({ url: `${siteOrigin}/${key}`, lastModified: data }));
+  const modelPages = sitemapModelKeys(all).map((key) => ({ url: `${siteOrigin}/${key}`, lastModified: data }));
   return [
-    { url: siteOrigin, lastModified: now },
-    { url: `${siteOrigin}/repairs`, lastModified: now },
-    { url: `${siteOrigin}/brands`, lastModified: now },
-    { url: `${siteOrigin}/methodology`, lastModified: now },
-    { url: `${siteOrigin}/about`, lastModified: now },
-    { url: `${siteOrigin}/privacy`, lastModified: now },
-    { url: `${siteOrigin}/labor-rates`, lastModified: now },
+    { url: siteOrigin, lastModified: data },
+    { url: `${siteOrigin}/repairs`, lastModified: data },
+    { url: `${siteOrigin}/brands`, lastModified: data },
+    { url: `${siteOrigin}/methodology`, lastModified: built },
+    { url: `${siteOrigin}/about`, lastModified: built },
+    { url: `${siteOrigin}/labor-rates`, lastModified: data },
+    { url: `${siteOrigin}/privacy`, lastModified: built },
     ...repairs,
     ...brands,
     ...combos,

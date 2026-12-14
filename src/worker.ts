@@ -10,6 +10,8 @@ type CacheStore = {
   };
 };
 
+type D1Like = { prepare(query: string): { bind(...values: unknown[]): { first<T = unknown>(): Promise<T | null>; run(): Promise<unknown> } } };
+
 const FRESH_SECONDS = 300;
 const STALE_SECONDS = 86_400;
 const STORED_SECONDS = FRESH_SECONDS + STALE_SECONDS;
@@ -42,9 +44,42 @@ function clientCacheControl(): string {
   return `public, max-age=0, s-maxage=${FRESH_SECONDS}, stale-while-revalidate=${STALE_SECONDS}`;
 }
 
+const botPattern = /bot|crawl|spider|headless|playwright|curl|python|lighthouse/i;
+
+/**
+ * Logs a missing page, but only for a real 404 response to a person: not a bot, not a test run,
+ * not a file probe like /wp-login.php. One row per path per hour and 20 rows an hour at most.
+ */
+async function logNotFound(request: Request, env: Env): Promise<void> {
+  try {
+    const db = (env as { DB?: D1Like } | null)?.DB;
+    if (!db || request.method !== "GET") return;
+    if (request.headers.get("x-trc-test") === "1") return;
+    const agent = (request.headers.get("user-agent") ?? "").replace(/cubot/gi, "");
+    if (botPattern.test(agent)) return;
+    const cf = (request as { cf?: { botManagement?: { verifiedBot?: boolean }; verifiedBotCategory?: string } }).cf;
+    if (cf?.botManagement?.verifiedBot || cf?.verifiedBotCategory) return;
+    const path = new URL(request.url).pathname.slice(0, 120);
+    if (/\.[a-z0-9]{1,5}$/i.test(path) || path.startsWith("/_next") || path.startsWith("/api/") || path.startsWith("/wp-")) return;
+    const same = await db.prepare("select count(*) as n from events where name = 'not_found' and query = ?1 and created_at > datetime('now', '-1 hour')").bind(path).first<{ n: number }>();
+    if (Number(same?.n ?? 0) > 0) return;
+    const all = await db.prepare("select count(*) as n from events where name = 'not_found' and created_at > datetime('now', '-1 hour')").bind().first<{ n: number }>();
+    if (Number(all?.n ?? 0) >= 20) return;
+    await db.prepare("insert into events (name, query) values ('not_found', ?1)").bind(path).run();
+  } catch {
+    // Logging must never break a page.
+  }
+}
+
+async function render(request: Request, env: Env, ctx: Ctx): Promise<Response> {
+  const response = await app(request, env, ctx);
+  if (response.status === 404) ctx.waitUntil(logNotFound(request, env));
+  return response;
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: Ctx): Promise<Response> {
-    if (!cacheableDocument(request)) return app(request, env, ctx);
+    if (!cacheableDocument(request)) return render(request, env, ctx);
     const store = cacheStore();
     const key = cacheKey(request);
     if (store) {
@@ -59,7 +94,7 @@ export default {
           return new Response(hit.body, { status: hit.status, headers });
         }
       } catch {
-        return stamp(await app(request, env, ctx), "BYPASS");
+        return stamp(await render(request, env, ctx), "BYPASS");
       }
     }
     return fill(request, env, ctx, store, key);
@@ -67,7 +102,7 @@ export default {
 };
 
 async function fill(request: Request, env: Env, ctx: Ctx, store: CacheStore | null, key: Request): Promise<Response> {
-  const response = await app(request, env, ctx);
+  const response = await render(request, env, ctx);
   if (!store || response.status !== 200 || response.headers.has("set-cookie")) return stamp(response, "BYPASS");
   const body = await response.arrayBuffer();
   const stored = new Headers(response.headers);

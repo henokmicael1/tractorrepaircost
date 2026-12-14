@@ -7,8 +7,8 @@ import { repairContentBySlug } from "../../../../content/repairs";
 import { byBrandRepair, byRepair, indexableRepair, knownRepair, prepared, repairSiblings } from "@/lib/assemble";
 import { getAllPrices } from "@/lib/catalog";
 import type { PriceQuery } from "@/lib/filters";
-import { headlinePrices, statPrice, tierFor } from "@/lib/stats";
-import { priceMeta } from "@/lib/seo";
+import { headlinePrices, statPrice } from "@/lib/stats";
+import { costDescription, costTitle, isCatchAllRepair, repairLabel, repairPhrase, seoStats, socialImages } from "@/lib/seo";
 
 const slugPattern = /^[a-z0-9-]{1,80}$/;
 const reserved = new Set(["repairs", "check", "add", "methodology", "about", "shops", "admin", "api", "privacy", "brands", "share", "labor-rates"]);
@@ -19,16 +19,18 @@ export async function generateMetadata({ params }: { params: Promise<{ brand: st
   const info = knownRepair(repair, all);
   const brandName = all.find((price) => price.brandSlug === brand)?.brand ?? brandContentBySlug(brand)?.name;
   if (!info || !brandName || reserved.has(brand)) return { title: "Repair prices" };
-  const rows = headlinePrices(byBrandRepair(all, brand, repair)).rows.map(statPrice).sort((a, b) => a - b);
-  const tier = tierFor(rows.length);
-  const meta = priceMeta(`${brandName} ${info.name.toLowerCase()}`, rows, tier);
+  const stats = seoStats(byBrandRepair(all, brand, repair));
+  const label = repairLabel(repair, info.name);
+  const title = costTitle(`${brandName} ${label}`, stats);
+  const description = costDescription(`${brandName} ${repairPhrase(repair, info.name)}`, stats);
+  const indexable = indexableRepair(stats.count, "brand") && !isCatchAllRepair(repair);
   return {
-    title: { absolute: `${meta.title} | ${site.name}` },
-    description: meta.description,
+    title: { absolute: title },
+    description,
     alternates: { canonical: `/${brand}/${repair}` },
-    robots: indexableRepair(rows.length, "brand") ? { index: true, follow: true } : { index: false, follow: true },
-    openGraph: { title: meta.title, description: meta.description, url: `${siteOrigin}/${brand}/${repair}` },
-    twitter: { card: "summary_large_image", title: meta.title, description: meta.description },
+    robots: indexable ? { index: true, follow: true } : { index: false, follow: true },
+    openGraph: { type: "website", siteName: site.name, images: socialImages, title, description, url: `${siteOrigin}/${brand}/${repair}` },
+    twitter: { card: "summary_large_image", images: ["/og.png"], title, description },
   };
 }
 
@@ -53,8 +55,8 @@ export default async function BrandRepairPage({
   const own = headlinePrices(raw).rows.length;
   return (
     <RepairScreen
-      crumbs={[{ href: "/", label: "Home" }, { href: `/${brand}`, label: brandName }, { label: info.name }]}
-      title={`${brandName} ${info.name.toLowerCase()} cost`}
+      crumbs={[{ href: "/", label: "Home" }, { href: `/${brand}`, label: brandName }, { label: repairLabel(repair, info.name) }]}
+      title={`${brandName} ${repairLabel(repair, info.name)} Cost`}
       repairName={info.name}
       repairSlug={repair}
       brandSlug={brand}

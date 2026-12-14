@@ -7,13 +7,47 @@ import { HeroSearch } from "@/components/hero-search";
 import { RangeBar } from "@/components/range-bar";
 import { brandContent } from "../../content/brands";
 import { repairContent } from "../../content/repairs";
-import { site } from "@/config";
+import { site, siteOrigin } from "@/config";
+import { jsonLd, repairLabel, socialImages } from "@/lib/seo";
 import { prepared } from "@/lib/prepared";
 
+const homeTitle = `Tractor Repair Costs: ${prepared.facts.prices} Real Prices With Sources | ${site.name}`;
+const homeDescription = `See what tractor owners paid for clutch, hydrostatic transmission, hydraulic, injector and other repairs: ${prepared.facts.prices} real prices across ${prepared.facts.brands} brands, each with a source link. Check your shop quote.`;
+
 export const metadata: Metadata = {
-  title: { absolute: `Tractor repair costs: real prices owners paid | ${site.name}` },
-  description: "See what tractor owners paid for clutch, hydraulic, injector and other repairs, each with a source link. Then check if your shop quote is in the usual range.",
+  title: { absolute: homeTitle },
+  description: homeDescription.length <= 160 ? homeDescription : `${prepared.facts.prices} real tractor repair prices across ${prepared.facts.brands} brands, each with a source link. Check if your shop quote is in the usual range.`,
   alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: site.name, images: socialImages, title: homeTitle, url: siteOrigin },
+  twitter: { card: "summary_large_image", images: ["/og.png"], title: homeTitle },
+};
+
+const siteGraph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${siteOrigin}/#organization`,
+      name: site.name,
+      url: siteOrigin,
+      logo: `${siteOrigin}/icon-512.png`,
+      description: "A free site of real tractor repair prices from owners and public forums, each linked to its source.",
+      email: "privacy@tractorrepaircost.com",
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteOrigin}/#website`,
+      name: site.name,
+      url: siteOrigin,
+      inLanguage: "en-US",
+      publisher: { "@id": `${siteOrigin}/#organization` },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: { "@type": "EntryPoint", urlTemplate: `${siteOrigin}/repairs?q={search_term_string}` },
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ],
 };
 
 const chips = [
@@ -30,6 +64,7 @@ export default function HomePage() {
 
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(siteGraph) }} />
       <section className="relative overflow-hidden bg-ink text-white">
         <div className="relative mx-auto grid w-full max-w-[1200px] items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-2 lg:py-12">
           <div>
@@ -123,6 +158,34 @@ export default function HomePage() {
             <li key={brand.slug}><Link href={`/${brand.slug}`} className="flex h-12 items-center justify-between rounded-[4px] border border-n-200 bg-white px-3 text-[16px] font-semibold text-n-900 no-underline hover:bg-brand-50"><span>{brand.name}</span><span className="text-[14px] text-n-600 tabular-nums">{brand.count}</span></Link></li>
           ))}
         </ul>
+      </section>
+      <section className="mx-auto w-full max-w-[1200px] px-4 pb-10 sm:px-6 sm:pb-16">
+        <h2 className="font-display text-[22px] font-bold sm:text-[24px]">Browse by repair</h2>
+        <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {prepared.repairs.filter((repair) => repair.count >= 3).map((repair) => (
+            <li key={repair.slug}><Link href={`/repairs/${repair.slug}`} className="flex min-h-12 items-center justify-between gap-3 rounded-[4px] border border-n-200 bg-white px-3 py-2 text-[16px] font-semibold text-n-900 no-underline hover:bg-brand-50"><span>{repairLabel(repair.slug, repair.name)} cost</span><span className="text-[14px] text-n-600 tabular-nums">{repair.count}</span></Link></li>
+          ))}
+        </ul>
+        {prepared.hub.combos.length > 0 ? (
+          <>
+            <h2 className="mt-10 font-display text-[22px] font-bold sm:text-[24px]">Most-reported price pages</h2>
+            <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {prepared.hub.combos.map((item) => (
+                <li key={item.href}><Link href={item.href} className="flex min-h-12 items-center justify-between gap-3 rounded-[4px] border border-n-200 bg-white px-3 py-2 text-[16px] font-semibold text-n-900 no-underline hover:bg-brand-50"><span>{item.label} cost</span><span className="text-[14px] text-n-600 tabular-nums">{item.count}</span></Link></li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        {prepared.hub.models.length > 0 ? (
+          <>
+            <h2 className="mt-10 font-display text-[22px] font-bold sm:text-[24px]">Prices by tractor model</h2>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {prepared.hub.models.map((item) => (
+                <li key={item.href}><Link href={item.href} className="inline-flex h-10 items-center rounded-[4px] border border-n-300 px-3 text-[14px] font-semibold text-n-900 no-underline">{item.label} · {item.count}</Link></li>
+              ))}
+            </ul>
+          </>
+        ) : null}
       </section>
       <section className="bg-ink text-white">
         <DuotonePhoto name="field" width={1600} height={500} alt="A wheat field at the end of the day, with no machinery or maker's marks." className="h-40 w-full object-cover sm:h-52" />

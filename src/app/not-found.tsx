@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { headers } from "next/headers";
 import { DuotonePhoto } from "@/components/duotone-photo";
-import { recordEvent } from "@/lib/events";
 
 export const metadata: Metadata = {
   title: "Page not found",
   robots: { index: false, follow: false },
 };
 
-export default async function NotFound() {
-  const incoming = await headers();
-  const path = (incoming.get("x-trc-path") ?? "").slice(0, 120);
-  await recordEvent({ name: "not_found", query: path });
+/** Missing pages are logged by src/worker.ts, only when the response status really is 404. */
+export default function NotFound() {
   return (
     <div className="shell mx-auto max-w-[560px] text-center">
       <DuotonePhoto name="field" width={1600} height={500} alt="" className="mx-auto h-40 w-full rounded-[8px] object-cover" />

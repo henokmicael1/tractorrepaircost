@@ -4,7 +4,8 @@ import { ProseToc } from "@/components/prose-toc";
 import { site } from "@/config";
 
 export const metadata: Metadata = {
-  title: { absolute: `About ${site.name}` },
+  title: { absolute: `About ${site.name}: a free tractor repair price site` },
+  description: "TractorRepairCost is a free, independent site that collects real tractor repair prices from owners and public forums, each linked to its source.",
   alternates: { canonical: "/about" },
 };
 

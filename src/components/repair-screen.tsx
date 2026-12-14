@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import type { RepairContent } from "../../content/repairs";
 import { repairFaqs } from "../../content/repairs";
 import { siteOrigin } from "@/config";
+import { costFaqs, costIntro, crumbList, dataLastModified, jsonLd, priceDataset, repairLabel, repairPhrase, seoStats } from "@/lib/seo";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -64,27 +65,31 @@ export function RepairScreen({
   const visible = prices.filter((price) => price.priceType === "total");
   const paidCount = headline.filter((price) => price.kind === "paid").length;
   const quotedCount = headline.filter((price) => price.kind === "quoted").length;
-  const subject = brandName ? `${brandName} ${repairName}` : repairName;
+  const label = repairLabel(repairSlug, repairName);
+  const subject = `${brandName ?? "Tractor"} ${label}`;
+  const phrase = `${brandName ?? "tractor"} ${repairPhrase(repairSlug, repairName)}`;
   const thin = headline.length < 5;
-  const graphs: object[] = [{
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: crumbs.map((crumb, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: crumb.label,
-      ...(crumb.href ? { item: `${siteOrigin}${crumb.href}` } : {}),
-    })),
-  }];
-  if (!thin && (tier === "early" || tier === "typical")) {
+  const stats = seoStats(prices);
+  const intro = costIntro(phrase, stats);
+  const dataFaqs = costFaqs(phrase, stats);
+  const pagePath = brandSlug ? `/${brandSlug}/${repairSlug}` : `/repairs/${repairSlug}`;
+  const graphs: object[] = [crumbList(siteOrigin, crumbs.map((crumb) => ({ ...crumb })))];
+  if (stats.count >= 3) {
+    graphs.push(priceDataset({
+      origin: siteOrigin,
+      path: pagePath,
+      name: `${title}: prices owners paid`,
+      description: intro,
+      stats,
+      keywords: [title.toLowerCase(), `${phrase} price`, "tractor repair cost"],
+      modified: dataLastModified(),
+    }));
+  }
+  if (dataFaqs.length > 0) {
     graphs.push({
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: [{
-        "@type": "Question",
-        name: `How much does a ${subject.toLowerCase()} cost?`,
-        acceptedAnswer: { "@type": "Answer", text: `From ${headline.length} whole-job prices, the typical price is ${money(typical)}.` },
-      }],
+      mainEntity: dataFaqs.map((item) => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } })),
     });
   }
   const models = modelCards(prices);
@@ -92,7 +97,7 @@ export function RepairScreen({
 
   return (
     <article className="shell pb-20 min-[1100px]:pb-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graphs) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(graphs) }} />
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-[14px] text-n-600">
         {crumbs.map((crumb, index) => (
           <span key={crumb.label} className="inline-flex items-center gap-1">
@@ -105,7 +110,7 @@ export function RepairScreen({
         <div className="min-w-0 min-[1100px]:col-span-8">
           <div>
               <h1 className="font-display text-[28px] leading-[34px] font-extrabold tracking-[-0.015em] min-[1100px]:text-[36px] min-[1100px]:leading-[42px]">{title}</h1>
-              <p className="mt-2 text-[16px] leading-6 text-n-600">What owners paid, with a link to every source.{newest ? ` Updated ${monthYear(newest.year, newest.month) ?? ""}.` : ""}</p>
+              <p className="mt-2 text-[16px] leading-6 text-n-600">{intro ? intro : "What owners paid, with a link to every source."}{newest ? ` Updated ${monthYear(newest.year, newest.month) ?? ""}.` : ""} Every price below links to its source.</p>
           </div>
           <section id="price-summary" className="mt-3 rounded-[6px] border border-n-200 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -185,18 +190,31 @@ export function RepairScreen({
           ) : null}
           {siblings.length > 0 ? (
             <section className="mt-8">
-              <h2 className="font-display text-[22px] font-bold">{brandName ? `Other ${brandName} repairs` : "Same repair, other brands"}</h2>
+              <h2 className="font-display text-[22px] font-bold">{brandName ? `Other ${brandName} repair costs` : `${label} cost by brand`}</h2>
               <ul className="mt-3 divide-y divide-n-200 border-y border-n-200">
-                {siblings.slice(0, 5).map((item) => (
+                {siblings.map((item) => (
                   <li key={item.href}><Link className="flex min-h-14 items-center justify-between text-n-900 no-underline" href={item.href}><span className="font-semibold">{item.name}</span><span className="text-[14px] text-n-600">{item.count} prices{item.typical ? ` · ${item.typical} typical` : ""}</span></Link></li>
                 ))}
               </ul>
             </section>
           ) : null}
+          {dataFaqs.length > 0 ? (
+            <section className="mt-8">
+              <h2 className="font-display text-[22px] font-bold">{subject} cost: common questions</h2>
+              <dl className="mt-3 divide-y divide-n-200 border-y border-n-200">
+                {dataFaqs.map((item) => (
+                  <div key={item.question} className="py-4">
+                    <dt className="text-[16px] font-semibold">{item.question}</dt>
+                    <dd className="mt-1 text-[16px] leading-6">{item.answer}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
           <section className="mt-8">
-            <h2 className="font-display text-[22px] font-bold">Questions</h2>
+            <h2 className="font-display text-[22px] font-bold">More questions</h2>
             <Accordion>
-              {repairFaqs(subject).map((item) => (
+              {repairFaqs(phrase).map((item) => (
                 <AccordionItem key={item.question} value={item.question} title={item.question}>{item.answer}</AccordionItem>
               ))}
             </Accordion>

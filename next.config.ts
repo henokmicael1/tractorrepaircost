@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite"],
+  // Put page metadata (title, description, canonical, Open Graph) in the <head> of the first HTML for every visitor.
+  // By default Next streams it into the body for browsers and the edge cache stores whichever version it saw first.
+  htmlLimitedBots: /.*/,
   async redirects() {
     const pairs = [
       ["fuel-injection", "injectors"],

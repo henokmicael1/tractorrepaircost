@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { verifiedBotFromCf } from "@/lib/event-guard";
+import { isStagingHost, verifiedBotFromCf } from "@/lib/event-guard";
 
 type RequestWithCf = NextRequest & { cf?: { botManagement?: { verifiedBot?: boolean }; verifiedBotCategory?: string } };
 
@@ -17,6 +17,6 @@ export function middleware(request: NextRequest) {
   if (verifiedBotFromCf((request as RequestWithCf).cf)) headers.set("x-trc-bot", "1");
   const response = NextResponse.next({ request: { headers } });
   // Staging lives on workers.dev: keep it out of search results.
-  if (host.endsWith(".workers.dev")) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  if (isStagingHost(host)) response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }

@@ -1,18 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { site } from "@/config";
+import { site, siteOrigin } from "@/config";
 import { RangeBar } from "@/components/range-bar";
 import { RepairsFilter } from "@/components/repairs-filter";
 import { pricesWord } from "@/lib/format";
 import { CountEvent } from "@/components/count-event";
 import { prepared } from "@/lib/prepared";
+import { socialImages } from "@/lib/seo";
 import { rankSearch } from "@/lib/search";
 
-export const metadata: Metadata = {
-  title: { absolute: `Tractor repair costs | ${site.name}` },
-  description: "All tractor repairs we have prices for, each with a source link.",
-  alternates: { canonical: "/repairs" },
-};
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string }> }): Promise<Metadata> {
+  const { q = "" } = await searchParams;
+  const title = `Tractor Repair Costs by Repair Type: ${prepared.facts.prices} Real Prices | ${site.name}`;
+  const description = `Prices owners paid for ${prepared.facts.repairs} kinds of tractor repair, from clutch replacement to hydrostatic transmission and injectors. Every price links to its source.`;
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/repairs" },
+    robots: q.trim() ? { index: false, follow: true } : { index: true, follow: true },
+    openGraph: { type: "website", siteName: site.name, images: socialImages, title, description, url: `${siteOrigin}/repairs` },
+    twitter: { card: "summary_large_image", images: ["/og.png"], title, description },
+  };
+}
 
 export default async function RepairsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;

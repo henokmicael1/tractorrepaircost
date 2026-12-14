@@ -5,7 +5,7 @@ import { allowSubmission, sameOriginWrite } from "@/lib/guard";
 import { allowedInvoiceType, invoiceLimit, sniffImage } from "@/lib/images";
 import { canonicalizeBrand, canonicalizeRepair, cleanModel, type Provider } from "@/lib/normalize";
 import { plainText } from "@/lib/format";
-import { insertSubmission, pendingCount, photoDayIsOpen, submissionsAreFull } from "@/lib/submissions";
+import { insertSubmission, pendingCount, photoDayIsOpen, submissionsAreFull, testTag } from "@/lib/submissions";
 
 export const runtime = "nodejs";
 
@@ -48,7 +48,9 @@ export async function POST(request: Request) {
   const coversRaw = String(form.get("covers") ?? "total");
   const covers = coversRaw === "parts" || coversRaw === "labor" ? coversRaw : "total";
   const priceKind = String(form.get("status") ?? "paid") === "quoted" ? "quoted" : "paid";
-  const notes = plainText(String(form.get("notes") ?? ""), 280) || null;
+  const noteText = plainText(String(form.get("notes") ?? ""), 280) || null;
+  // Test runs send x-trc-test: 1. Their rows are tagged so they never reach the public site and can be purged.
+  const notes = request.headers.get("x-trc-test") === "1" ? `${testTag} ${noteText ?? ""}`.trim() : noteText;
 
   const model = cleanModel(plainText(String(form.get("model") ?? ""), 32));
   const region = plainText(String(form.get("region") ?? ""), 40) || null;

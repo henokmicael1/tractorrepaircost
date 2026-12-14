@@ -12,8 +12,21 @@ function buildId(): string {
   }
 }
 
+function gitDay(args: string): string {
+  try {
+    return execSync(`git log -1 --format=%cs ${args}`).toString().trim() || new Date().toISOString().slice(0, 10);
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+// Sitemap lastmod values. Real change dates from git, never the request time.
 export default defineConfig({
-  define: { __TRC_BUILD__: JSON.stringify(buildId()) },
+  define: {
+    __TRC_BUILD__: JSON.stringify(buildId()),
+    __TRC_DATA_LASTMOD__: JSON.stringify(gitDay("-- src/data/prices.json content")),
+    __TRC_BUILD_DATE__: JSON.stringify(gitDay("")),
+  },
   plugins: [
     vinext(),
     cloudflare({

@@ -5,6 +5,7 @@ import { site, siteOrigin } from "@/config";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { copyWorkerSecrets } from "@/lib/db";
+import { socialImages } from "@/lib/seo";
 import "./globals.css";
 
 const sans = Inter({
@@ -24,12 +25,21 @@ const display = Archivo({
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
   title: {
-    default: `${site.name}: real prices tractor owners paid`,
+    default: `${site.name}: real tractor repair prices owners paid`,
     template: `%s | ${site.name}`,
   },
   description: "See what tractor owners paid for repairs, each with a source link. Then check if your shop quote is in the usual range.",
   applicationName: site.name,
-  openGraph: { images: [{ url: "/photos/field.webp", width: 1600, height: 500 }] },
+  openGraph: { type: "website", siteName: site.name, locale: "en_US", images: socialImages },
+  twitter: { card: "summary_large_image", images: ["/og.png"] },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
 };
 
 export const viewport: Viewport = {

@@ -5,6 +5,7 @@ import { applyFilters, type PriceQuery } from "./filters";
 import type { PriceRecord } from "./normalize";
 import { headlinePrices, roundStat, statPrice } from "./stats";
 import { money } from "./format";
+import { repairLabel } from "./seo";
 
 export const prices = getAllPrices;
 
@@ -36,22 +37,28 @@ export function prepared(rows: PriceRecord[], query: PriceQuery): PriceRecord[] 
   return applyFilters(rows, query);
 }
 
+/** Links to sibling price pages. Only pages that are indexable (3+ whole-job prices) are listed, most prices first. */
 export function repairSiblings(all: PriceRecord[], repairSlug: string, brandSlug?: string) {
-  if (brandSlug) {
-    const slugs = new Set(all.filter((price) => price.brandSlug === brandSlug && price.repairSlug !== repairSlug).map((price) => price.repairSlug));
-    return [...slugs].slice(0, 6).map((slug) => {
-      const group = all.filter((price) => price.brandSlug === brandSlug && price.repairSlug === slug);
-      const line = cardLine(group);
-      const name = repairContent.find((item) => item.slug === slug)?.name ?? group[0]?.repair ?? slug;
-      return { href: `/${brandSlug}/${slug}`, name, count: line.count, typical: line.typical };
-    });
+  const groups = new Map<string, PriceRecord[]>();
+  for (const price of all) {
+    if (price.brandSlug === "unknown") continue;
+    if (brandSlug ? price.brandSlug !== brandSlug || price.repairSlug === repairSlug : price.repairSlug !== repairSlug) continue;
+    const key = brandSlug ? price.repairSlug : price.brandSlug;
+    const list = groups.get(key);
+    if (list) list.push(price);
+    else groups.set(key, [price]);
   }
-  const brands = new Set(all.filter((price) => price.repairSlug === repairSlug && price.brandSlug !== "unknown").map((price) => price.brandSlug));
-  return [...brands].slice(0, 6).map((slug) => {
-    const group = all.filter((price) => price.brandSlug === slug && price.repairSlug === repairSlug);
-    const line = cardLine(group);
-    return { href: `/${slug}/${repairSlug}`, name: group[0]?.brand ?? slug, count: line.count, typical: line.typical };
-  });
+  return [...groups.entries()]
+    .map(([slug, group]) => {
+      const line = cardLine(group);
+      const first = group[0];
+      const name = brandSlug ? repairLabel(slug, repairContent.find((item) => item.slug === slug)?.name ?? first?.repair ?? slug) : first?.brand ?? slug;
+      return { href: brandSlug ? `/${brandSlug}/${slug}` : `/${slug}/${repairSlug}`, name, count: line.count, typical: line.typical, slug };
+    })
+    .filter((item) => item.count >= 3 && item.slug !== "other")
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    .slice(0, 12)
+    .map(({ slug: _slug, ...rest }) => rest);
 }
 
 export { brandContentBySlug };

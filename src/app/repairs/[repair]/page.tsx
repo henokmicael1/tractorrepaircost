@@ -6,8 +6,8 @@ import { repairContentBySlug } from "../../../../content/repairs";
 import { byRepair, indexableRepair, knownRepair, prepared, repairSiblings } from "@/lib/assemble";
 import { getAllPrices } from "@/lib/catalog";
 import type { PriceQuery } from "@/lib/filters";
-import { headlinePrices, statPrice, tierFor } from "@/lib/stats";
-import { priceMeta } from "@/lib/seo";
+
+import { costDescription, costTitle, isCatchAllRepair, repairLabel, repairPhrase, seoStats, socialImages } from "@/lib/seo";
 
 const slugPattern = /^[a-z0-9-]{1,80}$/;
 
@@ -16,16 +16,17 @@ export async function generateMetadata({ params }: { params: Promise<{ repair: s
   const all = await getAllPrices();
   const info = knownRepair(repair, all);
   if (!info) return { title: "Repair prices" };
-  const rows = headlinePrices(byRepair(all, repair)).rows.map(statPrice).sort((a, b) => a - b);
-  const tier = tierFor(rows.length);
-  const meta = priceMeta(`Tractor ${info.name.toLowerCase()}`, rows, tier);
+  const stats = seoStats(byRepair(all, repair));
+  const title = costTitle(`Tractor ${repairLabel(repair, info.name)}`, stats);
+  const description = costDescription(`tractor ${repairPhrase(repair, info.name)}`, stats);
+  const indexable = indexableRepair(stats.count, "all") && !isCatchAllRepair(repair);
   return {
-    title: { absolute: `${meta.title} | ${site.name}` },
-    description: meta.description,
+    title: { absolute: title },
+    description,
     alternates: { canonical: `/repairs/${repair}` },
-    robots: indexableRepair(rows.length, "all") ? { index: true, follow: true } : { index: false, follow: true },
-    openGraph: { title: meta.title, description: meta.description, url: `${siteOrigin}/repairs/${repair}` },
-    twitter: { card: "summary_large_image", title: meta.title, description: meta.description },
+    robots: indexable ? { index: true, follow: true } : { index: false, follow: true },
+    openGraph: { type: "website", siteName: site.name, images: socialImages, title, description, url: `${siteOrigin}/repairs/${repair}` },
+    twitter: { card: "summary_large_image", images: ["/og.png"], title, description },
   };
 }
 
@@ -45,8 +46,8 @@ export default async function AllRepairPage({
   const raw = byRepair(all, repair);
   return (
     <RepairScreen
-      crumbs={[{ href: "/", label: "Home" }, { href: "/repairs", label: "Repairs" }, { label: info.name }]}
-      title={`${info.name} cost`}
+      crumbs={[{ href: "/", label: "Home" }, { href: "/repairs", label: "Repairs" }, { label: repairLabel(repair, info.name) }]}
+      title={`Tractor ${repairLabel(repair, info.name)} Cost`}
       repairName={info.name}
       repairSlug={repair}
       prices={prepared(raw, query)}

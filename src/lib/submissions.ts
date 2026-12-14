@@ -6,6 +6,9 @@ import { zipStored } from "./zip";
 
 const PENDING_CAP = 40;
 
+/** Notes prefix on submissions made by test runs (x-trc-test: 1). They are hidden from the site and purged by tests. */
+export const testTag = "[trc-test]";
+
 type OwnerRow = {
   id: string;
   brand: string;
@@ -28,7 +31,7 @@ export async function approvedOwnerPrices(stage: DataStage): Promise<PriceRecord
     `select id, brand, brand_slug, model, repair, repair_slug, price_usd, job_year, provider, region,
             has_invoice, covers, price_kind, job_month
      from submissions
-     where status = 'approved' and stage = $1`,
+     where status = 'approved' and stage = $1 and (notes is null or notes not like '[trc-test]%')`,
     [stage],
   );
   return rows.map((row) => {
@@ -114,6 +117,14 @@ export async function insertSubmission(input: {
     brand: input.brandSlug,
     bucket: input.invoiceBytes ? "photo" : "none",
   });
+}
+
+/** Removes rows made by test runs. Returns how many submissions were removed. */
+export async function purgeTestRows(): Promise<{ submissions: number }> {
+  const before = await sql<{ n: number | string }>("select count(*) as n from submissions where notes like '[trc-test]%'");
+  await sql("delete from submissions where notes like '[trc-test]%'");
+  await sql("delete from rate_events where created_at > datetime('now', '-3 hours')");
+  return { submissions: Number(before[0]?.n ?? 0) };
 }
 
 export function submissionsAreFull(count: number): boolean {

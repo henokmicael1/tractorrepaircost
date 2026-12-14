@@ -11,6 +11,14 @@ function record(name, ok, detail = "") {
   console.log(ok ? "pass" : "FAIL", name, detail);
 }
 
+// Staging must stay out of search; production must never send noindex.
+{
+  const response = await fetch(base + "/", { headers: { "x-trc-test": "1" } });
+  const header = response.headers.get("x-robots-tag") ?? "";
+  const staging = new URL(base).hostname.endsWith(".workers.dev");
+  record(staging ? "staging sends noindex" : "production has no noindex header", staging ? /noindex/.test(header) : !/noindex/.test(header), header);
+}
+
 const png = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
   "base64",
@@ -72,10 +80,30 @@ try {
   record("source button", (await desktop.getByRole("link", { name: /tractorbynet\.com/ }).count()) > 0);
   record("report problem icon", (await desktop.getByRole("link", { name: "Report this price" }).count()) > 0);
   const clutchTitle = await desktop.title();
-  record("price in title", /\$3,500 typical/.test(clutchTitle) && clutchTitle.includes("TractorRepairCost"));
+  record("price in title", /^Kubota Clutch Replacement Cost: \d+ Real Prices \(\$[\d,]+–\$[\d,]+\) \| TractorRepairCost$/.test(clutchTitle), clutchTitle);
   record("one h1", (await desktop.locator("h1").count()) === 1);
   const clutchHtml = await desktop.content();
-  record("faq and breadcrumb json", clutchHtml.includes("FAQPage") && clutchHtml.includes("BreadcrumbList") && !clutchHtml.includes("AggregateRating"));
+  record("faq, dataset and breadcrumb json", clutchHtml.includes("FAQPage") && clutchHtml.includes("BreadcrumbList") && clutchHtml.includes("\"Dataset\"") && !clutchHtml.includes("AggregateRating"));
+  // SEO: head metadata must be in the first HTML for a plain browser and for a crawler, JSON-LD must parse, icons must exist.
+  for (const ua of ["Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"]) {
+    for (const path of ["/", "/kubota", "/kubota/clutch-replacement", "/repairs/clutch-replacement", "/john-deere/model/1025r"]) {
+      const html = await (await fetch(base + path, { headers: { "x-trc-test": "1", "user-agent": ua } })).text();
+      const head = html.slice(0, html.indexOf("</head>"));
+      const ok = /<title>[^<]+<\/title>/.test(head) && /<meta name="description" content="[^"]{50,}"/.test(head) && /<link rel="canonical" href="https:\/\/tractorrepaircost\.com/.test(head) && /property="og:image"/.test(head);
+      let ld = true;
+      for (const match of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) { try { JSON.parse(match[1]); } catch { ld = false; } }
+      record(`head metadata + valid json-ld ${path} (${ua.includes("Googlebot") ? "bot" : "browser"})`, ok && ld, ok ? "" : "metadata not in <head>");
+    }
+  }
+  for (const asset of ["/favicon.ico", "/apple-touch-icon.png", "/icon.svg", "/og.png", "/robots.txt"]) {
+    const response = await fetch(base + asset, { headers: { "x-trc-test": "1" } });
+    record("asset " + asset, response.status === 200, String(response.status));
+  }
+  const notFound = await fetch(base + "/definitely-not-a-page-" + Date.now(), { headers: { "x-trc-test": "1" } });
+  record("unknown url is a real 404", notFound.status === 404, String(notFound.status));
+  const sitemapXml = await (await fetch(base + "/sitemap.xml", { headers: { "x-trc-test": "1" } })).text();
+  const stamps = [...sitemapXml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((match) => match[1]);
+  record("sitemap lastmod is a date, not the request time", stamps.length > 40 && stamps.every((stamp) => /^\d{4}-\d{2}-\d{2}$/.test(stamp)), stamps[0] ?? "");
   record("indexed clutch page", !clutchHtml.includes("noindex"));
   await desktop.goto(base + "/repairs/clutch-replacement");
   record("all brands page", (await desktop.locator("h1").innerText()).toLowerCase().includes("clutch"));
@@ -216,6 +244,11 @@ try {
   });
   record("zip export", zip.status === 200 && zip.zip);
 
+  const purged = await desktop.evaluate(async () => {
+    const response = await fetch("/api/admin/purge-test", { method: "POST" });
+    return { status: response.status, body: await response.json().catch(() => null) };
+  });
+  record("test rows purged", purged.status === 200 && purged.body !== null, JSON.stringify(purged.body));
   await desktop.close();
 } catch (error) {
   record("suite crashed", false, String(error));

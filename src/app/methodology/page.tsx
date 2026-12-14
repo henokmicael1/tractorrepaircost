@@ -7,6 +7,7 @@ import { prepared } from "@/lib/prepared";
 
 export const metadata: Metadata = {
   title: { absolute: `How we get and check tractor repair prices | ${site.name}` },
+  description: "How TractorRepairCost collects tractor repair prices from public forums and owners, checks each one against its source, and works out the median and typical range.",
   alternates: { canonical: "/methodology" },
 };
 

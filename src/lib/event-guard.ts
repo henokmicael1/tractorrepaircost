@@ -1,3 +1,8 @@
+/** Preview and staging Workers live on workers.dev and must never be indexed. Production hosts never match. */
+export function isStagingHost(host: string): boolean {
+  return host.toLowerCase().split(":")[0].endsWith(".workers.dev");
+}
+
 const botPattern = /bot|crawl|spider|headless|playwright|curl|python/i;
 
 /** True when this visitor should not be counted. Cubot phones contain "bot" and still count. */
