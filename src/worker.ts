@@ -13,7 +13,10 @@ type CacheStore = {
 type D1Like = { prepare(query: string): { bind(...values: unknown[]): { first<T = unknown>(): Promise<T | null>; run(): Promise<unknown> } } };
 
 const FRESH_SECONDS = 300;
-const STALE_SECONDS = 86_400;
+// Pages only change when the build changes (the cache key holds the build id) or an owner price is approved.
+// A long stale window means a crawler that comes back days later still gets a cached page instantly while a fresh copy
+// is built in the background, instead of paying for a cold render that can run over the free CPU limit.
+const STALE_SECONDS = 604_800;
 const STORED_SECONDS = FRESH_SECONDS + STALE_SECONDS;
 
 const app: Render = typeof vinext === "function" ? vinext : (vinext as { fetch: Render }).fetch;
