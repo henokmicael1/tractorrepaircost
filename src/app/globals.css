@@ -112,3 +112,8 @@ h1, h2, h3, .font-display {
 .band-mist { background: var(--n-50); }
 
 a { text-underline-offset: 3px; }
+
+.shell.after-hero { padding-top: 32px; }
+@media (min-width: 640px) {
+  .shell.after-hero { padding-top: 40px; }
+}

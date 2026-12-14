@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site, siteOrigin } from "@/config";
-import { RangeBar } from "@/components/range-bar";
+import { LandingHero, StatsStrip, TableKey } from "@/components/landing-hero";
+import { repairsTakeaway } from "@/lib/takeaways";
+import { money } from "@/lib/format";
+import { roundStat } from "@/lib/stats";
 import { RepairsFilter } from "@/components/repairs-filter";
 import { pricesWord } from "@/lib/format";
 import { CountEvent } from "@/components/count-event";
-import { Breadcrumbs } from "@/components/breadcrumbs";
 import { prepared } from "@/lib/prepared";
 import { repairLabel, socialImages } from "@/lib/seo";
 import { rankSearch } from "@/lib/search";
@@ -37,24 +39,39 @@ export default async function RepairsPage({ searchParams }: { searchParams: Prom
   const collecting = matched.filter((repair) => repair.count < 5);
   const brands = ranked.filter((item) => item.kind === "brand");
   const models = ranked.filter((item) => item.kind === "model");
+  const takeaway = repairsTakeaway(cards.map((repair) => ({ name: repair.name, count: repair.count, typical: repair.count >= 5 ? roundStat(repair.mid) : null })));
+  const brandChips = prepared.brands.slice(0, 6).map((brand) => ({ href: "/" + brand.slug, label: brand.name }));
   return (
-    <div className="shell">
-      <Breadcrumbs
+    <div>
+      <LandingHero
         crumbs={[{ href: "/", label: "Home" }, { label: "Repairs" }]}
-        extra={[{ "@context": "https://schema.org", "@type": "ItemList", name: "Tractor repair costs by repair type", itemListElement: cards.filter((repair) => repair.count >= 3).map((repair, index) => ({ "@type": "ListItem", position: index + 1, name: `Tractor ${repairLabel(repair.slug, repair.name)} Cost`, url: `${siteOrigin}/repairs/${repair.slug}` })) }]}
-      />
-      {query ? <CountEvent name="search" query={query} found={ranked.length > 0} /> : null}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <h1 className="font-display text-[28px] leading-[34px] font-extrabold min-[640px]:text-[36px] min-[640px]:leading-[42px]">{query ? `Results for “${query}”` : "Tractor repair costs"}</h1>
+        crumbExtra={[{ "@context": "https://schema.org", "@type": "ItemList", name: "Tractor repair costs by repair type", itemListElement: cards.filter((repair) => repair.count >= 3).map((repair, index) => ({ "@type": "ListItem", position: index + 1, name: "Tractor " + repairLabel(repair.slug, repair.name) + " Cost", url: siteOrigin + "/repairs/" + repair.slug })) }]}
+        eyebrow="All brands · real repair prices"
+        title={query ? "Results for “" + query + "”" : "Tractor repair costs"}
+        answer={query ? undefined : takeaway ?? undefined}
+        sub={query ? undefined : facts.priceLabel + " across " + facts.repairs + " repairs. Find your repair below, or search."}
+        chipsLabel="Or pick your brand"
+        chips={brandChips}
+      >
         <RepairsFilter initial={query} />
-      </div>
-      <p className="mt-2 text-[14px] text-n-600">{facts.priceLabel} across {facts.repairs} repairs</p>
+      </LandingHero>
+      {query ? null : (
+        <StatsStrip items={[
+          { value: String(facts.prices), label: "Repair prices" },
+          { value: String(facts.brands), label: "Tractor brands" },
+          { label: "Every price links to its source", icon: "link" },
+          { label: "How we collect prices", icon: "check", href: "/methodology" },
+        ]} />
+      )}
+      <div className="shell after-hero">
+      {query ? <CountEvent name="search" query={query} found={ranked.length > 0} /> : null}
       {query && ranked.length === 0 ? (
-        <div className="mt-8 max-w-[560px]">
+        <div className="max-w-[560px]">
           <h2 className="font-display text-[22px] font-bold">No match for “{query}”</h2>
+          <p className="mt-1 text-[15px] text-n-600">Try one of the most priced repairs, or tell us about yours.</p>
           <ul className="mt-4 divide-y divide-n-200 border-y border-n-200">
             {cards.filter((repair) => repair.count >= 8).slice(0, 3).map((repair) => (
-              <li key={repair.slug}><Link className="flex h-14 items-center font-semibold text-n-900 no-underline" href={`/repairs/${repair.slug}`}>{repair.name}</Link></li>
+              <li key={repair.slug}><Link className="flex h-14 items-center font-semibold text-n-900 no-underline" href={"/repairs/" + repair.slug}>{repair.name}</Link></li>
             ))}
           </ul>
           <Link className="mt-4 inline-flex h-12 items-center bg-brand-700 px-5 text-[15px] font-semibold text-white no-underline" href="/add">Add this repair</Link>
@@ -62,8 +79,10 @@ export default async function RepairsPage({ searchParams }: { searchParams: Prom
       ) : null}
       {models.length > 0 ? <LinkRow items={models.map((item) => ({ href: item.href, label: item.label }))} /> : null}
       {brands.length > 0 ? <LinkRow items={brands.map((item) => ({ href: item.href, label: item.label }))} /> : null}
-      <Section title="Repairs with prices" count={ready.length} rows={ready} />
+      <Section title="Repairs with prices" count={ready.length} rows={ready} withKey />
       <Section title="Still collecting" count={collecting.length} rows={collecting} muted />
+      <p className="mt-8 text-[15px] text-n-600">Prices are whole jobs (parts and labor) that owners shared in public posts or sent us, each linked to its source. <Link className="font-semibold text-brand-700 underline" href="/data">Download them all</Link> or read <Link className="font-semibold text-brand-700 underline" href="/methodology">how we check them</Link>. Typical prices are rounded.</p>
+      </div>
     </div>
   );
 }
@@ -76,34 +95,41 @@ function LinkRow({ items }: { items: { href: string; label: string }[] }) {
   );
 }
 
-function Section({ title, count, rows, muted = false }: { title: string; count: number; rows: { slug: string; name: string; count: number; typical: string | null; band: string | null; low: number; high: number; p25: number; p75: number; mid: number }[]; muted?: boolean }) {
+function Section({ title, count, rows, muted = false, withKey = false }: { title: string; count: number; rows: { slug: string; name: string; count: number; typical: string | null; band: string | null; low: number; high: number; p25: number; p75: number; mid: number }[]; muted?: boolean; withKey?: boolean }) {
   if (rows.length === 0) return null;
+  const span = (row: { low: number; high: number; count: number }) => (row.count === 0 ? null : row.low === row.high ? money(row.low) : money(row.low) + "–" + money(row.high));
   return (
-    <section className="mt-8">
-      <p className="text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">{title} ({count})</p>
-      <div className="mt-2 hidden md:block">
+    <section className={withKey ? "" : "mt-10"}>
+      <h2 className="font-display text-[22px] font-bold sm:text-[24px]">{title} ({count})</h2>
+      {withKey ? <TableKey><strong>Typical</strong> is the middle price: half of owners paid more, half paid less. <strong>Most paid between</strong> is where the middle half of prices fall (shown once a repair has 10 prices). All brands together; tap a repair to see each price and its source.</TableKey> : <p className="mt-1 text-[15px] text-n-600">Fewer than 5 prices so far, so no typical price yet. Paid for one? Adding it helps the next owner.</p>}
+      <div className="mt-3 hidden md:block">
         <table className="w-full text-left">
           <thead>
-            <tr className="h-10 text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">
-              <th>Repair</th><th>Typical</th><th className="hidden min-[1024px]:table-cell">Middle half</th><th>Range</th><th className="text-right">Prices</th>
+            <tr className="h-10 border-b border-n-300 text-[13px] font-semibold text-n-600">
+              <th className="pr-4">Repair</th><th>Typical price</th><th>Most paid between</th><th>Lowest to highest</th><th className="text-right">Prices</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.slug} className="h-14 border-t border-n-200">
-                <td><Link className="inline-flex min-h-11 items-center font-semibold no-underline" href={row.count > 0 ? `/repairs/${row.slug}` : `/add?repair=${row.slug}`}>{row.name}</Link></td>
+              <tr key={row.slug} className="h-14 border-b border-n-200 hover:bg-n-50">
+                <td className="pr-4"><Link className="inline-flex min-h-11 items-center font-semibold text-n-900 no-underline hover:underline" href={row.count > 0 ? "/repairs/" + row.slug : "/add?repair=" + row.slug}>{row.name}</Link></td>
                 <td className="font-display text-[20px] font-bold tabular-nums">{row.typical ?? "—"}</td>
-                <td className="hidden text-[14px] tabular-nums min-[1024px]:table-cell">{row.band ?? "—"}</td>
-                <td>{row.count >= 5 ? <RangeBar min={row.low} max={row.high} p25={row.p25} p75={row.p75} median={row.mid} compact band={row.count >= 10} /> : <span className="text-n-500">—</span>}</td>
-                <td className="text-right">{muted ? <Link className="text-[14px] font-semibold text-brand-700 no-underline" href={`/add?repair=${row.slug}`}>Add a price</Link> : row.count}</td>
+                <td className="tabular-nums">{row.band ?? "—"}</td>
+                <td className="text-[15px] text-n-600 tabular-nums">{span(row) ?? "—"}</td>
+                <td className="text-right">{muted ? <Link className="text-[14px] font-semibold text-brand-700 no-underline" href={"/add?repair=" + row.slug}>{row.count > 0 ? pricesWord(row.count) + " · add yours" : "Add a price"}</Link> : row.count}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <ul className="divide-y divide-n-200 border-y border-n-200 md:hidden">
+      <ul className="mt-3 divide-y divide-n-200 border-y border-n-200 md:hidden">
         {rows.map((row) => (
-          <li key={row.slug}><Link className="flex min-h-14 items-center justify-between no-underline" href={row.count > 0 ? `/repairs/${row.slug}` : `/add?repair=${row.slug}`}><span className="font-semibold">{row.name}</span><span className="text-[14px] text-n-600">{row.typical ? `${row.typical} · ${pricesWord(row.count)}` : "Add a price"}</span></Link></li>
+          <li key={row.slug}>
+            <Link className="flex min-h-16 items-center justify-between gap-3 py-2 text-n-900 no-underline" href={row.count > 0 ? "/repairs/" + row.slug : "/add?repair=" + row.slug}>
+              <span className="min-w-0"><span className="block font-semibold">{row.name}</span><span className="block text-[14px] text-n-600">{row.count === 0 ? "No prices yet · add yours" : (row.band ? "Most paid " + row.band : span(row)) + " · " + pricesWord(row.count)}</span></span>
+              {row.typical ? <span className="shrink-0 text-right"><span className="block font-display text-[20px] font-bold tabular-nums">{row.typical}</span><span className="block text-[12px] text-n-600">typical</span></span> : null}
+            </Link>
+          </li>
         ))}
       </ul>
     </section>
