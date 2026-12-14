@@ -57,3 +57,9 @@ v4 (merge 9ce7eb5, Worker version 7489dd1b-af98-4cd4-b578-b006be8be9ed) passed e
 
 **Prod:** version **8a5f6ba7-3bcc-40fc-93e7-91f002f30ecc**. Rollback target: 269edee9-edf7-466c-94b6-d0cf28f037c9 (`npx wrangler rollback 269edee9-edf7-466c-94b6-d0cf28f037c9`). D1 backup: /workspace/trc-backups/d1-pre-v62-20261213-234219.sql; Time Travel bookmark 0000001d-00000028-00005141-81066361b49f38aca4bbe288684b7b2f.
 Prod checks: smoke 17 URLs all 200; sitemap sweep 61/61 = 200 (19 model pages incl. john-deere/1025r, new-holland/1920), CSS cEdzRO0a.css 200 on all; 150-req load all 200 (0 1102; p50 26 ms, p95 113 ms); www→apex 301; /admin login 200; beacon present once; "351 prices" present. GraphQL: 208 requests, 0 errors, cpu p50 ~10.6 ms / p99 ~123 ms (same profile as v6; no 1102). Test rows cleaned (submissions/rate_events/admin_sessions = 0, seed_prices 351).
+
+## v7 data expansion (2026-12-14, live)
+- +82 sourced prices (351 -> 433). Branch data-expansion-v7 (commit 20dc961 + docs). Prod version 780b7ec7-a6d4-4174-9440-f0035c60d0b1; rollback: npx wrangler rollback 8a5f6ba7-3bcc-40fc-93e7-91f002f30ecc.
+- Prices are bundled from src/data/prices.json (not read from D1). Adding data = update prices.json AND run node --import tsx scripts/write-search-index.ts (public/search.json), then deploy. Mirror in D1 seed_prices / migrations/d1/0003 (done).
+- D1 backup: /workspace/trc-backups/d1-pre-data-expansion-20261214-082035.sql; bookmark 00000046-00000000-00005141-57bfb07f345cd1278f74725ab859a0d7.
+- Note: tests/e2e.mjs submits test rows (x-trc-test only skips events). Clean by created_at window afterwards.
