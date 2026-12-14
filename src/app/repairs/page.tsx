@@ -3,16 +3,10 @@ import Link from "next/link";
 import { site } from "@/config";
 import { RangeBar } from "@/components/range-bar";
 import { RepairsFilter } from "@/components/repairs-filter";
-import { repairContent } from "../../../content/repairs";
-import { money, pricesWord } from "@/lib/format";
-import { prices } from "@/lib/assemble";
-import { importedPrices } from "@/lib/catalog";
-import { siteFacts } from "@/lib/facts";
-import { recordEvent } from "@/lib/events";
-import { prepared, type RepairIndexRow } from "@/lib/prepared";
+import { pricesWord } from "@/lib/format";
+import { CountEvent } from "@/components/count-event";
+import { prepared } from "@/lib/prepared";
 import { rankSearch } from "@/lib/search";
-import { headlinePrices, median, percentile, roundStat, statPrice } from "@/lib/stats";
-import type { PriceRecord } from "@/lib/normalize";
 
 export const metadata: Metadata = {
   title: { absolute: `Tractor repair costs | ${site.name}` },
@@ -23,21 +17,19 @@ export const metadata: Metadata = {
 export default async function RepairsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
   const query = q.trim();
-  const all = await prices();
-  const seedOnly = all === importedPrices();
-  const facts = seedOnly ? prepared.facts : siteFacts(all);
-  const cards = seedOnly ? prepared.repairs : liveRepairIndex(all);
+  const facts = prepared.facts;
+  const cards = prepared.repairs;
   const items = prepared.search;
   const ranked = query ? rankSearch(query, items) : [];
   const repairHrefs = new Set(ranked.filter((item) => item.kind === "repair").map((item) => item.href));
   const matched = query ? cards.filter((repair) => repairHrefs.has(`/repairs/${repair.slug}`)) : cards;
-  if (query) await recordEvent({ name: "search", query, found: ranked.length > 0 });
   const ready = matched.filter((repair) => repair.count >= 5);
   const collecting = matched.filter((repair) => repair.count < 5);
   const brands = ranked.filter((item) => item.kind === "brand");
   const models = ranked.filter((item) => item.kind === "model");
   return (
     <div className="shell">
+      {query ? <CountEvent name="search" query={query} found={ranked.length > 0} /> : null}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <h1 className="font-display text-[28px] leading-[34px] font-extrabold min-[640px]:text-[36px] min-[640px]:leading-[42px]">{query ? `Results for “${query}”` : "Tractor repair costs"}</h1>
         <RepairsFilter initial={query} />
@@ -60,26 +52,6 @@ export default async function RepairsPage({ searchParams }: { searchParams: Prom
       <Section title="Still collecting" count={collecting.length} rows={collecting} muted />
     </div>
   );
-}
-
-function liveRepairIndex(all: PriceRecord[]): RepairIndexRow[] {
-  return repairContent.map((repair) => {
-    const rows = headlinePrices(all.filter((price) => price.repairSlug === repair.slug)).rows;
-    const values = rows.map(statPrice).sort((a, b) => a - b);
-    const mid = values.length ? median(values) : 0;
-    return {
-      slug: repair.slug,
-      name: repair.name,
-      count: rows.length,
-      low: values[0] ?? 0,
-      high: values[values.length - 1] ?? 0,
-      p25: values.length ? percentile(values, 0.25) : 0,
-      p75: values.length ? percentile(values, 0.75) : 0,
-      mid,
-      typical: rows.length >= 5 ? money(roundStat(mid)) : null,
-      band: rows.length >= 10 ? `${money(roundStat(percentile(values, 0.25)))}–${money(roundStat(percentile(values, 0.75)))}` : null,
-    };
-  });
 }
 
 function LinkRow({ items }: { items: { href: string; label: string }[] }) {

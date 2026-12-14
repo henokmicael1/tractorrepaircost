@@ -11,8 +11,9 @@ import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { CopyList } from "@/components/copy-list";
 import { money } from "@/lib/format";
-import { byBrandRepair, byRepair, prices } from "@/lib/assemble";
-import { recordEvent } from "@/lib/events";
+import { byBrandRepair, byRepair } from "@/lib/assemble";
+import { getAllPrices } from "@/lib/catalog";
+import { CountEvent } from "@/components/count-event";
 import { judgeQuote, median, percentile, rangeBucket, roundStat, statPrice, verdictTitle } from "@/lib/stats";
 
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ export default async function CheckPage({
   searchParams: Promise<{ repair?: string; brand?: string; quote?: string; covers?: string; by?: string; error?: string }>;
 }) {
   const params = await searchParams;
-  const all = await prices();
+  const all = await getAllPrices();
   const amount = Number(String(params.quote ?? "").replace(/[$,\s]/g, ""));
   const validAmount = Number.isFinite(amount) && amount >= 50 && amount <= 100000;
   const repair = repairContent.find((item) => item.slug === params.repair);
@@ -54,7 +55,7 @@ export default async function CheckPage({
   );
 }
 
-async function Result({
+function Result({
   all,
   repairSlug,
   repairName,
@@ -95,11 +96,11 @@ async function Result({
   const badge = bucket === "under" ? "BELOW ANYTHING WE HAVE" : bucket === "low" ? "LOW" : bucket === "high" ? "HIGH" : bucket === "over" ? "ABOVE ANYTHING WE HAVE" : bucket === "typical" ? "TYPICAL" : "NOT ENOUGH DATA";
   const tone = bucket === "under" || bucket === "low" ? "below" : bucket === "over" || bucket === "high" ? "above" : bucket === "typical" ? "within" : "thin";
   const edge = bucket === "over" || bucket === "high" ? "border-l-signal-600" : bucket === "under" || bucket === "low" ? "border-l-[var(--warn)]" : "border-l-[var(--ok)]";
-  await recordEvent({ name: "quote", repair: repairSlug, brand: brand || null, bucket });
   const closest = [...set].sort((a, b) => Math.abs(statPrice(a) - quote) - Math.abs(statPrice(b) - quote)).slice(0, 3);
   const shareText = `${brandName ? `${brandName} ` : ""}${repairName}: your quote ${money(quote)} is ${badge.toLowerCase()}.`;
   return (
     <div data-testid="verdict" className={`rounded-[6px] border border-n-200 border-l-4 p-5 ${edge}`}>
+      <CountEvent name="quote" repair={repairSlug} brand={brand} bucket={bucket} />
       <Badge tone={tone}>{badge}</Badge>
       <h1 className="mt-2 font-display text-[28px] leading-[34px] font-extrabold text-ink">{title}</h1>
       <p className="mt-1 text-[16px] text-n-700">Your quote {money(quote)}{brandName ? ` · ${brandName}` : ""} · {repairName}</p>

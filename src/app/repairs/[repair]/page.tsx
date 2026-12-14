@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { site, siteOrigin } from "@/config";
 import { RepairScreen } from "@/components/repair-screen";
 import { repairContentBySlug } from "../../../../content/repairs";
-import { byRepair, indexableRepair, knownRepair, prepared, prices, repairSiblings } from "@/lib/assemble";
+import { byRepair, indexableRepair, knownRepair, prepared, repairSiblings } from "@/lib/assemble";
+import { getAllPrices } from "@/lib/catalog";
 import type { PriceQuery } from "@/lib/filters";
 import { headlinePrices, statPrice, tierFor } from "@/lib/stats";
 import { priceMeta } from "@/lib/seo";
@@ -12,7 +13,7 @@ const slugPattern = /^[a-z0-9-]{1,80}$/;
 
 export async function generateMetadata({ params }: { params: Promise<{ repair: string }> }): Promise<Metadata> {
   const { repair } = await params;
-  const all = await prices();
+  const all = await getAllPrices();
   const info = knownRepair(repair, all);
   if (!info) return { title: "Repair prices" };
   const rows = headlinePrices(byRepair(all, repair)).rows.map(statPrice).sort((a, b) => a - b);
@@ -38,7 +39,7 @@ export default async function AllRepairPage({
   const { repair } = await params;
   const query = await searchParams;
   if (!slugPattern.test(repair)) notFound();
-  const all = await prices();
+  const all = await getAllPrices();
   const info = knownRepair(repair, all);
   if (!info) notFound();
   const raw = byRepair(all, repair);

@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/config";
-import { prices } from "@/lib/assemble";
 import { pricesWord } from "@/lib/format";
-import { brandsInUse } from "@/lib/facts";
+import { prepared } from "@/lib/prepared";
 
 export const metadata: Metadata = {
   title: { absolute: `Tractor brands | ${site.name}` },
   alternates: { canonical: "/brands" },
 };
 
-export default async function BrandsPage() {
-  const brands = brandsInUse(await prices());
+export default function BrandsPage() {
+  const brands = prepared.brands;
   return (
     <div className="shell">
       <h1 className="font-display text-[28px] leading-[34px] font-extrabold min-[640px]:text-[36px]">Brands</h1>

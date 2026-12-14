@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { brandContentBySlug } from "../../../content/brands";
 import { repairContent } from "../../../content/repairs";
 import { money, pricesWord } from "@/lib/format";
-import { prices } from "@/lib/assemble";
+import { getAllPrices } from "@/lib/catalog";
 import { headlinePrices, statPrice, typicalAmount } from "@/lib/stats";
 import { monthYear } from "@/lib/present";
 
@@ -17,7 +17,7 @@ const reserved = new Set(["repairs", "check", "add", "methodology", "about", "sh
 export async function generateMetadata({ params }: { params: Promise<{ brand: string }> }): Promise<Metadata> {
   const { brand } = await params;
   const info = brandContentBySlug(brand);
-  const all = await prices();
+  const all = await getAllPrices();
   const name = info?.name ?? all.find((price) => price.brandSlug === brand)?.brand;
   if (!name || reserved.has(brand)) return { title: "Page not found" };
   const count = headlinePrices(all.filter((price) => price.brandSlug === brand)).rows.length;
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ brand: st
 export default async function BrandPage({ params }: { params: Promise<{ brand: string }> }) {
   const { brand } = await params;
   if (reserved.has(brand) || brand === "unknown") notFound();
-  const all = await prices();
+  const all = await getAllPrices();
   const info = brandContentBySlug(brand);
   const sample = all.find((price) => price.brandSlug === brand);
   if (!info && !sample) notFound();

@@ -8,12 +8,12 @@ export default defineConfig(({ mode }) => {
     worker: defineWorker({
       name: staging ? "tractorrepaircost-staging" : "tractor-repair-cost",
       ...(staging ? { workersDev: true, previewUrls: false } : { domains: ["tractorrepaircost.com", "www.tractorrepaircost.com"] }),
-      entrypoint: "vinext/server/fetch-handler",
+      entrypoint: "./src/worker.ts",
       compatibilityDate: "2026-12-14",
       assets: {
         htmlHandling: "none",
         notFoundHandling: "none",
-        runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+        runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*", "!/search.json", "!/photos/*"],
       },
       env: {
         ASSETS: bindings.assets(),

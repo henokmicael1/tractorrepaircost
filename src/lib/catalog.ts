@@ -32,15 +32,21 @@ function loadBundled(): PriceRecord[] {
 
 /** Plain data, built once when the isolate starts. Not a Promise. */
 const bundledPrices: PriceRecord[] = loadBundled();
+const ownerHold = globalThis as unknown as { __trcOwners?: { at: number; rows: PriceRecord[] } };
 
 export function importedPrices(): PriceRecord[] {
   return bundledPrices;
 }
 
 export async function getAllPrices(): Promise<PriceRecord[]> {
+  const held = ownerHold.__trcOwners;
+  if (held && Date.now() - held.at < 300_000) {
+    return held.rows.length === 0 ? bundledPrices : bundledPrices.concat(held.rows);
+  }
   const stage = await requestStage();
   try {
     const owned = await approvedOwnerPrices(stage);
+    ownerHold.__trcOwners = { at: Date.now(), rows: owned };
     if (owned.length === 0) return bundledPrices;
     return bundledPrices.concat(owned);
   } catch (error) {

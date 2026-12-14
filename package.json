@@ -12,7 +12,7 @@
     "e2e": "node tests/e2e.mjs",
     "dev:vinext": "vite dev --port 8787",
     "dev:worker": "vite dev --port 8787 --host 127.0.0.1",
-    "build:vinext": "vite build",
+    "build:vinext": "node --import tsx scripts/write-search-index.ts && vite build",
     "start:vinext": "vite preview --port 8787 --host 127.0.0.1",
     "deploy:vinext": "vinext-cloudflare deploy"
   },
