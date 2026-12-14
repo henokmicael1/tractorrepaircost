@@ -69,7 +69,7 @@ function build(): { data: CalcData; total: number; brandCount: number; costliest
     .map(([slug]) => ({ slug, name: brandNames.get(slug) ?? head.find((price) => price.brandSlug === slug)?.brand ?? slug }))
     .sort((a, b) => a.name.localeCompare(b.name));
   const costliest = repairs.filter((repair) => repair.typical !== null).sort((a, b) => (b.typical ?? 0) - (a.typical ?? 0)).slice(0, 5);
-  return { data: { repairs, brands, brandStats, nowYear: new Date().getFullYear() }, total: head.length, brandCount: brands.length, costliest };
+  return { data: { repairs, brands, brandStats }, total: head.length, brandCount: brands.length, costliest };
 }
 
 const built = build();

@@ -28,6 +28,11 @@ describe("repair or replace", () => {
     assert.equal(judge({ value: 20000, quote: 3000, stat, nowYear: 2026 }).quoteVsData, "usual");
     assert.equal(judge({ value: 20000, quote: 500, stat, nowYear: 2026 }).quoteVsData, "low");
   });
+  it("describes age and hours in plain words", () => {
+    const text = judge({ value: 20000, quote: 3000, yearOrAge: 2006, hours: 2100, nowYear: 2026 }).reasons.join(" ");
+    assert.ok(text.includes("is about 20 years old with 2,100 hours"));
+    assert.ok(judge({ value: 20000, quote: 3000, hours: 900, nowYear: 2026 }).reasons.join(" ").includes("has 900 hours"));
+  });
   it("shows a rounded share, not fake precision", () => {
     assert.equal(judge({ value: 30000, quote: 10000, nowYear: 2026 }).shareText, "about 33%");
   });

@@ -104,8 +104,10 @@ export function judge(input: CalcInput): CalcResult {
   const age = ageFrom(input.yearOrAge, input.nowYear);
   const hours = input.hours && input.hours > 0 ? Math.round(input.hours) : null;
   if (age !== null || hours !== null) {
-    const what = [age !== null ? (age === 1 ? "about 1 year old" : "about " + age + " years old") : null, hours !== null ? hours.toLocaleString("en-US") + " hours" : null].filter(Boolean).join(" with ");
-    reasons.push("Your tractor is " + what + ". We don't score age or hours, because condition matters more than the number. If other big repairs look likely soon, add them to the quote and run it again.");
+    const ageText = age !== null ? (age === 1 ? "about 1 year old" : "about " + age + " years old") : null;
+    const hoursText = hours !== null ? hours.toLocaleString("en-US") + " hours" : null;
+    const what = ageText && hoursText ? "is " + ageText + " with " + hoursText : ageText ? "is " + ageText : "has " + hoursText;
+    reasons.push("Your tractor " + what + ". We don't score age or hours, because condition matters more than the number. If other big repairs look likely soon, add them to the quote and run it again.");
   }
   reasons.push("The answer leans on the value you entered. Check it against what similar tractors sell for near you.");
   return { verdict, headline, share, shareText, reasons, quoteVsData };

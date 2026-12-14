@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { site, siteOrigin } from "@/config";
-import { LandingHero, StatsStrip, TableKey } from "@/components/landing-hero";
+import { HeroListCard, LandingHero, StatsStrip, TableKey } from "@/components/landing-hero";
 import { brandContentBySlug } from "../../../../content/brands";
 import { money, pricesWord } from "@/lib/format";
 import { getAllPrices } from "@/lib/catalog";
@@ -70,6 +70,7 @@ export default async function BrandModelsPage({ params }: { params: Promise<{ br
         answer={models.length === 1 ? "1 " + name + " model has enough prices for its own page." : models.length + " " + name + " models have enough prices for their own page."}
         sub={"The " + name + " " + top.model + " has the most, with " + pricesWord(top.whole) + " for whole jobs. A model gets a page once it has " + MODEL_MIN_WHOLE_JOB + " whole-job prices; every other price is still on the " + name + " repair pages."}
         chips={[{ href: "/check?brand=" + brand, label: "Check my quote", strong: true }, { href: "/" + brand, label: "All " + name + " repairs" }, { href: "/add?brand=" + brand, label: "Add what you paid" }]}
+        aside={<HeroListCard title="Models with the most prices" rows={models.slice(0, 6).map((item) => ({ href: item.href, label: name + " " + item.model, note: pricesWord(item.whole) + " for whole jobs", value: span(item) }))} footer="Range is lowest to highest whole-job price across all repairs for that model." />}
       />
       <StatsStrip items={[
         { value: String(models.length), label: "Models with a page" },

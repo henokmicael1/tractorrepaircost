@@ -10,7 +10,6 @@ export type CalcData = {
   repairs: RepairStat[];
   brands: { slug: string; name: string }[];
   brandStats: Record<string, RepairStat>;
-  nowYear: number;
 };
 
 function MoneyField({ id, label, hint, value, onChange }: { id: string; label: string; hint?: string; value: string; onChange: (value: string) => void }) {
@@ -80,7 +79,7 @@ export function RepairReplaceCalc({ data }: { data: CalcData }) {
     const brandName = brandStat ? data.brands.find((item) => item.slug === brand)?.name ?? null : null;
     const ageNumber = age.trim() ? Number(age.replace(/[^\d.]/g, "")) : null;
     const hoursNumber = hours.trim() ? Number(hours.replace(/[^\d.]/g, "")) : null;
-    const next = judge({ value: worth, quote: cost, yearOrAge: ageNumber, hours: hoursNumber, stat, scope: brandName, nowYear: data.nowYear });
+    const next = judge({ value: worth, quote: cost, yearOrAge: ageNumber, hours: hoursNumber, stat, scope: brandName, nowYear: new Date().getFullYear() });
     setResult(next);
     if (!counted.current) {
       counted.current = true;
