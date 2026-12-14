@@ -235,8 +235,12 @@ const exportColumns = [
   "photo_status",
 ] as const;
 
-function csvCell(value: unknown): string {
-  const text = value == null ? "" : String(value);
+/** A leading quote stops Excel and Sheets from treating the cell as a formula. */
+const formulaPrefix = /^[=+\-@\t\r]/;
+
+export function csvCell(value: unknown): string {
+  let text = value == null ? "" : String(value);
+  if (formulaPrefix.test(text)) text = `'${text}`;
   if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
   return text;
 }
