@@ -44,11 +44,11 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const stats = seoStats(rows);
   const facts = guideFacts(rows);
   const content = repairContentBySlug(slug);
-  const faqs = [...costFaqs(guide.subject, stats), ...guide.faq];
+  const faqs = [...costFaqs(guide.subject, stats).filter((item) => !item.question.startsWith("Are the")), ...guide.faq];
   const modified = dataLastModified();
   const title = `${guide.heading} Cost: A Plain-English Guide`;
   const crumbs = [{ href: "/", label: "Home" }, { href: "/guides", label: "Guides" }, { label: guide.heading }];
-  const others = guides.filter((item) => item.slug !== slug).slice(0, 3);
+  const others = guides.filter((item) => item.slug !== slug).slice(0, 2);
   const article = {
     "@context": "https://schema.org",
     "@type": "Article",

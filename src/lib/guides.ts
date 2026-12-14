@@ -46,7 +46,7 @@ export function guideFacts(rows: PriceRecord[]): GuideFacts {
     .filter(([, list]) => list.length >= 3)
     .map(([slug, list]) => ({ brand: list[0]?.brand ?? slug, slug, count: list.length, median: medianOf(list) }))
     .sort((a, b) => b.count - a.count || a.brand.localeCompare(b.brand))
-    .slice(0, 4);
+    .slice(0, 3);
   const parts = rows.filter((row) => row.priceType === "parts");
   const labor = rows.filter((row) => row.priceType === "labor");
 
@@ -94,7 +94,7 @@ export function brandSentence(facts: GuideFacts, subject: string): string {
   if (!first) return "";
   const list = rest.map((item) => `${item.brand} (${item.count} prices, median ${money(item.median)})`);
   const tail = list.length ? `, followed by ${list.slice(0, -1).join(", ")}${list.length > 1 ? " and " : ""}${list[list.length - 1]}` : "";
-  return `By brand, ${first.brand} has the most prices for ${subject} (${first.count}, median ${money(first.median)})${tail}. Brand pages are linked below.`;
+  return `By brand, ${first.brand} has the most prices for ${subject} (${first.count}, median ${money(first.median)})${tail}.`;
 }
 
 export function partsSentence(facts: GuideFacts): string {

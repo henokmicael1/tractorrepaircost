@@ -28,20 +28,19 @@ export const guides: Guide[] = [
     summary: "Why clutches wear out, how to tell yours is going, and why most of the bill is labor.",
     what: [
       "The clutch connects the engine to the transmission. When you push the pedal it lets go so you can shift, and when you let the pedal up it grips so the tractor moves. Over time the friction disc wears thin, a bit like brake pads. Heavy loader work, a lot of stop and go, and resting a foot on the pedal all wear it faster.",
-      "On many tractors the engine and transmission have to be separated to reach the clutch. That is why the job is mostly labor, and why a shop will often want to replace the release bearing and check the flywheel while it is apart. This guide is for gear-drive tractors. Hydrostatic tractors have no clutch pedal for driving.",
+      "On many tractors the engine and transmission have to be separated to reach the clutch, so the job is mostly labor. A shop will often replace the release bearing and check the flywheel while it is apart. This guide is for gear-drive tractors; hydrostatic tractors have no clutch pedal for driving.",
     ],
     signs: [
       "The engine revs but the tractor does not pull, especially under load or going uphill.",
-      "The pedal feels spongy, sticks, or the tractor grinds when you shift even with the pedal all the way down.",
+      "The pedal feels spongy or sticks, or the tractor grinds when you shift with the pedal down.",
       "The clutch only grabs at the very top of the pedal travel.",
-      "A burning smell after heavy work.",
-      "A chirp or rattle when you press the pedal, which can point to the release bearing.",
+      "A burning smell after heavy work, or a chirp when you press the pedal.",
     ],
     priceExtra: [
-      "Two tractors of the same model can get very different bills. If a shop finds a scored flywheel or a leaking seal while the tractor is apart, it will want to fix it then, because splitting the tractor a second time means paying for the same labor again. Ask for any extra work to be written down before it starts.",
+      "Two tractors of the same model can get very different bills. If a shop finds a scored flywheel or a leaking seal while the tractor is apart, it will want to fix it then, because splitting the tractor twice means paying for the same labor twice. Ask for extra work to be written down first.",
     ],
     diy: [
-      "A clutch job is heavy work. You have to split the tractor, support both halves safely, and line the disc up when you put it back together. Some owners do it with a service manual, a hoist and plenty of time. If you do not have those, paying a shop is a reasonable choice. Our price pages keep do-it-yourself jobs out of the typical price.",
+      "A clutch job is heavy work. You have to split the tractor, support both halves safely, and line the disc up on the way back together. Some owners do it with a service manual, a hoist and plenty of time. Without those, paying a shop is reasonable.",
     ],
     faq: [
       {
