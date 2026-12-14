@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Check, Link2 } from "lucide-react";
 import { DuotonePhoto } from "@/components/duotone-photo";
 import { HomeQuote } from "@/components/home-quote";
 import { HeroSearch } from "@/components/hero-search";
@@ -48,12 +49,24 @@ export default function HomePage() {
           <DuotonePhoto name="shop" width={1120} height={840} alt="A mechanic tightening a bolt on an engine, with no maker's name visible." className="h-auto w-full rounded-[8px] border border-n-200 object-cover lg:h-[420px]" />
         </div>
       </section>
-      <section className="border-b border-n-200 bg-white">
-        <ul className="mx-auto grid w-full max-w-[1200px] grid-cols-2 gap-2 px-4 py-4 text-[14px] font-semibold sm:h-16 sm:flex sm:items-center sm:gap-6 sm:px-6 sm:text-[15px]">
-          <li className="tabular-nums">{facts.priceLabel}</li>
-          <li>{facts.brands} brands</li>
-          <li>Every price has a source link</li>
-          <li>No sign-up needed</li>
+      <section aria-label="At a glance" className="border-y border-n-200 bg-n-50">
+        <ul className="mx-auto grid w-full max-w-[1200px] grid-cols-2 gap-x-4 gap-y-8 px-4 py-8 sm:px-6 lg:grid-cols-4 lg:items-center lg:gap-0 lg:py-10">
+          <li className="min-w-0">
+            <p className="font-display text-[28px] leading-none font-bold text-ink tabular-nums lg:text-[32px]">{facts.prices}</p>
+            <p className="mt-2 text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">Repair prices</p>
+          </li>
+          <li className="min-w-0 lg:border-l lg:border-n-200 lg:pl-8">
+            <p className="font-display text-[28px] leading-none font-bold text-ink tabular-nums lg:text-[32px]">{facts.brands}</p>
+            <p className="mt-2 text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">Tractor brands</p>
+          </li>
+          <li className="flex min-w-0 items-center gap-2 lg:border-l lg:border-n-200 lg:pl-8">
+            <Link2 className="size-5 shrink-0 text-brand-700" aria-hidden />
+            <p className="text-[15px] leading-5 text-n-900">Every price links to its source</p>
+          </li>
+          <li className="flex min-w-0 items-center gap-2 lg:border-l lg:border-n-200 lg:pl-8">
+            <Check className="size-5 shrink-0 text-brand-700" aria-hidden />
+            <p className="text-[15px] leading-5 text-n-900">Free, no sign-up</p>
+          </li>
         </ul>
       </section>
       <section className="mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-6 sm:py-16">
