@@ -1,0 +1,68 @@
+pass sitemap urls all 200 (61) 
+pass no overflow / @ 375 0
+pass no overflow /kubota/clutch-replacement @ 375 0
+pass no overflow /check @ 375 0
+pass no overflow /add @ 375 0
+pass no overflow / @ 768 0
+pass no overflow /kubota/clutch-replacement @ 768 0
+pass no overflow /check @ 768 0
+pass no overflow /add @ 768 0
+pass no overflow / @ 1024 0
+pass no overflow /kubota/clutch-replacement @ 1024 0
+pass no overflow /check @ 1024 0
+pass no overflow /add @ 1024 0
+pass no overflow / @ 1280 0
+pass no overflow /kubota/clutch-replacement @ 1280 0
+pass no overflow /check @ 1280 0
+pass no overflow /add @ 1280 0
+pass home chip Kubota clutch 
+pass home chip Hydraulic cylinder reseal 
+pass home chip Hydrostatic transmission 
+pass nav repairs 
+pass brand page 
+pass repair page 
+pass paid quoted legend 
+pass source button 
+pass report problem icon 
+pass price in title 
+pass one h1 
+pass faq and breadcrumb json 
+pass indexed clutch page 
+pass all brands page 
+pass quote above range 
+pass thin check note 
+pass shop questions 
+pass quote near typical 
+pass quote below range 
+pass within range badge 
+pass share result button 
+pass helpful control 
+pass no native controls on quote 
+pass quote keypad 
+pass search injecter 
+pass search hst 
+pass search jd 
+pass search no result 
+pass search model number 
+pass model page 
+pass labor rates 
+pass share image 
+pass privacy 
+pass methodology 
+pass 404 
+pass share redirects 
+pass mobile menu 
+pass price validation 
+pass add without photo 
+pass photo needs consent 
+pass add with photo 
+pass rate limit 
+pass bad admin token 
+pass good admin token 
+pass usage last 7 days 
+pass approve deletes photo 
+pass reject 
+pass csv export 
+pass zip export 
+
+66 passed, 0 failed
