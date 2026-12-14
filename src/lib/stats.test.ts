@@ -33,17 +33,15 @@ describe("stats", () => {
     assert.equal(statPrice(ranged), 2500);
   });
 
-  it("keeps parts and labor out of the typical price when enough totals exist", () => {
+  it("keeps parts and labor out of the typical price", () => {
     const rows = [
       price({ price: 3000 }),
-      price({ price: 3600 }),
-      price({ price: 4200 }),
       price({ price: 200, priceType: "parts" }),
     ];
     const head = headlinePrices(rows);
     assert.equal(head.partialsSeparate, true);
-    assert.equal(summarize(head.rows).median, 3600);
-    assert.equal(summarize(head.rows).low, 3000);
+    assert.equal(summarize(head.rows).median, 3000);
+    assert.equal(head.rows.length, 1);
   });
 
   it("calls a quote low, typical, or high in plain bands", () => {

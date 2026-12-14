@@ -33,8 +33,8 @@ export function kindLabel(kind: PriceKind): string | null {
 }
 
 export function priceTypeLabel(type: PriceType): string | null {
-  if (type === "labor") return "Labor only";
-  if (type === "parts") return "Parts only";
+  if (type === "labor") return "labor only";
+  if (type === "parts") return "parts only";
   return null;
 }
 

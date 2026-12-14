@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible, Fraunces } from "next/font/google";
+import { Fraunces, Source_Sans_3 } from "next/font/google";
 import Link from "next/link";
 import { site, siteOrigin } from "@/config";
 import { Header } from "@/components/header";
 import "./globals.css";
 
-const body = Atkinson_Hyperlegible({
+const body = Source_Sans_3({
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: ["400", "600", "700"],
   variable: "--font-body",
 });
 

@@ -25,6 +25,8 @@ body {
   background: var(--color-desk);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-variant-numeric: lining-nums;
+  font-feature-settings: "zero" 0;
 }
 
 :focus-visible {

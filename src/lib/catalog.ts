@@ -1,18 +1,14 @@
 import { cache } from "react";
 import rawPrices from "@/data/prices.json";
 import { minPrices } from "@/config";
+import { groupPages, type RepairGroup } from "./groups";
 import type { PriceRecord } from "./normalize";
 import { headlinePrices, summarize, type Summary } from "./stats";
 import { approvedOwnerPrices } from "./submissions";
 import { requestStage } from "./stage";
 
-export type RepairGroup = {
-  brand: string;
-  brandSlug: string;
-  repair: string;
-  repairSlug: string;
-  prices: PriceRecord[];
-};
+export type { RepairGroup } from "./groups";
+export { groupPath } from "./groups";
 
 function isPriceRecord(value: unknown): value is PriceRecord {
   if (typeof value !== "object" || value === null) return false;
@@ -46,45 +42,21 @@ export const getAllPrices = cache(async (): Promise<PriceRecord[]> => {
   return [...importedPrices(), ...owned];
 });
 
-export function groupPrices(prices: PriceRecord[]): RepairGroup[] {
-  const map = new Map<string, RepairGroup>();
-  for (const price of prices) {
-    const key = `${price.brandSlug}/${price.repairSlug}`;
-    const existing = map.get(key);
-    if (existing) {
-      existing.prices.push(price);
-      continue;
-    }
-    map.set(key, {
-      brand: price.brand,
-      brandSlug: price.brandSlug,
-      repair: price.repair,
-      repairSlug: price.repairSlug,
-      prices: [price],
-    });
-  }
-  for (const group of map.values()) {
-    group.prices.sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || b.price - a.price);
-  }
-  return [...map.values()].sort(
-    (a, b) => b.prices.length - a.prices.length || a.brand.localeCompare(b.brand) || a.repair.localeCompare(b.repair),
-  );
-}
-
-export function publishedGroups(groups: RepairGroup[], minimum = minPrices()): RepairGroup[] {
-  return groups.filter((group) => group.prices.length >= minimum);
-}
-
 export const getPublishedGroups = cache(async (): Promise<RepairGroup[]> => {
-  return publishedGroups(groupPrices(await getAllPrices()));
+  return groupPages(await getAllPrices(), minPrices());
 });
 
 export async function getRepairGroup(brandSlug: string, repairSlug: string): Promise<RepairGroup | null> {
-  const group = groupPrices(await getAllPrices()).find(
-    (item) => item.brandSlug === brandSlug && item.repairSlug === repairSlug,
+  if (brandSlug === "unknown" || brandSlug === "all") return null;
+  const group = (await getPublishedGroups()).find(
+    (item) => item.scope === "brand" && item.brandSlug === brandSlug && item.repairSlug === repairSlug,
   );
-  if (!group || group.prices.length < minPrices()) return null;
-  return group;
+  return group ?? null;
+}
+
+export async function getAllBrandsGroup(repairSlug: string): Promise<RepairGroup | null> {
+  const group = (await getPublishedGroups()).find((item) => item.scope === "all" && item.repairSlug === repairSlug);
+  return group ?? null;
 }
 
 export function cardSummary(prices: PriceRecord[]): Summary {

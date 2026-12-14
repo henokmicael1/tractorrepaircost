@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/config";
-import { cardSummary, getPublishedGroups, matchesQuery } from "@/lib/catalog";
+import { cardSummary, getPublishedGroups, groupPath, matchesQuery } from "@/lib/catalog";
 import { money, pricesWord } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -66,13 +66,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               return (
                 <li key={`${group.brandSlug}/${group.repairSlug}`}>
                   <Link
-                    href={`/${group.brandSlug}/${group.repairSlug}`}
+                    href={groupPath(group)}
                     className="block rounded-3xl border border-line bg-card p-4 shadow-sm"
                   >
                     <p className="text-sm font-bold text-forest">{group.brand}</p>
                     <p className="text-xl font-bold leading-snug">{group.repair}</p>
                     <p className="mt-1 text-muted">
-                      {pricesWord(group.prices.length)} · typical {money(summary.median)}
+                      {pricesWord(summary.count)} · typical {money(summary.median)}
                     </p>
                   </Link>
                 </li>

@@ -50,7 +50,9 @@ const REPAIRS: { label: string; slug: string; aliases: string[] }[] = [
     slug: "hydrostatic-transmission",
     aliases: ["hydrostatic trans", "hydrostatic transmission", "hst hydrostatic", "hst", "hydrostatic"],
   },
-  { label: "Injectors", slug: "injectors", aliases: ["injector", "injectors", "fuel injector"] },
+  { label: "Fuel injection", slug: "fuel-injection", aliases: ["injector fuel injection", "injector", "injectors", "fuel injector"] },
+  { label: "Hydraulic pump", slug: "hydraulic-pump", aliases: ["hydraulic pump"] },
+  { label: "Brakes", slug: "brakes", aliases: ["brake", "brakes"] },
   { label: "Front axle seal", slug: "front-axle-seal", aliases: ["front axle seal"] },
   { label: "Head gasket", slug: "head-gasket", aliases: ["head gasket"] },
   { label: "Starter or alternator", slug: "starter-or-alternator", aliases: ["starter alternator", "starter", "alternator"] },
@@ -120,6 +122,7 @@ export function canonicalizeBrand(input: string): { name: string; slug: string }
   const direct = BRANDS.find((brand) => brand.slug === trimmed);
   if (direct) return { name: direct.name, slug: direct.slug };
   const key = keyOf(trimmed);
+  if (key === "unknown") return { name: "Unknown", slug: "unknown" };
   if (BAD_NAME.has(key)) return null;
   const known = BRANDS.find((brand) => brand.aliases.includes(key));
   if (known) return { name: known.name, slug: known.slug };
@@ -136,13 +139,16 @@ export function canonicalizeRepair(input: string): { name: string; slug: string 
   const direct = REPAIRS.find((repair) => repair.slug === trimmed);
   if (direct) return { name: direct.label, slug: direct.slug };
   const key = keyOf(trimmed);
-  if (BAD_NAME.has(key) || key === "other repair") return null;
+  if (key === "other repair" || key === "unknown" || key === "n/a" || key === "na" || key === "none" || key === "unspecified" || key === "misc" || key === "miscellaneous" || key === "repair") {
+    return null;
+  }
   const known = REPAIRS.find((repair) => repair.aliases.includes(key));
   if (known) return { name: known.label, slug: known.slug };
   if (key.length < 3 || key.length > 60) return null;
   const name = key.split(" ").map(titleToken).join(" ");
   const slug = slugify(name);
-  if (!slug || BAD_NAME.has(slug) || slug === "other-repair") return null;
+  if (!slug || slug === "other-repair") return null;
+  if (slug !== "other" && BAD_NAME.has(slug)) return null;
   return { name, slug };
 }
 
@@ -206,20 +212,20 @@ function dollars(raw: string): number | null {
   return value;
 }
 
-function moneyField(raw: string): { low: number; high: number | null } | null {
-  const parts = raw
-    .trim()
-    .split(/\s*(?:–|—|-|to)\s*/i)
-    .map((part) => part.trim())
-    .filter(Boolean);
-  if (parts.length === 0 || parts.length > 2) return null;
-  const low = dollars(parts[0] ?? "");
-  if (low === null) return null;
-  if (parts.length === 1) return { low, high: null };
-  const high = dollars(parts[1] ?? "");
-  if (high === null) return { low, high: null };
-  if (high === low) return { low, high: null };
-  return high > low ? { low, high } : { low: high, high: low };
+function priceFromRow(row: Record<string, string>): { low: number; high: number | null } | null {
+  const quoted = column(row, ["price_usd", "price", "amount", "cost"]);
+  if (quoted) {
+    const value = dollars(quoted);
+    return value === null ? null : { low: value, high: null };
+  }
+  const low = dollars(column(row, ["price_low"]));
+  const high = dollars(column(row, ["price_high"]));
+  if (low !== null && high !== null) {
+    return { low: Math.round((Math.min(low, high) + Math.max(low, high)) / 2), high: null };
+  }
+  if (low !== null) return { low, high: null };
+  if (high !== null) return { low: high, high: null };
+  return null;
 }
 
 function column(row: Record<string, string>, names: string[]): string {
@@ -306,18 +312,7 @@ export function normalizeRow(
   const url = threadUrl(column(row, ["url", "source_url", "link"]));
   if (!url) return { ok: false, reason: "url" };
 
-  const combined = column(row, ["price_usd", "price", "amount", "cost"]);
-  const lowRaw = column(row, ["price_low"]);
-  const highRaw = column(row, ["price_high"]);
-  let money = combined ? moneyField(combined) : null;
-  if (!money && lowRaw) {
-    const low = dollars(lowRaw);
-    const high = highRaw ? dollars(highRaw) : null;
-    if (low !== null) {
-      if (high !== null && high !== low) money = high > low ? { low, high } : { low: high, high: low };
-      else money = { low, high: null };
-    }
-  }
+  const money = priceFromRow(row);
   if (!money) return { ok: false, reason: "price" };
 
   const price: PriceRecord = {
@@ -330,7 +325,7 @@ export function normalizeRow(
     price: money.low,
     priceHigh: money.high,
     priceType: priceTypeOf(column(row, ["price_type", "cost_type"])),
-    kind: kindOf(column(row, ["quoted_vs_paid", "paid_or_quoted"])),
+    kind: kindOf(column(row, ["quoted_or_paid", "quoted_vs_paid", "paid_or_quoted"])),
     provider: providerOf(column(row, ["provider", "shop", "shop_type"])),
     year: yearOf(row),
     region: regionOf(column(row, ["state", "region", "location"])),

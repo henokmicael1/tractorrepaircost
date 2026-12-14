@@ -42,11 +42,11 @@ export function QuoteResult({
       <div className="mt-5 grid grid-cols-2 gap-3">
         <div className="rounded-2xl bg-paper px-3 py-3">
           <p className="text-sm font-bold text-muted">Your quote</p>
-          <p className="font-serif text-3xl">{money(quote)}</p>
+          <p className="font-sans text-3xl font-bold tabular-nums">{money(quote)}</p>
         </div>
         <div className="rounded-2xl bg-moss px-3 py-3">
           <p className="text-sm font-bold text-muted">Typical</p>
-          <p className="font-serif text-3xl text-forest-dark">{money(typical)}</p>
+          <p className="font-sans text-3xl font-bold tabular-nums text-forest-dark">{money(typical)}</p>
         </div>
       </div>
       <p className="mt-4 text-muted">

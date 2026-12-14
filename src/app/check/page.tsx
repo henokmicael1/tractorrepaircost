@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { minPrices, site } from "@/config";
 import { QuoteResult } from "@/components/quote-result";
-import { getPublishedGroups } from "@/lib/catalog";
+import { getPublishedGroups, groupPath } from "@/lib/catalog";
 import { yearSpan } from "@/lib/format";
 import { headlinePrices, quoteBand, shareBelow, statPrice, summarize } from "@/lib/stats";
 
@@ -83,7 +83,7 @@ export default async function CheckPage({
 
       {brand && repair && !group && !priceInvalid ? (
         <p className="mt-4 text-lg">
-          We need at least {minPrices()} prices for that pair before we can compare a quote.{" "}
+          We need at least {minPrices()} whole-job prices for that pair before we can compare a quote.{" "}
           <Link className="font-bold text-forest underline" href={`/share?brand=${encodeURIComponent(brand)}&repair=${encodeURIComponent(repair)}`}>
             Share what you paid
           </Link>
@@ -115,8 +115,8 @@ function Checked({
       typical={summary.median}
       count={rows.length}
       years={years}
-      repairHref={`/${group.brandSlug}/${group.repairSlug}`}
-      shareHref={`/share?brand=${group.brandSlug}&repair=${group.repairSlug}`}
+      repairHref={groupPath(group)}
+      shareHref={group.scope === "all" ? `/share?repair=${group.repairSlug}` : `/share?brand=${group.brandSlug}&repair=${group.repairSlug}`}
       brand={group.brand}
       repair={group.repair}
     />

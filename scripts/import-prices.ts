@@ -8,18 +8,19 @@
  * Files are merged and deduped. The JSON replaces the previous import.
  * Snippets and thread text are never written.
  */
-import { readFile, writeFile, readdir } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
 import { dedupeKey, normalizeRow, type DropReason, type PriceRecord } from "../src/lib/normalize";
 import { minPrices } from "../src/config";
+import { groupPages, totalJobPrices } from "../src/lib/groups";
+import { headlinePrices, summarize } from "../src/lib/stats";
+import { money } from "../src/lib/format";
 
 const root = process.cwd();
 
 async function defaultFiles(): Promise<string[]> {
-  const folder = path.join(root, "data", "samples");
-  const names = (await readdir(folder)).filter((name) => name.toLowerCase().endsWith(".csv")).sort();
-  return names.map((name) => path.join(folder, name));
+  return [path.join(root, "data", "prices_vetted.csv")];
 }
 
 async function main(): Promise<void> {
@@ -87,23 +88,20 @@ async function main(): Promise<void> {
   const outPath = path.join(root, "src", "data", "prices.json");
   await writeFile(outPath, `${JSON.stringify({ prices: kept }, null, 2)}\n`);
 
-  const counts = new Map<string, { label: string; count: number }>();
-  for (const price of kept) {
-    const key = `${price.brandSlug}/${price.repairSlug}`;
-    const existing = counts.get(key);
-    if (existing) existing.count += 1;
-    else counts.set(key, { label: `${price.brand} ${price.repair.toLowerCase()}`, count: 1 });
-  }
   const threshold = minPrices();
-  const pages = [...counts.values()].filter((item) => item.count >= threshold).sort((a, b) => b.count - a.count);
+  const pages = groupPages(kept, threshold);
 
   console.log(`Read ${read} rows from ${files.length} file${files.length === 1 ? "" : "s"}`);
   console.log(`Kept ${kept.length}`);
   console.log(
     `Dropped ${read - kept.length} (brand ${drops.brand}, repair ${drops.repair}, price ${drops.price}, url ${drops.url}, currency ${drops.currency}, duplicate ${drops.duplicate})`,
   );
-  console.log(`Pages at ${threshold} or more prices:`);
-  for (const page of pages) console.log(`  ${page.count}\t${page.label}`);
+  console.log(`Pages with at least ${threshold} whole-job prices:`);
+  for (const page of pages) {
+    const summary = summarize(headlinePrices(page.prices).rows);
+    const where = page.scope === "all" ? "all brands" : page.brand;
+    console.log(`  ${summary.count} whole-job (${totalJobPrices(page.prices).length})  typical ${money(summary.median)}  ${where} ${page.repair.toLowerCase()}`);
+  }
   if (pages.length === 0) console.log("  (none)");
   console.log(`Wrote ${path.relative(root, outPath)}`);
 }

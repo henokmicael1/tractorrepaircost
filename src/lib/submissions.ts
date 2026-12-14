@@ -1,6 +1,7 @@
 import { sql } from "./db";
 import type { PriceRecord, Provider } from "./normalize";
 import type { DataStage } from "./stage";
+import { zipStored } from "./zip";
 
 const PENDING_CAP = 40;
 
@@ -185,6 +186,116 @@ export async function invoiceFor(
   const bytes = asBytes(row.invoice_bytes);
   if (!bytes || bytes.byteLength === 0) return null;
   return { mime: row.invoice_mime, bytes };
+}
+
+const exportColumns = [
+  "id",
+  "created_at",
+  "reviewed_at",
+  "status",
+  "stage",
+  "brand",
+  "brand_slug",
+  "model",
+  "repair",
+  "repair_slug",
+  "price_usd",
+  "job_year",
+  "provider",
+  "region",
+  "invoice_mime",
+  "invoice_file",
+] as const;
+
+function csvCell(value: unknown): string {
+  const text = value == null ? "" : String(value);
+  if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  return text;
+}
+
+function isoTime(value: unknown): string {
+  if (value == null || value === "") return "";
+  const date = value instanceof Date ? value : new Date(String(value));
+  return Number.isNaN(date.getTime()) ? "" : date.toISOString();
+}
+
+function invoiceExtension(mime: string): string {
+  if (mime === "image/jpeg") return "jpg";
+  if (mime === "image/png") return "png";
+  if (mime === "image/webp") return "webp";
+  if (mime === "image/gif") return "gif";
+  return "bin";
+}
+
+type ExportDbRow = {
+  id: string;
+  created_at: Date | string;
+  reviewed_at: Date | string | null;
+  status: string;
+  stage: string;
+  brand: string;
+  brand_slug: string;
+  model: string | null;
+  repair: string;
+  repair_slug: string;
+  price_usd: number | string;
+  job_year: number | string | null;
+  provider: string | null;
+  region: string | null;
+  invoice_mime: string | null;
+};
+
+export async function submissionCsv(): Promise<string> {
+  const rows = await sql<ExportDbRow>(
+    `select id, created_at, reviewed_at, status, stage, brand, brand_slug, model, repair, repair_slug,
+            price_usd, job_year, provider, region, invoice_mime
+     from submissions
+     order by created_at asc`,
+  );
+  const lines = [exportColumns.join(",")];
+  for (const row of rows) {
+    const invoiceFile = row.invoice_mime ? `${row.id}.${invoiceExtension(row.invoice_mime)}` : "";
+    lines.push(
+      [
+        row.id,
+        isoTime(row.created_at),
+        isoTime(row.reviewed_at),
+        row.status,
+        row.stage,
+        row.brand,
+        row.brand_slug,
+        row.model ?? "",
+        row.repair,
+        row.repair_slug,
+        String(row.price_usd),
+        row.job_year == null ? "" : String(row.job_year),
+        row.provider ?? "",
+        row.region ?? "",
+        row.invoice_mime ?? "",
+        invoiceFile,
+      ]
+        .map(csvCell)
+        .join(","),
+    );
+  }
+  return `${lines.join("\r\n")}\r\n`;
+}
+
+export async function invoiceArchive(): Promise<Uint8Array> {
+  const rows = await sql<{ id: string; invoice_mime: string | null; invoice_bytes: unknown }>(
+    `select id, invoice_mime, invoice_bytes
+     from submissions
+     where invoice_mime is not null
+     order by created_at asc`,
+  );
+  const files: { name: string; data: Uint8Array }[] = [];
+  for (const row of rows) {
+    if (!row.invoice_mime) continue;
+    const bytes = asBytes(row.invoice_bytes);
+    if (!bytes || bytes.byteLength === 0) continue;
+    files.push({ name: `${row.id}.${invoiceExtension(row.invoice_mime)}`, data: bytes });
+  }
+  return zipStored(files);
 }
 
 function asBytes(value: unknown): Uint8Array | null {

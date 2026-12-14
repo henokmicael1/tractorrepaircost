@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteOrigin } from "@/config";
-import { getPublishedGroups } from "@/lib/catalog";
+import { getPublishedGroups, groupPath } from "@/lib/catalog";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const groups = await getPublishedGroups();
@@ -10,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteOrigin}/check`, lastModified: now },
     { url: `${siteOrigin}/share`, lastModified: now },
     ...groups.map((group) => ({
-      url: `${siteOrigin}/${group.brandSlug}/${group.repairSlug}`,
+      url: `${siteOrigin}${groupPath(group)}`,
       lastModified: now,
     })),
   ];

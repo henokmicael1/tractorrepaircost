@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { partsLinksFor, site } from "@/config";
 import type { RepairGroup } from "@/lib/catalog";
 import {
@@ -23,7 +24,10 @@ export function RepairView({ group }: { group: RepairGroup }) {
   const model = commonModel(group.prices);
   const years = yearSpan(group.prices.map((price) => price.year).filter((year): year is number => year !== null));
   const paid = group.prices.filter((price) => price.kind === "paid").length;
-  const shareHref = `/share?brand=${group.brandSlug}&repair=${group.repairSlug}`;
+  const shareHref =
+    group.scope === "all"
+      ? `/share?repair=${group.repairSlug}`
+      : `/share?brand=${group.brandSlug}&repair=${group.repairSlug}`;
   const parts = partsLinksFor(group.repairSlug).filter((link) => safeHttp(link.href));
 
   return (
@@ -39,7 +43,7 @@ export function RepairView({ group }: { group: RepairGroup }) {
 
       <section className="rounded-3xl border border-line bg-card p-5 shadow-sm">
         <p className="text-sm font-bold uppercase tracking-wide text-muted">Typical</p>
-        <p className="mt-1 font-serif text-5xl leading-none text-forest-dark">{money(summary.median)}</p>
+        <p className="mt-1 font-sans text-5xl font-bold tabular-nums leading-none text-forest-dark">{money(summary.median)}</p>
         <div className="mt-5 px-3">
           <div className="relative h-3 rounded-full bg-[#efe6d4]">
             <div className="absolute inset-y-0 left-0 rounded-full bg-[#f0c9a0]" style={{ width: `${markPercent(summary.low, summary.high, summary.median)}%` }} />
@@ -60,23 +64,41 @@ export function RepairView({ group }: { group: RepairGroup }) {
         </p>
       </section>
 
-      {dealer !== null || independent !== null ? (
+      {summary.count < site.honestBelow ? (
+        <p className="text-lg">
+          {summary.count} prices so far.{" "}
+          <Link className="font-bold text-forest underline" href={shareHref}>
+            Share what you paid
+          </Link>{" "}
+          to make this more accurate.
+        </p>
+      ) : null}
+
+      {group.repairSlug === "hydraulic-cylinder-reseal" ? (
+        <p className="rounded-2xl bg-gold px-4 py-3 text-base">
+          These prices are sometimes for one cylinder and sometimes for a pair.
+        </p>
+      ) : null}
+
+      {dealer !== null && independent !== null ? (
         <section className="rounded-3xl border border-line bg-card p-5">
           <h2 className="text-xl font-bold">Dealer and independent shop</h2>
           <div className="mt-4 space-y-4">
-            {dealer !== null ? <ShopBar label="Dealer" value={dealer} low={summary.low} high={summary.high} color="#c2410c" /> : null}
-            {independent !== null ? (
-              <ShopBar label="Independent shop" value={independent} low={summary.low} high={summary.high} color="#14663a" />
-            ) : null}
+            <ShopBar label="Dealer" value={dealer} low={summary.low} high={summary.high} color="#c2410c" />
+            <ShopBar label="Independent shop" value={independent} low={summary.low} high={summary.high} color="#14663a" />
           </div>
         </section>
+      ) : dealer !== null ? (
+        <p className="text-base text-muted">Not enough independent shop prices yet.</p>
+      ) : independent !== null ? (
+        <p className="text-base text-muted">Not enough dealer prices yet.</p>
       ) : null}
 
       <section>
         <h2 className="text-xl font-bold">What owners paid</h2>
         <ul className="mt-3 space-y-3">
           {group.prices.map((price) => (
-            <PriceRow key={price.id} price={price} />
+            <PriceRow key={price.id} price={price} showBrand={group.scope === "all"} />
           ))}
         </ul>
         <p className="mt-3 text-sm text-muted">Each Source link opens the original thread. We do not republish the posts.</p>
@@ -133,7 +155,7 @@ function ShopBar({ label, value, low, high, color }: { label: string; value: num
     <div>
       <div className="flex items-baseline justify-between gap-3">
         <span className="font-bold">{label}</span>
-        <span className="font-serif text-2xl">{money(value)}</span>
+        <span className="font-sans text-2xl font-bold tabular-nums">{money(value)}</span>
       </div>
       <div className="mt-1 h-3 rounded-full bg-[#efe6d4]">
         <div className="h-3 rounded-full" style={{ width: `${width}%`, background: color }} />
@@ -142,9 +164,10 @@ function ShopBar({ label, value, low, high, color }: { label: string; value: num
   );
 }
 
-function PriceRow({ price }: { price: PriceRecord }) {
+function PriceRow({ price, showBrand }: { price: PriceRecord; showBrand: boolean }) {
   const source = safeHttp(price.sourceUrl);
-  const title = [price.model, providerLabel(price.provider)].filter(Boolean).join(" · ") || "Owner";
+  const brand = showBrand ? (price.brandSlug === "unknown" ? "Unknown brand" : price.brand) : null;
+  const title = [brand, price.model, providerLabel(price.provider)].filter(Boolean).join(" · ") || "Owner";
   const details = [publicRegion(price.region), price.year ? String(price.year) : null, kindLabel(price.kind), priceTypeLabel(price.priceType)]
     .filter(Boolean)
     .join(" · ");
@@ -155,7 +178,7 @@ function PriceRow({ price }: { price: PriceRecord }) {
           <p className="text-lg font-bold leading-snug">{title}</p>
           {details ? <p className="mt-1 text-muted">{details}</p> : null}
         </div>
-        <p className="font-serif text-2xl leading-none text-forest-dark">{moneyRange(price.price, price.priceHigh)}</p>
+        <p className="font-sans text-2xl font-bold tabular-nums leading-none text-forest-dark">{moneyRange(price.price, price.priceHigh)}</p>
       </div>
       <div className="mt-3 flex items-center justify-between gap-3">
         {price.verified ? (

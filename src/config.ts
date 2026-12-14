@@ -6,10 +6,12 @@ export const site = {
   name: "TractorRepairCost",
   domain: "tractorrepaircost.com",
   /**
-   * A repair page is created only when a brand + repair has at least this many
-   * prices. Launch target is 15. Override without a code change via MIN_PRICES.
+   * A repair page is created only when it has at least this many whole-job
+   * prices (price type total). Override with MIN_PRICES.
    */
   minPrices: 5,
+  /** Below this many whole-job prices, the page says the sample is still thin. */
+  honestBelow: 15,
   /**
    * Affiliate parts links. Empty hides the links and leaves the box in place.
    * Set repairSlug to show a link on one repair only; omit it to show on every page.

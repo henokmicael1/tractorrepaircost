@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { site } from "@/config";
-import { moderator } from "@/lib/guard";
+import { hasAdminSession } from "@/lib/admin-auth";
 import { money, providerLabel } from "@/lib/format";
 import { listSubmissions, type SubmissionCard } from "@/lib/submissions";
 
@@ -10,24 +9,45 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const params = await searchParams;
-  const who = await moderator(await headers());
-  if (!who.ok) {
+  const signedIn = await hasAdminSession(await headers());
+  if (!signedIn) {
+    const message =
+      params.error === "setup"
+        ? "The review token is not set up yet."
+        : params.error === "rate"
+          ? "Please wait a little while, then try again."
+          : params.error === "token"
+            ? "That token did not match."
+            : "Enter the review token to see prices people shared.";
     return (
       <div>
         <h1 className="font-serif text-4xl leading-tight text-forest-dark">Owner review</h1>
-        <p className="mt-3 text-lg">
-          {who.reason === "notadmin"
-            ? `Only the owner of ${site.name} can approve a price.`
-            : `This page is for the owner of ${site.name}. It opens when Cursor confirms it is you.`}
-        </p>
-        {params.denied ? <p className="mt-3 font-bold">That review was not saved.</p> : null}
+        <p className="mt-3 text-lg">{message}</p>
+        <form action="/api/admin/login" method="post" className="mt-5 space-y-4">
+          <div>
+            <label htmlFor="token" className="font-bold">
+              Review token
+            </label>
+            <input
+              id="token"
+              name="token"
+              type="password"
+              autoComplete="current-password"
+              required
+              className="mt-2 w-full min-h-14 rounded-2xl border-2 border-line bg-card px-4 text-lg"
+            />
+          </div>
+          <button type="submit" className="inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-forest text-lg font-bold text-white">
+            Open review
+          </button>
+        </form>
       </div>
     );
   }
 
-  const rows = await listSubmissions(who.stage);
+  const rows = await listSubmissions("production");
   const waiting = rows.filter((row) => row.status === "pending");
   const reviewed = rows.filter((row) => row.status !== "pending");
 
@@ -35,14 +55,18 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     <div>
       <h1 className="font-serif text-4xl leading-tight text-forest-dark">Review shared prices</h1>
       <p className="mt-3 text-lg">Approve a price to show it on the site. Reject it to leave it off.</p>
-      {who.simulated ? (
-        <p className="mt-4 rounded-2xl bg-gold px-4 py-3 text-base">
-          Practice mode on this computer. The viewer is a sample, not a real sign-in.
-        </p>
-      ) : null}
-      {who.stage === "preview" ? (
-        <p className="mt-4 rounded-2xl bg-gold px-4 py-3 text-base">This is the preview copy. Approvals here stay off the live site.</p>
-      ) : null}
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <form action="/api/admin/export" method="get">
+          <button type="submit" className="inline-flex min-h-14 w-full items-center justify-center rounded-2xl border-2 border-forest px-4 text-center font-bold text-forest">
+            Download submissions
+          </button>
+        </form>
+        <form action="/api/admin/invoices" method="get">
+          <button type="submit" className="inline-flex min-h-14 w-full items-center justify-center rounded-2xl border-2 border-forest px-4 text-center font-bold text-forest">
+            Download invoice photos
+          </button>
+        </form>
+      </div>
 
       <section className="mt-6">
         <h2 className="text-xl font-bold">{waiting.length === 0 ? "Nothing is waiting" : `${waiting.length} waiting`}</h2>
@@ -94,7 +118,7 @@ function SubmissionBody({ row }: { row: SubmissionCard }) {
           <p className="text-lg font-bold">{row.repair}</p>
           {details ? <p className="mt-1 text-muted">{details}</p> : null}
         </div>
-        <p className="font-serif text-2xl">{money(row.price)}</p>
+        <p className="font-sans text-2xl font-bold tabular-nums">{money(row.price)}</p>
       </div>
       {row.hasInvoice ? (
         <a href={`/admin/invoice/${row.id}`}>

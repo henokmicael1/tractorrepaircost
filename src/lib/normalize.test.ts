@@ -32,8 +32,10 @@ describe("normalizeRow", () => {
     assert.equal(JSON.stringify(result.price).includes("whole post"), false);
   });
 
-  it("drops an unknown brand, a junk repair, a bad price, and a bad url", () => {
-    assert.equal(normalizeRow({ brand: "unknown", repair: "clutch", price_usd: "100", url: "https://example.com/a" }).ok, false);
+  it("keeps an unknown brand and drops a junk repair, a bad price, and a bad url", () => {
+    const unknown = normalizeRow({ brand: "unknown", repair: "clutch", price_usd: "100", url: "https://example.com/a" });
+    assert.equal(unknown.ok, true);
+    if (unknown.ok) assert.equal(unknown.price.brandSlug, "unknown");
     assert.equal(
       normalizeRow({ brand: "Kubota", repair: "other_repair", price_usd: "100", url: "https://example.com/a" }).ok,
       false,
@@ -64,8 +66,8 @@ describe("normalizeRow", () => {
     assert.equal(result.price.brand, "John Deere");
     assert.equal(result.price.repairSlug, "hydrostatic-transmission");
     assert.equal(result.price.model, null);
-    assert.equal(result.price.price, 15000);
-    assert.equal(result.price.priceHigh, 20000);
+    assert.equal(result.price.price, 17500);
+    assert.equal(result.price.priceHigh, null);
     assert.equal(result.price.provider, "diy");
     assert.equal(result.price.year, 2024);
     assert.equal(result.price.sourceName, "Orange Tractor Talks");
@@ -110,6 +112,22 @@ describe("cleanModel", () => {
     if (!result.ok) return;
     assert.equal(result.price.model, null);
     assert.equal(result.price.price, 4080);
+  });
+
+  it("uses the middle price when price_usd is blank", () => {
+    const result = normalizeRow({
+      brand: "Kubota",
+      repair: "hydraulic_cylinder_reseal",
+      price_usd: "",
+      price_low: "195",
+      price_high: "230",
+      price_type: "total",
+      url: "https://example.com/mid",
+    });
+    assert.equal(result.ok, true);
+    if (!result.ok) return;
+    assert.equal(result.price.price, 213);
+    assert.equal(result.price.priceHigh, null);
   });
 });
 

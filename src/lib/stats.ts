@@ -30,13 +30,10 @@ export function summarize(prices: PriceRecord[]): Summary {
   };
 }
 
-/** Prices used for the typical number. Full-job totals win when there are at least three. */
+/** Whole-job totals only. Parts-only and labor-only prices stay in the list. */
 export function headlinePrices(prices: PriceRecord[]): { rows: PriceRecord[]; partialsSeparate: boolean } {
-  const totals = prices.filter((price) => price.priceType === "total");
-  if (totals.length >= 3 && totals.length !== prices.length) {
-    return { rows: totals, partialsSeparate: true };
-  }
-  return { rows: prices, partialsSeparate: false };
+  const rows = prices.filter((price) => price.priceType === "total");
+  return { rows, partialsSeparate: rows.length > 0 && rows.length !== prices.length };
 }
 
 export function shareBelow(quote: number, values: number[]): number {
@@ -55,9 +52,9 @@ export function quoteBand(share: number): QuoteBand {
   return "typical";
 }
 
-export function providerMedian(prices: PriceRecord[], provider: Provider): number | null {
+export function providerMedian(prices: PriceRecord[], provider: Provider, minimum = 3): number | null {
   const values = prices.filter((price) => price.provider === provider).map(statPrice);
-  if (values.length < 2) return null;
+  if (values.length < minimum) return null;
   return median(values);
 }
 
