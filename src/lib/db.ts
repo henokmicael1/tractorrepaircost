@@ -3,7 +3,7 @@ import { toSqlite } from "./sqlite";
 type Query = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
 
 type D1Prepared = { all: () => Promise<{ results?: Record<string, unknown>[] }>; run: () => Promise<unknown> };
-type D1Database = { prepare: (query: string) => { bind: (...values: unknown[]) => D1Prepared }; exec: (query: string) => Promise<unknown> };
+type D1Database = { prepare: (query: string) => { bind: (...values: unknown[]) => D1Prepared; run: () => Promise<unknown> }; exec: (query: string) => Promise<unknown> };
 
 const runtime = globalThis as unknown as { __trcAdmin?: string; __cfBeacon?: string };
 

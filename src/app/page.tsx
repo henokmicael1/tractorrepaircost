@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CircleDot, Droplets, Gauge, Link2, ShieldCheck, Tractor, UserRound, Wrench } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { site } from "@/config";
-import { SearchCombobox } from "@/components/search-combobox";
+import { BlueprintTractor, RepairGlyph } from "@/components/glyphs";
+import { HomeQuote } from "@/components/home-quote";
+import { HeroSearch } from "@/components/hero-search";
 import { RangeBar } from "@/components/range-bar";
 import { brandContent } from "../../content/brands";
 import { repairContent } from "../../content/repairs";
-import { money } from "@/lib/format";
+import { site } from "@/config";
 import { getAllPrices } from "@/lib/catalog";
-import { headlinePrices, median, roundStat, statPrice } from "@/lib/stats";
+import { siteFacts } from "@/lib/facts";
+import { money } from "@/lib/format";
+import { modelSearchItems, type SearchItem } from "@/lib/search";
 import type { PriceRecord } from "@/lib/normalize";
+import { headlinePrices, median, percentile, roundStat, statPrice } from "@/lib/stats";
 
 export const metadata: Metadata = {
   title: { absolute: `Tractor repair costs: real prices owners paid | ${site.name}` },
@@ -18,198 +20,147 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const chips: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/kubota/clutch-replacement", label: "Kubota clutch", icon: CircleDot },
-  { href: "/repairs/hydraulic-cylinder-reseal", label: "Hydraulic reseal", icon: Droplets },
-  { href: "/repairs/hydrostatic-transmission", label: "HST", icon: Gauge },
+const chips = [
+  { href: "/kubota/clutch-replacement", label: "Kubota clutch" },
+  { href: "/repairs/hydraulic-cylinder-reseal", label: "Hydraulic cylinder reseal" },
+  { href: "/repairs/hydrostatic-transmission", label: "Hydrostatic transmission" },
+  { href: "/repairs/injectors", label: "Injectors" },
 ];
-
-function repairIcon(slug: string): LucideIcon {
-  if (slug.includes("clutch")) return CircleDot;
-  if (slug.includes("hydraulic") || slug.includes("loader")) return Droplets;
-  if (slug.includes("hydrostatic") || slug.includes("transmission")) return Gauge;
-  return Wrench;
-}
 
 export default async function HomePage() {
   const all = await getAllPrices();
-  const combos = new Map<string, PriceRecord[]>();
-  for (const price of all) {
-    if (price.brandSlug === "unknown") continue;
-    const key = `${price.brandSlug}/${price.repairSlug}`;
-    const list = combos.get(key) ?? [];
-    list.push(price);
-    combos.set(key, list);
-  }
-  const popular = [...combos.entries()]
-    .map(([key, rows]) => {
-      const head = headlinePrices(rows).rows;
-      const values = head.map(statPrice).sort((a, b) => a - b);
-      return { key, rows, head, count: head.length, values, low: values[0] ?? 0, high: values[values.length - 1] ?? 0, mid: values.length ? median(values) : 0 };
-    })
-    .filter((item) => item.count >= 5)
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 6);
-  const brandCount = new Set(all.filter((price) => price.brandSlug !== "unknown").map((price) => price.brandSlug)).size;
+  const facts = siteFacts(all);
+  const items: SearchItem[] = [
+    ...repairContent.map((repair) => ({ kind: "repair" as const, label: repair.name, href: `/repairs/${repair.slug}`, aliases: repair.aliases })),
+    ...brandContent.map((brand) => ({ kind: "brand" as const, label: brand.name, href: `/${brand.slug}`, aliases: brand.aliases ?? [brand.slug] })),
+    ...modelSearchItems(all),
+  ];
+  const popular = popularRows(all);
   const brands = brandContent
     .map((brand) => ({ ...brand, count: headlinePrices(all.filter((price) => price.brandSlug === brand.slug)).rows.length }))
-    .filter((brand) => brand.count >= 10);
-  const repairCount = new Set(all.map((price) => price.repairSlug)).size;
-  const example = popular.find((item) => item.key.startsWith("kubota/clutch")) ?? popular[0];
-  const searchItems = [
-    ...repairContent.map((repair) => ({ kind: "repair" as const, label: repair.name, href: `/repairs/${repair.slug}`, aliases: repair.aliases })),
-    ...brandContent.map((brand) => ({ kind: "brand" as const, label: brand.name, href: `/${brand.slug}`, aliases: [] })),
-  ];
-  const paid = example?.head.filter((price) => price.kind === "paid").length ?? 0;
-  const quoted = example?.head.filter((price) => price.kind === "quoted").length ?? 0;
-  const verified = example?.head.some((price) => price.verified) ?? false;
+    .filter((brand) => brand.count > 0)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 8);
 
   return (
     <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            name: site.name,
-            url: `https://${site.domain}`,
-            potentialAction: { "@type": "SearchAction", target: `https://${site.domain}/repairs?q={q}`, "query-input": "required name=q" },
-          }),
-        }}
-      />
-      <section className="relative -mx-4 overflow-hidden bg-[radial-gradient(ellipse_at_top_right,#dcfce7_0%,transparent_58%)] px-4 pb-12 pt-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <HeroField />
-        <div className="relative min-[1100px]:grid min-[1100px]:grid-cols-2 min-[1100px]:items-start min-[1100px]:gap-12">
-          <div>
-            <h1 className="max-w-[16ch] font-display text-[36px] font-semibold leading-[42px] tracking-tight min-[1100px]:text-[52px] min-[1100px]:leading-[58px]">What should that tractor repair cost?</h1>
-            <p className="mt-4 max-w-prose text-[18px] leading-7 text-muted">See what owners really paid. Every price links to where it came from.</p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end">
-              <div className="min-w-0 flex-1">
-                <SearchCombobox items={searchItems} />
-              </div>
-              <Link href="/check" className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-rust px-5 text-[18px] font-semibold text-white no-underline shadow-card transition duration-150 hover:bg-rust-dark">
-                Check my quote
+      <section className="relative overflow-hidden bg-ink text-white">
+        <BlueprintTractor />
+        <div className="relative mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-6 sm:py-16">
+          <p className="text-[12px] font-semibold tracking-[0.06em] text-[var(--on-ink)] uppercase">Independent repair price ledger</p>
+          <h1 className="mt-3 max-w-[16ch] font-display text-[34px] leading-[38px] font-extrabold tracking-[-0.02em] sm:text-[48px] sm:leading-[52px]">What should that tractor repair cost?</h1>
+          <p className="mt-4 max-w-[42ch] text-[18px] leading-7 text-[var(--on-ink)]">Real prices from owners and public forums. Every price links to its source.</p>
+          <HeroSearch items={items} />
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+            {chips.map((chip) => (
+              <Link key={chip.href} href={chip.href} className="inline-flex h-11 shrink-0 items-center rounded-[4px] border border-white/50 px-3 text-[14px] font-semibold whitespace-nowrap text-white no-underline">
+                {chip.label}
               </Link>
-            </div>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {chips.map((chip) => (
-                <Link key={chip.href} href={chip.href} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-4 text-[16px] font-semibold text-ink no-underline shadow-card ring-1 ring-line transition duration-150 hover:-translate-y-0.5 hover:ring-field">
-                  <chip.icon size={18} className="text-field" aria-hidden />
-                  {chip.label}
-                </Link>
-              ))}
-            </div>
+            ))}
           </div>
-          {example ? (
-            <aside className="panel relative mt-8 p-6 min-[1100px]:mt-0">
-              <div className="flex items-start gap-3">
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-field-tint text-field">
-                  <CircleDot size={22} aria-hidden />
-                </span>
-                <div>
-                  <p className="text-[16px] font-semibold text-muted">Example</p>
-                  <h2 className="font-display text-[24px] font-semibold leading-8 tracking-tight">{example.rows[0]?.brand} {example.rows[0]?.repair.toLowerCase()}</h2>
-                </div>
-              </div>
-              <p className="nums mt-4 font-display text-[56px] font-semibold leading-none tracking-tight">{money(roundStat(example.mid))}</p>
-              <div className="mt-2">
-                <RangeBar dots={example.head.map((price) => ({ value: statPrice(price), kind: price.kind === "quoted" ? "quoted" : "paid" }))} median={example.mid} band={example.count >= 10} />
-              </div>
-              <p className="mt-3 text-[16px] leading-6">Based on {example.count} real prices · {paid} paid, {quoted} quoted</p>
-              {verified ? <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-field px-3 py-1 text-[16px] text-white"><ShieldCheck size={18} aria-hidden /> Verified</p> : null}
-              <Link href={`/${example.key}`} className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl bg-field px-4 text-[16px] font-semibold text-white no-underline transition duration-150 hover:bg-field-dark">
-                See all {example.count} prices <ArrowRight size={18} aria-hidden />
-              </Link>
-            </aside>
-          ) : null}
+          <p className="mt-6 text-[14px] text-[var(--on-ink)]">Independent. Not affiliated with or endorsed by any tractor maker.</p>
         </div>
       </section>
-
-      <section className="relative -mx-4 bg-white px-4 py-12 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <h2 className="font-display text-[28px] font-semibold tracking-tight">The numbers behind the site</h2>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 min-[1100px]:grid-cols-4">
-          <Stat icon={Wrench} value={String(all.length)} label="Real prices, each with a source" />
-          <Stat icon={Tractor} value={String(brandCount)} label="Brands with prices" />
-          <Stat icon={Gauge} value={String(repairCount)} label="Repairs people looked up" />
-          <Stat icon={UserRound} value="Anonymous" label="No sign-up to look up a price or share one." />
+      <section className="border-b border-n-200 bg-white">
+        <ul className="mx-auto flex w-full max-w-[1200px] flex-wrap gap-x-6 gap-y-2 px-4 py-4 text-[15px] font-semibold sm:h-16 sm:items-center sm:px-6">
+          <li className="tabular-nums">{facts.priceLabel}</li>
+          <li>{facts.brands} brands</li>
+          <li>Every price has a source link</li>
+          <li>No sign-up needed</li>
         </ul>
-        <p className="mt-4 flex items-center gap-2 text-[16px] text-muted"><Link2 size={18} className="text-field" aria-hidden /> Every price links to its source. <Link className="text-field underline" href="/methodology">How we get these prices</Link></p>
       </section>
-
-      {popular.length > 0 ? (
-        <section className="mt-4">
-          <h2 className="font-display text-[28px] font-semibold tracking-tight">Popular repairs</h2>
-          <ul className="mt-6 grid gap-4 lg:grid-cols-3">
-            {popular.map((item) => {
-              const Icon = repairIcon(item.rows[0]?.repairSlug ?? "");
-              return (
-                <li key={item.key}>
-                  <Link href={`/${item.key}`} className="tile group flex h-full flex-col p-5 text-ink no-underline">
-                    <span className="inline-flex size-10 items-center justify-center rounded-xl bg-field-tint text-field">
-                      <Icon size={22} aria-hidden />
-                    </span>
-                    <span className="mt-4 block text-[20px] font-semibold leading-7">{item.rows[0]?.brand} {item.rows[0]?.repair.toLowerCase()}</span>
-                    <span className="nums mt-2 block font-display text-[32px] font-semibold tracking-tight">{money(roundStat(item.mid))}</span>
-                    <span className="mt-1 block text-[16px] text-muted">{item.count} prices · {money(item.low)} to {money(item.high)}</span>
-                    <span className="mt-4 inline-flex items-center gap-1 font-semibold text-field">See prices <ArrowRight size={18} className="transition duration-150 group-hover:translate-x-1" aria-hidden /></span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ) : null}
-
-      {brands.length > 0 ? (
-        <section className="relative -mx-4 mt-12 bg-soil px-4 py-12 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-          <h2 className="font-display text-[28px] font-semibold tracking-tight">Browse by brand</h2>
-          <ul className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {brands.map((brand) => (
-              <li key={brand.slug}>
-                <Link href={`/${brand.slug}`} className="tile group flex h-full flex-col p-5 text-ink no-underline">
-                  <span className="text-[20px] font-semibold">{brand.name}</span>
-                  <span className="mt-1 text-[16px] text-muted">{brand.count} prices</span>
-                  <span className="mt-4 inline-flex items-center gap-1 font-semibold text-field">See repairs <ArrowRight size={18} className="transition duration-150 group-hover:translate-x-1" aria-hidden /></span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <section className="mt-12 rounded-2xl bg-field-tint p-6 sm:p-8">
-        <h2 className="font-display text-[28px] font-semibold tracking-tight">Paid for a repair lately?</h2>
-        <p className="mt-2 max-w-prose text-[18px] leading-7">Help the next owner. It takes about a minute and you can stay anonymous.</p>
-        <Link href="/add" className="mt-4 inline-flex min-h-[52px] items-center justify-center rounded-xl bg-rust px-5 text-[18px] font-semibold text-white no-underline transition duration-150 hover:bg-rust-dark">Add what you paid</Link>
+      <section className="mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-6 sm:py-16">
+        <div className="flex items-end justify-between gap-3">
+          <h2 className="font-display text-[22px] font-bold sm:text-[24px]">Popular repairs</h2>
+          <Link className="text-[14px] font-semibold text-brand-700 no-underline hover:underline" href="/repairs">See all repairs</Link>
+        </div>
+        <div className="mt-4 hidden md:block">
+          <table className="w-full text-left">
+            <thead>
+              <tr className="h-10 text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">
+                <th>Repair</th><th>Typical</th><th>Middle half</th><th>Range</th><th className="text-right">Prices</th>
+              </tr>
+            </thead>
+            <tbody>
+              {popular.map((row) => (
+                <tr key={row.href} className="h-14 border-t border-n-200">
+                  <td><Link className="inline-flex items-center gap-2 font-semibold text-n-900 no-underline" href={row.href}><RepairGlyph slug={row.slug} size={32} />{row.name}</Link></td>
+                  <td className="font-display text-[20px] font-bold tabular-nums">{row.typical}</td>
+                  <td className="text-[14px] tabular-nums">{row.band}</td>
+                  <td><RangeBar min={row.low} max={row.high} p25={row.p25} p75={row.p75} median={row.mid} compact band={row.count >= 10} /></td>
+                  <td className="text-right tabular-nums">{row.count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <ul className="mt-4 divide-y divide-n-200 border-y border-n-200 md:hidden">
+          {popular.map((row) => (
+            <li key={row.href}><Link className="flex min-h-14 items-center justify-between gap-3 py-2 text-n-900 no-underline" href={row.href}><span className="font-semibold">{row.name}</span><span className="text-[14px] tabular-nums">{row.typical} · {row.count}</span></Link></li>
+          ))}
+        </ul>
+      </section>
+      <section className="bg-n-50">
+        <div className="mx-auto grid w-full max-w-[1200px] gap-8 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-2">
+          <div>
+            <h2 className="font-display text-[22px] font-bold sm:text-[24px]">Check a shop quote</h2>
+            <ol className="mt-4 list-decimal space-y-2 pl-5 text-[16px] leading-6">
+              <li>Pick the repair and the brand.</li>
+              <li>Enter the amount on the quote.</li>
+              <li>See if it sits below, within, or above what owners paid.</li>
+            </ol>
+          </div>
+          <HomeQuote repairs={repairContent.map((item) => ({ value: item.slug, label: item.name }))} brands={brandContent.map((item) => ({ value: item.slug, label: item.name }))} />
+        </div>
+      </section>
+      <section className="mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-6 sm:py-16">
+        <div className="flex items-end justify-between">
+          <h2 className="font-display text-[22px] font-bold sm:text-[24px]">Browse by brand</h2>
+          <Link className="text-[14px] font-semibold text-brand-700 no-underline hover:underline" href="/brands">All brands</Link>
+        </div>
+        <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {brands.map((brand) => (
+            <li key={brand.slug}><Link href={`/${brand.slug}`} className="flex h-12 items-center justify-between rounded-[4px] border border-n-200 bg-n-100 px-3 text-n-900 no-underline"><span className="font-display font-extrabold tracking-[0.04em] uppercase">{brand.name}</span><span className="text-[14px] text-n-600 tabular-nums">{brand.count}</span></Link></li>
+          ))}
+        </ul>
+      </section>
+      <section className="bg-ink text-white">
+        <div className="mx-auto flex w-full max-w-[1200px] flex-col items-start justify-between gap-4 px-4 py-10 sm:flex-row sm:items-center sm:px-6">
+          <p className="font-display text-[22px] font-bold">Paid for a repair lately? Help the next owner. Anonymous, about a minute.</p>
+          <Link href="/add" className="inline-flex h-12 items-center bg-brand-700 px-5 text-[15px] font-semibold text-white no-underline">Add what you paid</Link>
+        </div>
       </section>
     </div>
   );
 }
 
-function Stat({ icon: Icon, value, label }: { icon: LucideIcon; value: string; label: string }) {
-  return (
-    <li className="panel p-5">
-      <span className="inline-flex size-10 items-center justify-center rounded-xl bg-field-tint text-field"><Icon size={22} aria-hidden /></span>
-      <p className="nums mt-4 font-display text-[32px] font-semibold tracking-tight">{value}</p>
-      <p className="mt-1 text-[16px] leading-6 text-muted">{label}</p>
-    </li>
-  );
-}
-
-function HeroField() {
-  return (
-    <svg className="pointer-events-none absolute -right-6 bottom-0 hidden h-56 w-72 text-field min-[1100px]:block" viewBox="0 0 280 200" aria-hidden>
-      <path d="M0 150c40-20 80-8 120-18s80-6 160 10v58H0z" fill="currentColor" opacity="0.08" />
-      <g fill="currentColor" opacity="0.16">
-        <rect x="78" y="78" width="86" height="36" rx="6" />
-        <rect x="150" y="88" width="48" height="18" rx="4" />
-        <circle cx="108" cy="128" r="18" />
-        <circle cx="108" cy="128" r="7" fill="#F7F8F6" />
-        <circle cx="176" cy="124" r="12" />
-        <circle cx="176" cy="124" r="5" fill="#F7F8F6" />
-        <rect x="96" y="58" width="28" height="22" rx="3" />
-      </g>
-    </svg>
-  );
+function popularRows(all: PriceRecord[]) {
+  const groups = new Map<string, PriceRecord[]>();
+  for (const price of all) {
+    if (price.brandSlug === "unknown") continue;
+    const key = `${price.brandSlug}/${price.repairSlug}`;
+    groups.set(key, [...(groups.get(key) ?? []), price]);
+  }
+  return [...groups.entries()]
+    .map(([key, rows]) => {
+      const head = headlinePrices(rows).rows;
+      const values = head.map(statPrice).sort((a, b) => a - b);
+      const mid = values.length ? median(values) : 0;
+      return {
+        href: `/${key}`,
+        slug: rows[0]?.repairSlug ?? "",
+        name: `${rows[0]?.brand ?? ""} ${rows[0]?.repair.toLowerCase() ?? ""}`.trim(),
+        count: head.length,
+        low: values[0] ?? 0,
+        high: values[values.length - 1] ?? 0,
+        p25: values.length ? percentile(values, 0.25) : 0,
+        p75: values.length ? percentile(values, 0.75) : 0,
+        mid,
+        typical: head.length >= 5 ? money(roundStat(mid)) : "—",
+        band: head.length >= 10 ? `${money(roundStat(percentile(values, 0.25)))}–${money(roundStat(percentile(values, 0.75)))}` : "—",
+      };
+    })
+    .filter((row) => row.count >= 5)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 6);
 }

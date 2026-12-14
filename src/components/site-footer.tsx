@@ -1,46 +1,39 @@
 import Link from "next/link";
-import { site } from "@/config";
-import { TractorMark } from "./site-header";
+import { getAllPrices } from "@/lib/catalog";
+import { siteFacts } from "@/lib/facts";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const facts = siteFacts(await getAllPrices());
   return (
-    <footer className="mt-16 bg-soil">
-      <div className="mx-auto flex w-full max-w-[1120px] items-center gap-2 px-4 pt-12 sm:px-6 lg:px-8">
-        <TractorMark />
-        <p className="font-display text-[18px] font-semibold">{site.name}</p>
+    <footer className="bg-ink text-white">
+      <div className="mx-auto grid w-full max-w-[1200px] gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 min-[1100px]:grid-cols-4">
+        <FooterCol title="Prices" links={[["/repairs", "Repairs"], ["/brands", "Brands"], ["/labor-rates", "Labor rates"]]} />
+        <FooterCol title="Tools" links={[["/check", "Check a quote"], ["/add", "Add your price"]]} />
+        <FooterCol title="About" links={[["/about", "About"], ["/methodology", "How we get prices"], ["/privacy", "Privacy"]]} />
+        <FooterCol title="Data" links={[["/methodology", "Method"], ["/privacy", "What we count"], ["mailto:privacy@tractorrepaircost.com", "privacy@tractorrepaircost.com"]]} />
       </div>
-      <div className="mx-auto grid w-full max-w-[1120px] gap-8 px-4 py-8 sm:px-6 md:grid-cols-3 lg:px-8">
-        <nav aria-label="Prices">
-          <h2 className="text-[16px] font-semibold">Prices</h2>
-          <ul className="mt-3 space-y-2 text-[16px] leading-6">
-            <li><Link className="text-ink no-underline hover:underline" href="/repairs">Repairs</Link></li>
-            <li><Link className="text-ink no-underline hover:underline" href="/brands">Brands</Link></li>
-          </ul>
-        </nav>
-        <nav aria-label="Tools">
-          <h2 className="text-[16px] font-semibold">Tools</h2>
-          <ul className="mt-3 space-y-2 text-[16px] leading-6">
-            <li><Link className="text-ink no-underline hover:underline" href="/check">Check a quote</Link></li>
-            <li><Link className="text-ink no-underline hover:underline" href="/add">Add your price</Link></li>
-          </ul>
-        </nav>
-        <nav aria-label="About">
-          <h2 className="text-[16px] font-semibold">About</h2>
-          <ul className="mt-3 space-y-2 text-[16px] leading-6">
-            <li><Link className="text-ink no-underline hover:underline" href="/methodology">How we get prices</Link></li>
-            <li><Link className="text-ink no-underline hover:underline" href="/labor-rates">Dealer vs independent labor</Link></li>
-            <li><Link className="text-ink no-underline hover:underline" href="/about">About us</Link></li>
-            <li><Link className="text-ink no-underline hover:underline" href="/privacy">Privacy</Link></li>
-            <li><a className="text-ink no-underline hover:underline" href="mailto:privacy@tractorrepaircost.com">privacy@tractorrepaircost.com</a></li>
-          </ul>
-        </nav>
-      </div>
-      <div className="mx-auto w-full max-w-[1120px] px-4 pb-12 text-[16px] leading-6 text-muted sm:px-6 lg:px-8">
-        <p>
-          {site.name} shows prices reported by owners and found in public forums. It is not a shop and these are not quotes. Prices vary by tractor, parts and location.
-        </p>
-        <p className="mt-3">© {new Date().getFullYear()} {site.name}</p>
+      <div className="mx-auto w-full max-w-[1200px] px-4 pb-10 text-[14px] leading-5 text-[var(--on-ink)] sm:px-6">
+        <p>Data updated {facts.updated ?? "this month"} · {facts.priceLabel} · Independent. Not affiliated with or endorsed by any tractor maker.</p>
       </div>
     </footer>
+  );
+}
+
+function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
+  return (
+    <nav aria-label={title}>
+      <h2 className="text-[12px] font-semibold tracking-[0.06em] uppercase text-[var(--on-ink)]">{title}</h2>
+      <ul className="mt-3">
+        {links.map(([href, label]) => (
+          <li key={href + label}>
+            {href.startsWith("mailto:") ? (
+              <a className="inline-flex min-h-11 max-w-full items-center break-all text-[15px] text-[var(--on-ink)] no-underline hover:underline md:min-h-8" href={href}>{label}</a>
+            ) : (
+              <Link className="inline-flex min-h-11 items-center text-[15px] text-[var(--on-ink)] no-underline hover:underline md:min-h-8" href={href}>{label}</Link>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

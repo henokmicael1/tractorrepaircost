@@ -3,6 +3,7 @@ import Link from "next/link";
 import { site } from "@/config";
 import { brandContent } from "../../../content/brands";
 import { prices } from "@/lib/assemble";
+import { pricesWord } from "@/lib/format";
 import { headlinePrices } from "@/lib/stats";
 
 export const metadata: Metadata = {
@@ -17,14 +18,14 @@ export default async function BrandsPage() {
     count: headlinePrices(all.filter((price) => price.brandSlug === brand.slug)).rows.length,
   }));
   return (
-    <div>
-      <h1 className="font-display text-[32px] font-bold leading-[38px]">Brands</h1>
-      <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="shell">
+      <h1 className="font-display text-[28px] leading-[34px] font-extrabold min-[640px]:text-[36px]">Brands</h1>
+      <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {brands.map((brand) => (
           <li key={brand.slug}>
-            <Link href={`/${brand.slug}`} className="tile block min-h-[88px] p-4 text-ink no-underline">
-              <span className="block text-[20px] font-semibold">{brand.name}</span>
-              <span className="mt-1 block text-[16px] text-muted">{brand.count} prices</span>
+            <Link href={`/${brand.slug}`} className="flex h-12 items-center justify-between rounded-[4px] border border-n-200 bg-n-100 px-3 text-n-900 no-underline">
+              <span className="font-display font-extrabold tracking-[0.04em] uppercase">{brand.name}</span>
+              <span className="text-[14px] text-n-600">{pricesWord(brand.count)}</span>
             </Link>
           </li>
         ))}

@@ -16,7 +16,7 @@ export function priceCardImage(title: string, price: string, note: string) {
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", fontSize: 28, color: "#166534", fontWeight: 700 }}>TractorRepairCost</div>
+        <div style={{ display: "flex", fontSize: 28, color: "#1D5A67", fontWeight: 700 }}>TractorRepairCost</div>
         <div style={{ display: "flex", marginTop: 28, fontSize: 52, fontWeight: 700, lineHeight: 1.15 }}>{title}</div>
         <div style={{ display: "flex", marginTop: 20, fontSize: 88, fontWeight: 700 }}>{price}</div>
         <div style={{ display: "flex", marginTop: 16, fontSize: 28, color: "#57534E" }}>{note}</div>

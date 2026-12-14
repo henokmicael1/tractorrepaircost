@@ -15,3 +15,11 @@ Live: https://tractorrepaircost.com (www 301-redirects to the apex). Worker: `tr
 - Web Analytics (CF_BEACON_TOKEN) is not set: the API token lacks Account Analytics/RUM permission. Create a site in the dashboard (Web Analytics) and run `npx wrangler secret put CF_BEACON_TOKEN`; the layout picks it up automatically.
 - Zone settings changed via API: Always Use HTTPS on, SSL mode full.
 
+
+## v4 redesign (2026-12-13)
+- v4 comes from cloud-agent bundle commit 542aa72, merged into the deploy branch as a merge commit on top of 12d4d22 (branch `deploy-v4`).
+- Deploy-only changes kept: `domains` in cloudflare.config.ts, no CF_BEACON_TOKEN declaration (Web Analytics is auto-injected by Cloudflare; declaring/setting it would double-count), and the db.ts fix that never caches a schema promise across requests.
+- `migrations/d1/0003_seed_prices.sql` creates `seed_prices` and deletes+reinserts only that table (351 audited prices). Owner submissions and events are untouched. Safe to re-run with `npx wrangler d1 execute tractor-repair-cost --remote --file=migrations/d1/0003_seed_prices.sql`.
+- Before deploying: record `npx wrangler deployments status`, the D1 time-travel bookmark (`npx wrangler d1 time-travel info tractor-repair-cost`) and an export (`npx wrangler d1 export tractor-repair-cost --remote --output /workspace/trc-backups/...sql`). See deploy-logs/.
+- Rollback: `npx wrangler rollback <version-id>`; D1: `npx wrangler d1 time-travel restore tractor-repair-cost --bookmark=<bookmark>`.
+- Events from tests carry `x-trc-test: 1` and bots are skipped, so they are not counted; e2e submissions still need cleanup by created_at window.

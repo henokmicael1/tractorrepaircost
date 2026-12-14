@@ -53,7 +53,7 @@ export default async function BrandRepairPage({
   return (
     <RepairScreen
       crumbs={[{ href: "/", label: "Home" }, { href: `/${brand}`, label: brandName }, { label: info.name }]}
-      title={`How much does a ${brandName} ${info.name.toLowerCase()} cost?`}
+      title={`${brandName} ${info.name.toLowerCase()} cost`}
       repairName={info.name}
       repairSlug={repair}
       brandSlug={brand}

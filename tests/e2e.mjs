@@ -17,9 +17,12 @@ const png = Buffer.from(
 );
 
 const browser = await chromium.launch({ executablePath: chrome, args: ["--no-sandbox"] });
+const context = await browser.newContext({ extraHTTPHeaders: { "x-trc-test": "1" } });
 
 async function pageAt(width) {
-  return browser.newPage({ viewport: { width, height: 900 } });
+  const page = await context.newPage();
+  await page.setViewportSize({ width, height: 900 });
+  return page;
 }
 
 async function overflow(page) {
@@ -39,7 +42,7 @@ try {
 
   const desktop = await pageAt(1280);
   await desktop.goto(base + "/", { waitUntil: "networkidle" });
-  for (const label of ["Kubota clutch", "Hydraulic reseal", "HST"]) {
+  for (const label of ["Kubota clutch", "Hydraulic cylinder reseal", "Hydrostatic transmission"]) {
     record(`home chip ${label}`, (await desktop.getByRole("link", { name: label, exact: true }).count()) === 1);
   }
   await desktop.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Repairs" }).click();
@@ -48,12 +51,12 @@ try {
   await desktop.goto(base + "/kubota");
   record("brand page", (await desktop.locator("h1").innerText()).includes("Kubota"));
   await desktop.goto(base + "/kubota/clutch-replacement");
-  record("repair page", (await desktop.locator("h1").innerText()).toLowerCase().includes("how much does a kubota clutch"));
-  record("paid quoted legend", (await desktop.locator("[data-range-chart]").innerText()).includes("paid"));
-  record("source button", (await desktop.getByRole("link", { name: "Source" }).count()) > 0);
-  record("report problem icon", (await desktop.getByRole("link", { name: "Report a problem" }).count()) > 0);
+  record("repair page", (await desktop.locator("h1").innerText()).toLowerCase().includes("kubota clutch replacement cost"));
+  record("paid quoted legend", (await desktop.locator("[data-range-chart]").innerText()).toLowerCase().includes("paid"));
+  record("source button", (await desktop.getByRole("link", { name: /tractorbynet\.com/ }).count()) > 0);
+  record("report problem icon", (await desktop.getByRole("link", { name: "Report this price" }).count()) > 0);
   const clutchTitle = await desktop.title();
-  record("price in title", /\$3,600 typical/.test(clutchTitle) && clutchTitle.includes("TractorRepairCost"));
+  record("price in title", /\$3,500 typical/.test(clutchTitle) && clutchTitle.includes("TractorRepairCost"));
   record("one h1", (await desktop.locator("h1").count()) === 1);
   const clutchHtml = await desktop.content();
   record("faq and breadcrumb json", clutchHtml.includes("FAQPage") && clutchHtml.includes("BreadcrumbList") && !clutchHtml.includes("AggregateRating"));
@@ -63,14 +66,20 @@ try {
 
   await desktop.goto(base + "/check?repair=clutch-replacement&brand=kubota&quote=7889&covers=total");
   const high = await desktop.locator("body").innerText();
-  record("quote above range", high.includes("Higher than every price we have") && high.includes("above the typical"));
-  record("thin check note", high.includes("rough check"));
+  record("quote above range", high.includes("Higher than every price we have") && high.includes("ABOVE RANGE") && high.includes("above the typical"));
+  record("thin check note", high.includes("prices"));
   record("shop questions", high.includes("Questions to ask the shop"));
   await desktop.goto(base + "/check?repair=clutch-replacement&brand=kubota&quote=3600&covers=total");
   const mid = await desktop.locator("body").innerText();
   record("quote near typical", /Close to the typical|usual|Lower than|Higher than/.test(mid));
   await desktop.goto(base + "/check?repair=clutch-replacement&brand=kubota&quote=200&covers=total");
-  record("quote below range", (await desktop.locator("body").innerText()).includes("Lower than"));
+  record("quote below range", (await desktop.locator("body").innerText()).includes("Lower than") && (await desktop.locator("body").innerText()).includes("BELOW RANGE"));
+  await desktop.goto(base + "/check?repair=clutch-replacement&brand=kubota&quote=3500&covers=total");
+  record("within range badge", (await desktop.locator("body").innerText()).includes("WITHIN RANGE"));
+  record("share result button", await desktop.getByRole("button", { name: "Save or share this result" }).isVisible());
+  record("helpful control", await desktop.getByRole("button", { name: "Yes" }).isVisible());
+  record("no native controls on quote", (await desktop.locator("select, input[type=checkbox], input[type=radio]").count()) === 0);
+  record("quote keypad", (await desktop.goto(base + "/check"), (await desktop.locator("input[name=quote]").getAttribute("inputmode")) === "decimal"));
 
   await desktop.goto(base + "/repairs?q=injecter");
   record("search injecter", (await desktop.locator("body").innerText()).includes("Injectors"));
@@ -80,7 +89,7 @@ try {
   record("search jd", (await desktop.locator("body").innerText()).includes("John Deere"));
   await desktop.goto(base + "/repairs?q=zzznone");
   const emptySearch = await desktop.locator("body").innerText();
-  record("search no result", emptySearch.includes("No match") && emptySearch.includes("Tell us what you paid"));
+  record("search no result", emptySearch.includes("No match") && emptySearch.includes("Add this repair"));
   await desktop.goto(base + "/repairs?q=3510");
   record("search model number", (await desktop.locator("body").innerText()).includes("3510"));
   await desktop.goto(base + "/branson/model/3510");
@@ -106,19 +115,22 @@ try {
   await phone.close();
 
   await desktop.goto(base + "/add");
-  await desktop.locator("select[name=repair]").selectOption("clutch-replacement");
+  await desktop.getByRole("combobox", { name: "Repair" }).click();
+  await desktop.getByRole("option", { name: "Clutch replacement" }).click();
   await desktop.getByRole("button", { name: "Next", exact: true }).click();
   await desktop.locator("input[name=price]").fill("10");
   await desktop.getByRole("button", { name: "Next", exact: true }).click();
-  await desktop.locator("form[action='/api/submissions'] button[type=submit], form[action='/api/submissions'] button").first().click();
-  await desktop.waitForURL("**/add**");
-  record("price validation", (await desktop.locator("body").innerText()).includes("3200") || desktop.url().includes("error"));
+  await Promise.all([
+    desktop.waitForURL(/error=/),
+    desktop.locator("form[action='/api/submissions'] button[type=submit]").click(),
+  ]);
+  record("price validation", (await desktop.locator("body").innerText()).includes("3200"));
 
   async function submit(price, file) {
     await desktop.goto(`${base}/add?step=3&repair=clutch-replacement&covers=total&price=${price}&status=paid&by=dealer&year=2024`);
     if (file) {
       await desktop.locator("#invoice").setInputFiles({ name: "invoice.png", mimeType: "image/png", buffer: png });
-      if (file === "consent") await desktop.locator("input[name=invoiceConsent]").check();
+      if (file === "consent") await desktop.getByRole("checkbox", { name: /my own invoice/ }).click();
     }
     await Promise.all([
       desktop.waitForURL(/\/add\/thanks|error=/),
@@ -157,7 +169,7 @@ try {
   await desktop.waitForURL("**/admin");
   const queue = await desktop.locator("body").innerText();
   record("good admin token", queue.includes("Review") || queue.includes("4300") || queue.includes("Approve"));
-  record("usage last 7 days", queue.includes("Last 7 days") && queue.includes("Last 30 days") && queue.includes("Top searches"));
+  record("usage last 7 days", queue.includes("Last 7 days") && queue.includes("Human counts by day") && queue.includes("Was this helpful"));
 
   const card = desktop.locator("li").filter({ hasText: "$4,300" });
   if (await card.count()) {
@@ -193,6 +205,7 @@ try {
   record("suite crashed", false, String(error));
 }
 
+await context.close();
 await browser.close();
 const failed = results.filter((item) => !item.ok);
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);

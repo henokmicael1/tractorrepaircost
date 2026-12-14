@@ -1,89 +1,120 @@
+"use client";
+
+import { Pop } from "@/components/ui/overlay";
 import { money } from "@/lib/format";
-import { chartAxis, percentile, roundStat } from "@/lib/stats";
+import { roundStat } from "@/lib/stats";
 
-export type PriceDot = { value: number; kind?: "paid" | "quoted" | "reported" };
+export type RangePrice = { value: number; kind: "paid" | "quoted"; label: string };
 
-function labelBox(percent: number, top: number): { left?: number | string; right?: number; top: number; transform?: string } {
-  if (percent > 62) return { right: 0, top };
-  if (percent < 28) return { left: 0, top };
-  return { left: `${percent}%`, top, transform: "translateX(-50%)" };
-}
-
-function percentOf(value: number, low: number, high: number): number {
-  if (high === low) return 50;
-  return Math.min(100, Math.max(0, ((value - low) / (high - low)) * 100));
+function place(value: number, min: number, max: number) {
+  if (max <= min) return 0;
+  return Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100));
 }
 
 export function RangeBar({
-  dots,
+  min,
+  max,
+  p25,
+  p75,
   median,
   quote,
+  prices = [],
+  compact = false,
+  showDots = false,
   band = false,
-  typicalPlace = "above",
 }: {
-  dots: PriceDot[];
-  median: number;
+  min: number;
+  max: number;
+  p25?: number;
+  p75?: number;
+  median?: number;
   quote?: number;
+  prices?: RangePrice[];
+  compact?: boolean;
+  showDots?: boolean;
   band?: boolean;
-  typicalPlace?: "above" | "below";
 }) {
-  const sorted = [...dots.map((dot) => dot.value)].sort((a, b) => a - b);
-  const scale = chartAxis(sorted, quote);
-  const low = sorted[0] ?? 0;
-  const high = sorted[sorted.length - 1] ?? 0;
-  const xOf = (value: number) => percentOf(Math.min(Math.max(value, scale.axisLow), scale.axisHigh), scale.axisLow, scale.axisHigh);
-  const onAxis = dots.filter((dot) => dot.value <= scale.axisHigh && dot.value >= scale.axisLow);
-  const bandLow = percentile(sorted, 0.25);
-  const bandHigh = percentile(sorted, 0.75);
-  const bandLeft = xOf(Math.min(bandLow, bandHigh));
-  const bandWidth = Math.max(xOf(Math.max(bandLow, bandHigh)) - bandLeft, 0);
-  const medianX = xOf(median);
-  const typical = money(roundStat(median));
-  const pinnedTop = scale.pinned[scale.pinned.length - 1];
-  const higher = scale.pinned.length > 0 && pinnedTop !== undefined ? `${scale.pinned.length} higher: ${money(pinnedTop)}` : null;
-  const quoteX = quote === undefined ? null : xOf(quote);
-  const label = `Prices from ${money(low)} to ${money(high)}. Typical ${typical}.${quote !== undefined ? ` Your quote ${money(quote)}.` : ""}${higher ? ` ${higher}.` : ""}`;
+  const showBand = band && p25 !== undefined && p75 !== undefined;
+  const left = showBand ? place(p25 ?? min, min, max) : 0;
+  const right = showBand ? place(p75 ?? max, min, max) : 0;
+  const mid = median === undefined ? null : place(median, min, max);
+  const quotePlace = quote === undefined ? null : place(quote, min, max);
+  const above = quote !== undefined && quote > max;
+  const below = quote !== undefined && quote < min;
+  const quoteText = quote === undefined ? "" : above ? `Your quote ${money(quote)} (above range)` : below ? `Your quote ${money(quote)} (below range)` : `Your quote ${money(quote)}`;
+  const label = showBand
+    ? `Prices range from ${money(min)} to ${money(max)}; most between ${money(p25 ?? min)} and ${money(p75 ?? max)}; typical ${money(median ?? min)}`
+    : `Prices range from ${money(min)} to ${money(max)}`;
+  const lanes = showDots ? assignLanes(prices, min, max) : [];
 
   return (
-    <div data-range-chart="true">
-      <div className="relative h-[88px]" role="img" aria-label={label}>
-        {band ? (
-          <div className="absolute h-3 rounded-full bg-field-tint" style={{ top: 34, left: `${bandLeft}%`, width: `${bandWidth}%` }} />
-        ) : null}
-        <div className="absolute right-0 left-0 h-0.5 bg-line-strong" style={{ top: 40 }} />
-        {onAxis.map((dot, index) => (
-          <span
-            key={`${dot.value}-${index}`}
-            className={dot.kind === "quoted" ? "absolute size-3 rounded-full border-2 border-ink bg-card" : "absolute size-3 rounded-full bg-ink"}
-            style={{ left: `${xOf(dot.value)}%`, top: 40, transform: "translate(-50%, -50%)" }}
-          />
-        ))}
-        <span className="absolute w-0.5 bg-ink" style={{ left: `${medianX}%`, top: 24, height: 32, transform: "translateX(-50%)" }} />
-        <span
-          className="absolute text-[16px] font-semibold leading-6 whitespace-nowrap"
-          style={labelBox(medianX, typicalPlace === "above" ? 0 : 60)}
-        >
-          {typical}
-        </span>
-        {quoteX !== null && quote !== undefined ? (
-          <>
-            <span className="absolute size-3.5 rotate-45 bg-rust" style={{ left: `${quoteX}%`, top: 40, transform: "translate(-50%, -50%)" }} />
-            <span className="absolute text-[16px] font-semibold leading-6 whitespace-nowrap text-rust" style={labelBox(quoteX, 0)}>
-              Your quote {money(quote)}
+    <div className={compact ? "w-40 max-w-full" : "w-full min-w-0"}>
+      {showBand && !compact ? <p className="mb-1 text-[14px] font-medium text-n-700">Most owners paid {money(roundStat(p25 ?? min))}–{money(roundStat(p75 ?? max))}</p> : null}
+        <div className="relative" role="img" aria-label={quote === undefined ? label : `${label}. ${quoteText}.`} data-testid="range-bar" data-range-chart="">
+          {quotePlace !== null ? (
+          <div className="absolute -top-7 z-10 max-w-full" style={quotePlace > 72 || above ? { right: 0 } : quotePlace < 28 || below ? { left: 0 } : { left: `${quotePlace}%`, transform: "translateX(-50%)" }}>
+            <span className="inline-flex h-[22px] items-center bg-signal-600 px-1.5 text-[13px] font-semibold whitespace-nowrap text-white">
+              {quoteText}
+              {above || below ? <span aria-hidden className={above ? "ml-1 border-y-4 border-l-4 border-y-transparent border-l-white" : "mr-1 border-y-4 border-r-4 border-y-transparent border-r-white"} /> : null}
             </span>
-          </>
+          </div>
         ) : null}
-        {higher ? <span className="absolute right-0 bottom-0 text-[16px] leading-6 whitespace-nowrap">{higher}</span> : null}
+        <div className={`relative ${compact ? "h-1.5" : "mt-8 h-3"} rounded-[2px] bg-n-200`}>
+          {showBand ? <div className="absolute inset-y-0 bg-brand-600" style={{ left: `${left}%`, width: `${Math.max(right - left, 1)}%` }} /> : null}
+          {mid !== null && showBand && !compact ? <div className="absolute top-1/2 h-7 w-[3px] -translate-x-1/2 -translate-y-1/2 bg-ink" style={{ left: `${mid}%` }} /> : null}
+          {quotePlace !== null ? <div className="absolute top-1/2 h-11 w-0.5 -translate-x-1/2 -translate-y-1/2 bg-signal-600" style={{ left: `${above ? 100 : below ? 0 : quotePlace}%` }} /> : null}
+          {compact ? null : (
+            <>
+              <span className="absolute -bottom-1 left-0 h-5 w-0.5 bg-n-600" />
+              <span className="absolute -bottom-1 right-0 h-5 w-0.5 bg-n-600" />
+            </>
+          )}
+        </div>
+        {compact ? null : (
+          <div className="mt-2 flex justify-between text-[14px] font-medium text-n-700 tabular-nums">
+            <span>{money(min)}</span>
+            <span>{money(max)}</span>
+          </div>
+        )}
+        {showDots && lanes.length > 0 ? (
+          <div className="relative mt-3 h-10">
+            {lanes.map((dot, index) => (
+              <Pop.Root key={`${dot.value}-${index}`}>
+                <Pop.Trigger
+                  className="absolute size-11 -translate-x-1/2"
+                  style={{ left: `${dot.x}%`, top: dot.lane * 10 }}
+                  aria-label={dot.label}
+                >
+                  <span className={`mx-auto mt-1.5 block size-2 rounded-full ${dot.kind === "paid" ? "bg-ink" : "border-[1.5px] border-ink bg-white"}`} />
+                </Pop.Trigger>
+                <Pop.Portal>
+                  <Pop.Content className="z-50 rounded-[6px] border border-n-200 bg-white px-3 py-2 text-[14px] shadow-[0_8px_24px_rgba(16,22,28,0.16)]">{dot.label}</Pop.Content>
+                </Pop.Portal>
+              </Pop.Root>
+            ))}
+          </div>
+        ) : null}
+        {showDots ? <p className="text-[14px] text-n-600">Filled dots were paid. Open dots were quoted. Tap a dot for the price.</p> : null}
       </div>
-      <div className="mt-1 flex justify-between gap-4 text-[16px] leading-6 text-muted">
-        <span>Lowest {money(low)}</span>
-        <span>Highest {money(high)}</span>
-      </div>
-      <p className="mt-2 flex items-center gap-4 text-[16px] leading-6 text-muted">
-        <span className="inline-flex items-center gap-1"><span className="inline-block size-3 rounded-full bg-ink" aria-hidden /> paid</span>
-        <span className="inline-flex items-center gap-1"><span className="inline-block size-3 rounded-full border-2 border-ink bg-card" aria-hidden /> quoted</span>
-      </p>
-      {band ? <p className="mt-2 text-[16px] leading-6">Middle half: {money(roundStat(bandLow))}–{money(roundStat(bandHigh))}</p> : null}
     </div>
   );
+}
+
+function assignLanes(prices: RangePrice[], min: number, max: number) {
+  const last = [-100, -100, -100];
+  return [...prices]
+    .sort((a, b) => a.value - b.value)
+    .map((price) => {
+      const x = place(price.value, min, max);
+      let lane = 0;
+      for (let index = 0; index < 3; index += 1) {
+        if (x - (last[index] ?? -100) >= 6) {
+          lane = index;
+          break;
+        }
+        lane = index;
+      }
+      last[lane] = x;
+      return { ...price, x, lane };
+    });
 }

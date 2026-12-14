@@ -78,6 +78,17 @@ export function chartAxis(values: number[], include?: number): ChartScale {
 }
 
 /** Headline that matches how many recorded prices the quote is above. */
+/** Middle half is the typical range. Under 5 prices we do not call it above or below. */
+export function rangeBucket(quote: number, values: number[]): "below" | "within" | "above" | "unknown" {
+  if (values.length < 5) return "unknown";
+  const sorted = [...values].sort((a, b) => a - b);
+  const low = percentile(sorted, 0.25);
+  const high = percentile(sorted, 0.75);
+  if (quote < low) return "below";
+  if (quote > high) return "above";
+  return "within";
+}
+
 export function verdictTitle(higherThan: number, total: number, quote: number, lowest: number): string {
   if (total < 5) return "We can’t judge this one yet";
   if (higherThan >= total) return "Higher than every price we have";
