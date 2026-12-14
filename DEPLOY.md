@@ -23,3 +23,6 @@ Live: https://tractorrepaircost.com (www 301-redirects to the apex). Worker: `tr
 - Before deploying: record `npx wrangler deployments status`, the D1 time-travel bookmark (`npx wrangler d1 time-travel info tractor-repair-cost`) and an export (`npx wrangler d1 export tractor-repair-cost --remote --output /workspace/trc-backups/...sql`). See deploy-logs/.
 - Rollback: `npx wrangler rollback <version-id>`; D1: `npx wrangler d1 time-travel restore tractor-repair-cost --bookmark=<bookmark>`.
 - Events from tests carry `x-trc-test: 1` and bots are skipped, so they are not counted; e2e submissions still need cleanup by created_at window.
+
+## v4 attempt, 2026-12-13: rolled back
+v4 (merge 9ce7eb5, Worker version 7489dd1b-af98-4cd4-b578-b006be8be9ed) passed e2e 65/65, then started returning 500s ("promise was created by a request that has since ended") and 503s (error 1102, CPU limit). Production was rolled back to bce4625b-e48b-422c-a66b-73a3bd0055e0 (12d4d22). D1 migration 0003 stays applied (seed_prices = 351; unused by 12d4d22). Details: deploy-logs/v4-deploy-result.md.
