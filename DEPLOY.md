@@ -32,3 +32,9 @@ v4 (merge 9ce7eb5, Worker version 7489dd1b-af98-4cd4-b578-b006be8be9ed) passed e
 - cloudflare.config.ts picks name/domains from the mode. Build+deploy: `npx vinext-cloudflare deploy --env staging`. First time only (secret missing): then `npx cf deploy --mode staging --prebuilt --secrets-file <file with TRACTOR_REPAIR_ADMIN_TOKEN=...>` and delete the file.
 - Release gate: e2e 65/65, `BASE_URL=<staging> node scripts/loadtest.mjs` with 0 non-200, no 1102 / "promise created by a request" in `npx wrangler tail tractorrepaircost-staging`, and GraphQL workersInvocationsAdaptive showing no exceededResources.
 - v5 attempt 2026-12-13: FAILED the gate on staging (CPU limit 1102 on ~9% of load-test requests, ~50% of idle page loads). Production stayed on bce4625b. See deploy-logs/v5-staging-result.md.
+
+## v6 released to production, 2026-12-13 22:38 CT
+- v6 = merge c622a7f (edge HTML cache in src/worker.ts). Production version 2b6fdbbe-fc7f-445c-94b6-2924abf54c94. Rollback: `npx wrangler rollback bce4625b-e48b-422c-a66b-73a3bd0055e0`.
+- Production deploy: `npm run deploy:vinext` (default mode). Staging: `npx vinext-cloudflare deploy --env staging`.
+- Pre-deploy D1 backup /workspace/trc-backups/d1-pre-v6-20261213-223815.sql, bookmark 00000011-00000000-00005141-2b6f9fb64e85058d40df98b881a9b42a.
+- Prod light load 300 requests at concurrency 3: 300x 200, no 1102. Cached hits cost ~0 ms CPU; misses still measure ~10-70 ms CPU. Details: deploy-logs/v6-prod-result.md.
