@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<{ brand: st
   const own = all.filter((price) => price.brandSlug === brand);
   const stats = seoStats(own);
   const title = costTitleBrand(name, stats.count);
-  const lead = stats.count === 0 ? `Real prices for ${name} tractor repairs, each with a source link.` : `${stats.count} real prices for ${name} tractor repairs, ${money(stats.low)} to ${money(stats.high)}. `;
+  const lead = stats.count === 0 ? `Real prices for ${name} tractor repairs, each with a source link.` : `${stats.count} real prices for ${name} tractor repairs. `;
   const extras = repairTops(own).slice(0, 4).map((_, index, list) => "Median " + list.slice(0, index + 1).map((item) => `${item.phrase} ${money(item.median)}`).join(", ") + ". ");
   const description = stats.count === 0 ? lead : fitDescription(lead, extras, "Each price links to its source.");
   return {
@@ -110,7 +110,7 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
     : null;
   const intro = stats.count === 0
     ? `We do not have whole-job prices for ${name} yet.`
-    : `We have ${stats.count} whole-job prices for ${name} tractor repairs across ${cards.filter((card) => card.count > 0).length} types of repair, from ${money(stats.low)} to ${money(stats.high)}.${tops.length ? ` The most reported are ${tops.slice(0, 3).map((item) => `${item.phrase} (${item.count} prices, median ${money(item.median)})`).join(", ")}.` : ""} Every price links to the post or source it came from.`;
+    : `We have ${stats.count} whole-job prices for ${name} tractor repairs across ${cards.filter((card) => card.count > 0).length} types of repair.${tops.length ? ` The most reported are ${tops.slice(0, 3).map((item) => `${item.phrase} (${item.count} prices, median ${money(item.median)})`).join(", ")}.` : ""} Every price links to the post or source it came from.`;
   return (
     <div className="shell">
       <Breadcrumbs crumbs={crumbs} extra={itemList ? [itemList] : []} />

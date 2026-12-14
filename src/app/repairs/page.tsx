@@ -5,8 +5,9 @@ import { RangeBar } from "@/components/range-bar";
 import { RepairsFilter } from "@/components/repairs-filter";
 import { pricesWord } from "@/lib/format";
 import { CountEvent } from "@/components/count-event";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { prepared } from "@/lib/prepared";
-import { socialImages } from "@/lib/seo";
+import { repairLabel, socialImages } from "@/lib/seo";
 import { rankSearch } from "@/lib/search";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string }> }): Promise<Metadata> {
@@ -38,6 +39,10 @@ export default async function RepairsPage({ searchParams }: { searchParams: Prom
   const models = ranked.filter((item) => item.kind === "model");
   return (
     <div className="shell">
+      <Breadcrumbs
+        crumbs={[{ href: "/", label: "Home" }, { label: "Repairs" }]}
+        extra={[{ "@context": "https://schema.org", "@type": "ItemList", name: "Tractor repair costs by repair type", itemListElement: cards.filter((repair) => repair.count >= 3).map((repair, index) => ({ "@type": "ListItem", position: index + 1, name: `Tractor ${repairLabel(repair.slug, repair.name)} Cost`, url: `${siteOrigin}/repairs/${repair.slug}` })) }]}
+      />
       {query ? <CountEvent name="search" query={query} found={ranked.length > 0} /> : null}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <h1 className="font-display text-[28px] leading-[34px] font-extrabold min-[640px]:text-[36px] min-[640px]:leading-[42px]">{query ? `Results for “${query}”` : "Tractor repair costs"}</h1>

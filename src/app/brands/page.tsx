@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { site, siteOrigin } from "@/config";
 import { pricesWord } from "@/lib/format";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { prepared } from "@/lib/prepared";
 import { socialImages } from "@/lib/seo";
 
@@ -20,6 +21,10 @@ export default function BrandsPage() {
   const brands = prepared.brands;
   return (
     <div className="shell">
+      <Breadcrumbs
+        crumbs={[{ href: "/", label: "Home" }, { label: "Brands" }]}
+        extra={[{ "@context": "https://schema.org", "@type": "ItemList", name: "Tractor brands", itemListElement: brands.map((brand, index) => ({ "@type": "ListItem", position: index + 1, name: `${brand.name} tractor repair costs`, url: `${siteOrigin}/${brand.slug}` })) }]}
+      />
       <h1 className="font-display text-[28px] leading-[34px] font-extrabold min-[640px]:text-[36px]">Tractor Brands</h1>
       <p className="mt-2 max-w-[70ch] text-[16px] leading-6">Pick a brand to see what owners paid for its repairs. Every price links to the post or source it came from.</p>
       <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
