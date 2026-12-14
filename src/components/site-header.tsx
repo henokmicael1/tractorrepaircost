@@ -37,7 +37,7 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
               {link.label}
             </Link>
           ))}
-          <Link href="/add" className="inline-flex min-h-12 items-center rounded-xl bg-field-tint px-4 text-[16px] font-semibold text-field no-underline transition duration-150 hover:bg-white">
+          <Link href="/add" className="inline-flex min-h-12 items-center rounded-xl bg-white px-4 text-[16px] font-semibold text-field no-underline shadow-card ring-1 ring-field/25 transition duration-150 hover:bg-field hover:text-white">
             Add your price
           </Link>
         </nav>

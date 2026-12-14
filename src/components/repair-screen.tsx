@@ -265,7 +265,7 @@ function PriceHeadline({
     <section className="panel mt-8 p-5 sm:p-6">
       <p className="text-[16px] font-semibold">{eyebrow}</p>
       {tier === "early" || tier === "typical" ? (
-        <p className="nums mt-2 font-serif text-[56px] font-bold leading-none min-[1100px]:text-[72px]">{money(roundStat(median))}</p>
+        <p className="nums mt-2 font-display text-[56px] font-semibold leading-none tracking-tight min-[1100px]:text-[72px]">{money(roundStat(median))}</p>
       ) : null}
       {count >= 10 ? null : count > 0 ? <p className="mt-3 text-[18px] leading-7">Prices ranged from {money(low)} to {money(high)}</p> : null}
       {count > 0 ? <div className="mt-4"><RangeBar dots={dots} median={median} band={count >= 10} /></div> : null}
@@ -293,7 +293,7 @@ function PriceLine({ price }: { price: PriceRecord }) {
   const source = price.origin === "owner" ? null : safeHttp(price.sourceUrl);
   return (
     <div className="py-4">
-      <p className="nums font-serif text-[24px] font-bold leading-7">{money(price.price)}</p>
+      <p className="nums font-display text-[24px] font-semibold leading-7 tracking-tight">{money(price.price)}</p>
       <p className="mt-2 flex flex-wrap gap-2 text-[16px] leading-6">
         <span className="inline-flex items-center rounded-full bg-field-tint px-3 py-1 text-field">{price.kind === "quoted" ? "Quoted" : price.kind === "paid" ? "Paid" : "Reported"}</span>
         {price.provider === "dealer" ? <span className="inline-flex items-center rounded-full bg-soil px-3 py-1">Dealer</span> : null}
