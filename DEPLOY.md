@@ -38,3 +38,9 @@ v4 (merge 9ce7eb5, Worker version 7489dd1b-af98-4cd4-b578-b006be8be9ed) passed e
 - Production deploy: `npm run deploy:vinext` (default mode). Staging: `npx vinext-cloudflare deploy --env staging`.
 - Pre-deploy D1 backup /workspace/trc-backups/d1-pre-v6-20261213-223815.sql, bookmark 00000011-00000000-00005141-2b6f9fb64e85058d40df98b881a9b42a.
 - Prod light load 300 requests at concurrency 3: 300x 200, no 1102. Cached hits cost ~0 ms CPU; misses still measure ~10-70 ms CPU. Details: deploy-logs/v6-prod-result.md.
+
+## v6.1 live, 2026-12-13 23:29 CT
+- Production version 269edee9-edf7-466c-94b6-d0cf28f037c9 (trust strip restyle). Rollback: npx wrangler rollback 2b6fdbbe-fc7f-445c-94b6-2924abf54c94.
+- Problem seen: the edge HTML cache (caches.default) survives deploys. For up to ~5 minutes after a deploy (300 s fresh window), cached HTML from the previous build can link the previous hashed CSS, which the new deploy deleted, so pages render unstyled. A zone purge did not work: the API token lacks Cache Purge permission.
+- Fix committed in bd6d6ae, not yet deployed: the cache key includes the git build id, so each deploy starts with an empty HTML cache. Deploy it with the next release. Alternative: keep previous hashed assets.
+- Details: deploy-logs/v61-prod-result.md.
