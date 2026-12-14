@@ -1,0 +1,18 @@
+{"label":"sequential x2","count":600,"failures":43,"avgMs":93,"p95Ms":155,"maxMs":532}
+503 https://tractorrepaircost-staging.henokmicael1.workers.dev/repairs/clutch-replacement?n=54
+503 https://tractorrepaircost-staging.henokmicael1.workers.dev/repairs/injectors?n=56
+503 https://tractorrepaircost-staging.henokmicael1.workers.dev/check?repair=clutch-replacement&brand=kubota&quote=3500&covers=total&n=58
+503 https://tractorrepaircost-staging.henokmicael1.workers.dev/branson/model/3510?n=60
+503 https://tractorrepaircost-staging.henokmicael1.workers.dev/john-deere?n=73
+503 https://tractorrepaircost-staging.henokmicael1.workers.dev/repairs/clutch-replacement?n=75
+503 https://tractorrepaircost-staging.henokmicael1.workers.dev/john-deere?n=94
+503 https://tractorrepaircost-staging.henokmicael1.workers.dev/repairs/clutch-replacement?n=96
+{"label":"concurrency 5 x2","count":600,"failures":137,"avgMs":101,"p95Ms":220,"maxMs":465}
+503 https://tractorrepaircost-staging.henokmicael1.workers.dev/kubota/clutch-replacement
+503 https://tractorrepaircost-staging.henokmicael1.workers.dev/repairs/clutch-replacement
+503 https://tractorrepaircost-staging.henokmicael1.workers.dev/repairs/hydraulic-cylinder-reseal
+503 https://tractorrepaircost-staging.henokmicael1.workers.dev/repairs/injectors
+503 https://tractorrepaircost-staging.henokmicael1.workers.dev/?n=0
+503 https://tractorrepaircost-staging.henokmicael1.workers.dev/repairs/hydraulic-cylinder-reseal?n=13
+503 https://tractorrepaircost-staging.henokmicael1.workers.dev/repairs/clutch-replacement?n=12
+503 https://tractorrepaircost-staging.henokmicael1.workers.dev/kubota/clutch-replacement?n=32

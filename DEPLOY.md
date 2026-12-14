@@ -26,3 +26,9 @@ Live: https://tractorrepaircost.com (www 301-redirects to the apex). Worker: `tr
 
 ## v4 attempt, 2026-12-13: rolled back
 v4 (merge 9ce7eb5, Worker version 7489dd1b-af98-4cd4-b578-b006be8be9ed) passed e2e 65/65, then started returning 500s ("promise was created by a request that has since ended") and 503s (error 1102, CPU limit). Production was rolled back to bce4625b-e48b-422c-a66b-73a3bd0055e0 (12d4d22). D1 migration 0003 stays applied (seed_prices = 351; unused by 12d4d22). Details: deploy-logs/v4-deploy-result.md.
+
+## Staging worker (kept for future releases)
+- Separate Worker `tractorrepaircost-staging` at https://tractorrepaircost-staging.henokmicael1.workers.dev, same D1 (shared with production, so clean test rows after e2e), noindex header, no custom domains, not linked anywhere.
+- cloudflare.config.ts picks name/domains from the mode. Build+deploy: `npx vinext-cloudflare deploy --env staging`. First time only (secret missing): then `npx cf deploy --mode staging --prebuilt --secrets-file <file with TRACTOR_REPAIR_ADMIN_TOKEN=...>` and delete the file.
+- Release gate: e2e 65/65, `BASE_URL=<staging> node scripts/loadtest.mjs` with 0 non-200, no 1102 / "promise created by a request" in `npx wrangler tail tractorrepaircost-staging`, and GraphQL workersInvocationsAdaptive showing no exceededResources.
+- v5 attempt 2026-12-13: FAILED the gate on staging (CPU limit 1102 on ~9% of load-test requests, ~50% of idle page loads). Production stayed on bce4625b. See deploy-logs/v5-staging-result.md.

@@ -1,21 +1,25 @@
 import { bindings, defineConfig, defineWorker } from "cf/config";
 
-export default defineConfig({
-  accountId: "e7579b6e7e056390c77212cae0da9e29",
-  worker: defineWorker({
-    name: "tractor-repair-cost",
-    domains: ["tractorrepaircost.com", "www.tractorrepaircost.com"],
-    entrypoint: "vinext/server/fetch-handler",
-    compatibilityDate: "2026-12-14",
-    assets: {
-      htmlHandling: "none",
-      notFoundHandling: "none",
-      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
-    },
-    env: {
-      ASSETS: bindings.assets(),
-      DB: bindings.d1({ name: "tractor-repair-cost", id: "3286ead3-31d9-4da1-8d03-fbbf59447a15" }),
-      TRACTOR_REPAIR_ADMIN_TOKEN: bindings.secret(),
-    },
-  }),
+// Production: tractorrepaircost.com. Staging (`--env staging`): separate Worker on workers.dev only, same D1.
+export default defineConfig(({ mode }) => {
+  const staging = mode === "staging";
+  return {
+    accountId: "e7579b6e7e056390c77212cae0da9e29",
+    worker: defineWorker({
+      name: staging ? "tractorrepaircost-staging" : "tractor-repair-cost",
+      ...(staging ? { workersDev: true, previewUrls: false } : { domains: ["tractorrepaircost.com", "www.tractorrepaircost.com"] }),
+      entrypoint: "vinext/server/fetch-handler",
+      compatibilityDate: "2026-12-14",
+      assets: {
+        htmlHandling: "none",
+        notFoundHandling: "none",
+        runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+      },
+      env: {
+        ASSETS: bindings.assets(),
+        DB: bindings.d1({ name: "tractor-repair-cost", id: "3286ead3-31d9-4da1-8d03-fbbf59447a15" }),
+        TRACTOR_REPAIR_ADMIN_TOKEN: bindings.secret(),
+      },
+    }),
+  };
 });

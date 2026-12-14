@@ -15,5 +15,8 @@ export function middleware(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.set("x-trc-path", request.nextUrl.pathname.slice(0, 120));
   if (verifiedBotFromCf((request as RequestWithCf).cf)) headers.set("x-trc-bot", "1");
-  return NextResponse.next({ request: { headers } });
+  const response = NextResponse.next({ request: { headers } });
+  // Staging lives on workers.dev: keep it out of search results.
+  if (host.endsWith(".workers.dev")) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
 }
