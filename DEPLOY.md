@@ -76,3 +76,13 @@ Prod checks: smoke 17 URLs all 200; sitemap sweep 61/61 = 200 (19 model pages in
 - Tools: scripts/seo/crawl.mjs <base> <out.json> (sitemap crawl), missload.mjs <base> <n> (cache-miss load, do not point at production casually: free-plan CPU limit gives ~1-4% 503 on cold renders), gql.mjs <script> <minutes> (CPU/errors from GraphQL), shots.mjs.
 - Known: free-plan cold renders take ~27 ms CPU (limit 10 ms), so 1-4% of uncached requests can return 503 (error 1102). Workers Paid ($5/month) fixes it.
 - Static assets served without the Worker: favicon.ico, apple-touch-icon.png, icon-192/512.png, og.png, IndexNow key (runWorkerFirst exclusions in cloudflare.config.ts).
+
+## SEO v9 (2026-12-14, live)
+- Branch seo-v9 (code commit 5ea0b30). Production version 8ad7115f-2c98-47a1-90d7-896ae27d2b59. Rollback: npx wrangler rollback a5f3db2c-cd8b-40e6-8589-51b3ba917163.
+- Staging version ae69790e-2a47-4e1a-91ad-fff4bfc07ed8 passed first (e2e 91/91 on the second run; the first run hit a short window right after deploy where the old version still answered).
+- D1 backup /workspace/trc-backups/d1-pre-seo-v9-20261214-113757.sql; bookmark 00000056-00000053-00005141-9f4e8e1f0fe725ec9af2affe6ca99440. No migration in this release.
+- New pages: /guides, /guides/<repair> (8 guides), /data. Static file /data/tractor-repair-prices.csv is written by npm run build:vinext (scripts/write-search-index.ts) and served as a static asset (runWorkerFirst exclusion in cloudflare.config.ts). Changing prices.json needs a rebuild, which regenerates it.
+- Guide text is in content/guides.ts and has no digits (a unit test enforces that). Every number on a guide page is computed from the price rows by src/lib/guides.ts.
+- Titles: costTitle() now builds "Brand Repair Cost: $low-$high (N prices)" and drops pieces to stay at 64 characters or fewer. e2e checks every sitemap title is 70 or fewer.
+- Re-run IndexNow after each release: node scripts/seo/indexnow.mjs
+- CPU per cache-miss render (staging, sequential, tail): repair pages 26-37 ms median, guides about 11 ms, /guides and /data about 3 ms. Scripts: /workspace/seo/v9/cpu-by-page.sh, shots.mjs.
