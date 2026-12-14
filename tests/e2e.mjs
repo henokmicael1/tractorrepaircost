@@ -84,9 +84,9 @@ try {
     }
     record("every sitemap title is 70 characters or fewer", longTitles.length === 0, longTitles.slice(0, 4).join("; "));
   }
-  for (const width of [375, 768, 1024, 1280]) {
+  for (const width of [375, 390, 768, 1024, 1280]) {
     const page = await pageAt(width);
-    for (const path of ["/", "/kubota/clutch-replacement", "/check", "/add"]) {
+    for (const path of ["/", "/kubota/clutch-replacement", "/check", "/add", "/kubota", "/john-deere", "/repairs", "/repairs/hydraulic-cylinder-reseal", "/labor-rates", "/guides", "/guides/clutch-replacement"]) {
       await page.goto(base + path, { waitUntil: "domcontentloaded" });
       const extra = await overflow(page);
       record(`no overflow ${path} @ ${width}`, extra < 2, String(extra));
@@ -170,6 +170,19 @@ try {
   record("model page", (await desktop.locator("h1").innerText()).includes("3510"));
   await desktop.goto(base + "/labor-rates");
   record("labor rates", (await desktop.locator("h1").innerText()).toLowerCase().includes("dealer vs independent"));
+  {
+    const laborText = await desktop.locator("body").innerText();
+    record("labor takeaway + plain shop labels", /charge about \$\d+ more per hour|about the same per hour/.test(laborText) && !laborText.includes("poster)") && laborText.includes("(shared on Reddit)"));
+    for (const path of ["/kubota", "/repairs", "/kubota/clutch-replacement", "/guides/clutch-replacement"]) {
+      await desktop.goto(base + path);
+      const answer = await desktop.locator("[data-answer]").first().innerText().catch(() => "");
+      record("answer-first hero " + path, /\$\d/.test(answer) && (await desktop.locator("[data-hero]").count()) === 1, answer.slice(0, 80));
+    }
+    for (const path of ["/kubota", "/repairs", "/labor-rates"]) {
+      await desktop.goto(base + path);
+      record("plain column key " + path, (await desktop.locator("[data-table-key]").count()) > 0);
+    }
+  }
   const og = await desktop.request.get(base + "/photos/field.webp");
   record("share image", og.status() === 200 && (og.headers()["content-type"] ?? "").includes("image"));
 
