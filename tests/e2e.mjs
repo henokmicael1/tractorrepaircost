@@ -86,7 +86,7 @@ try {
   }
   for (const width of [375, 390, 768, 1024, 1280]) {
     const page = await pageAt(width);
-    for (const path of ["/", "/kubota/clutch-replacement", "/check", "/add", "/kubota", "/john-deere", "/repairs", "/repairs/hydraulic-cylinder-reseal", "/labor-rates", "/guides", "/guides/clutch-replacement"]) {
+    for (const path of ["/", "/kubota/clutch-replacement", "/check", "/add", "/kubota", "/john-deere", "/repairs", "/repairs/hydraulic-cylinder-reseal", "/labor-rates", "/guides", "/guides/clutch-replacement", "/kubota/model/l3901", "/kubota/models", "/repair-or-replace"]) {
       await page.goto(base + path, { waitUntil: "domcontentloaded" });
       const extra = await overflow(page);
       record(`no overflow ${path} @ ${width}`, extra < 2, String(extra));
@@ -164,10 +164,36 @@ try {
   await desktop.goto(base + "/repairs?q=zzznone");
   const emptySearch = await desktop.locator("body").innerText();
   record("search no result", emptySearch.includes("No match") && emptySearch.includes("Add this repair"));
-  await desktop.goto(base + "/repairs?q=3510");
-  record("search model number", (await desktop.locator("body").innerText()).includes("3510"));
-  await desktop.goto(base + "/branson/model/3510");
-  record("model page", (await desktop.locator("h1").innerText()).includes("3510"));
+  await desktop.goto(base + "/repairs?q=l3901");
+  record("search model number", (await desktop.locator("body").innerText()).includes("L3901"));
+  await desktop.goto(base + "/kubota/model/l3901");
+  {
+    const modelText = await desktop.locator("body").innerText();
+    record("model page", (await desktop.locator("h1").innerText()).includes("L3901") && (await desktop.locator("[data-answer]").count()) === 1 && (await desktop.locator("[data-model-group]").count()) >= 2);
+    record("model page links brand repairs, models index and next steps", modelText.includes("What to do next") && (await desktop.locator('a[href="/kubota/models"]').count()) >= 1 && (await desktop.locator('a[href^="/kubota/"]').count()) >= 4);
+    const modelLd = await desktop.locator('script[type="application/ld+json"]').allInnerTexts();
+    record("model page Dataset JSON-LD", modelLd.some((text) => text.includes('"Dataset"')));
+    const modelTitle = await desktop.title();
+    record("model page title <= 64", modelTitle.length <= 64 && modelTitle.includes("L3901"), modelTitle);
+  }
+  const thin = await fetch(base + "/branson/model/3510", { headers: { "x-trc-test": "1" }, redirect: "manual" });
+  record("thin model has no page (redirects to brand)", thin.status === 308 && (thin.headers.get("location") ?? "").endsWith("/branson"), String(thin.status));
+  await desktop.goto(base + "/kubota/models");
+  record("brand models index", (await desktop.locator("h1").innerText()).includes("by Model") && (await desktop.locator("[data-models-list] li").count()) >= 3);
+  await desktop.goto(base + "/kubota");
+  record("brand page links model pages", (await desktop.locator('[data-brand-models] a[href^="/kubota/model/"]').count()) >= 3 && (await desktop.locator('a[href="/kubota/models"]').count()) >= 1);
+  await desktop.goto(base + "/kubota/clutch-replacement");
+  record("repair page links repair-or-replace", (await desktop.locator('a[href^="/repair-or-replace"]').count()) >= 1);
+  await desktop.goto(base + "/repair-or-replace?repair=clutch-replacement&brand=kubota", { waitUntil: "networkidle" });
+  await desktop.fill("#calc-quote", "9,999");
+  await desktop.fill("#calc-value", "10000");
+  await desktop.click('[data-testid="calc-form"] button[type=submit]');
+  await desktop.waitForSelector('[data-testid="calc-result"]', { timeout: 5000 }).catch(() => null);
+  {
+    const result = desktop.locator('[data-testid="calc-result"]');
+    const text = (await result.count()) ? await result.innerText() : "";
+    record("calculator verdict with reasoning", (await result.getAttribute("data-verdict").catch(() => null)) === "price-replace" && /about 100%|about 99%/i.test(text) && text.includes("clutch replacement on Kubota") && text.includes("not financial advice"), text.slice(0, 120));
+  }
   await desktop.goto(base + "/labor-rates");
   record("labor rates", (await desktop.locator("h1").innerText()).toLowerCase().includes("dealer vs independent"));
   {
