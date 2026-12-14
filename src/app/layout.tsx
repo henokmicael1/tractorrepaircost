@@ -54,7 +54,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <footer className="px-4 pb-10 text-sm leading-relaxed text-muted">
             <p>Prices come from public forum posts, plus receipts owners share here. We show the price and a link to the source. We do not republish the posts.</p>
             <p className="mt-2">This is not a shop, and it is not a quote for your tractor.</p>
-            <p className="mt-4">
+            <p className="mt-4 flex gap-4">
+              <Link className="font-bold text-forest underline" href="/privacy">
+                Privacy
+              </Link>
               <Link className="font-bold text-forest underline" href="/admin">
                 Owner review
               </Link>

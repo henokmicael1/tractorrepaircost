@@ -4,7 +4,7 @@ import { minPrices } from "@/config";
 import { groupPages, type RepairGroup } from "./groups";
 import type { PriceRecord } from "./normalize";
 import { headlinePrices, summarize, type Summary } from "./stats";
-import { approvedOwnerPrices } from "./submissions";
+import { approvedOwnerPrices, purgeUnreviewedPhotos } from "./submissions";
 import { requestStage } from "./stage";
 
 export type { RepairGroup } from "./groups";
@@ -34,6 +34,7 @@ export const getAllPrices = cache(async (): Promise<PriceRecord[]> => {
   const stage = await requestStage();
   let owned: PriceRecord[] = [];
   try {
+    await purgeUnreviewedPhotos();
     owned = await approvedOwnerPrices(stage);
   } catch (error) {
     console.error("approved prices could not be read");

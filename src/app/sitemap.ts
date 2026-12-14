@@ -9,6 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: siteOrigin, lastModified: now },
     { url: `${siteOrigin}/check`, lastModified: now },
     { url: `${siteOrigin}/share`, lastModified: now },
+    { url: `${siteOrigin}/privacy`, lastModified: now },
     ...groups.map((group) => ({
       url: `${siteOrigin}${groupPath(group)}`,
       lastModified: now,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { site } from "@/config";
 import { getAllPrices } from "@/lib/catalog";
+import { InvoiceFields } from "@/components/invoice-fields";
 import { listBrands, listRepairs } from "@/lib/normalize";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ const errors: Record<string, string> = {
   year: "Enter the year of the repair, or leave it blank.",
   provider: "Tell us who did the work.",
   photo: "Use a JPG, PNG, WEBP, or GIF photo.",
+  consent: "Check the box if you add an invoice photo. It confirms the invoice is yours.",
   "photo-heic": "That looks like an iPhone HEIC photo. Choose a JPG instead. The photo library can convert it.",
   "photo-big": "That photo is over 4 MB. Try a smaller one.",
   rate: "Please wait a little while, then try again.",
@@ -142,13 +144,7 @@ export default async function SharePage({
           <input id="region" name="region" defaultValue={sent ? "" : params.region ?? ""} maxLength={40} autoComplete="postal-code" className="mt-2 w-full min-h-14 rounded-2xl border-2 border-line bg-card px-4 text-lg" />
           <p className="mt-1 text-sm text-muted">We show the state, not the zip, on the public page.</p>
         </div>
-        <div>
-          <label htmlFor="invoice" className="font-bold">
-            Invoice photo, if you have one
-          </label>
-          <input id="invoice" name="invoice" type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="mt-2 block w-full text-base file:mr-3 file:min-h-12 file:rounded-xl file:border-0 file:bg-moss file:px-4 file:font-bold file:text-forest-dark" />
-          <p className="mt-1 text-sm text-muted">A photo lets us mark the price verified. JPG or PNG, up to 4 MB.</p>
-        </div>
+        <InvoiceFields />
         <button type="submit" className="inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-orange text-lg font-bold text-white">
           Help the next farmer
         </button>

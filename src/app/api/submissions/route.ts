@@ -49,6 +49,7 @@ export async function POST(request: Request) {
   let invoiceBytes: Buffer | null = null;
   const file = form.get("invoice");
   if (file instanceof File && file.size > 0) {
+    if (String(form.get("invoiceConsent") ?? "") !== "yes") redirect(back({ ...keep, error: "consent" }));
     if (file.size > invoiceLimit) redirect(back({ ...keep, error: "photo-big" }));
     const bytes = new Uint8Array(await file.arrayBuffer());
     const sniffed = sniffImage(bytes);

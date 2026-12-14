@@ -26,6 +26,17 @@ export function providerLabel(provider: Provider | null): string | null {
   return null;
 }
 
+/** Owner submissions show only the kind of work, never a shop name. */
+export function publicWorkLabel(origin: "forum" | "owner", provider: Provider | null): string | null {
+  if (origin === "owner") {
+    if (provider === "dealer") return "Dealer";
+    if (provider === "independent") return "Independent";
+    if (provider === "diy") return "DIY";
+    return null;
+  }
+  return providerLabel(provider);
+}
+
 export function kindLabel(kind: PriceKind): string | null {
   if (kind === "paid") return "Paid";
   if (kind === "quoted") return "Quote";

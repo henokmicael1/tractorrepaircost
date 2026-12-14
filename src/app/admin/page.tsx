@@ -120,11 +120,15 @@ function SubmissionBody({ row }: { row: SubmissionCard }) {
         </div>
         <p className="font-sans text-2xl font-bold tabular-nums">{money(row.price)}</p>
       </div>
-      {row.hasInvoice ? (
+      {row.photoOnFile ? (
         <a href={`/admin/invoice/${row.id}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/admin/invoice/${row.id}`} alt="Invoice photo submitted with this price" className="mt-3 max-h-64 w-full rounded-2xl bg-paper object-contain" />
         </a>
+      ) : row.hasInvoice ? (
+        <p className="mt-2 text-sm text-muted">
+          {row.status === "pending" ? "The photo was deleted after 30 days without a review." : "Photo deleted after review."}
+        </p>
       ) : (
         <p className="mt-2 text-sm text-muted">No invoice photo</p>
       )}

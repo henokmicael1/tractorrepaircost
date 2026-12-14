@@ -7,7 +7,7 @@ import {
   moneyRange,
   priceTypeLabel,
   pricesWord,
-  providerLabel,
+  publicWorkLabel,
   publicRegion,
   safeHttp,
   yearSpan,
@@ -167,7 +167,7 @@ function ShopBar({ label, value, low, high, color }: { label: string; value: num
 function PriceRow({ price, showBrand }: { price: PriceRecord; showBrand: boolean }) {
   const source = safeHttp(price.sourceUrl);
   const brand = showBrand ? (price.brandSlug === "unknown" ? "Unknown brand" : price.brand) : null;
-  const title = [brand, price.model, providerLabel(price.provider)].filter(Boolean).join(" · ") || "Owner";
+  const title = [brand, price.model, publicWorkLabel(price.origin, price.provider)].filter(Boolean).join(" · ") || "Owner";
   const details = [publicRegion(price.region), price.year ? String(price.year) : null, kindLabel(price.kind), priceTypeLabel(price.priceType)]
     .filter(Boolean)
     .join(" · ");

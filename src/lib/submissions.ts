@@ -22,7 +22,7 @@ type OwnerRow = {
 export async function approvedOwnerPrices(stage: DataStage): Promise<PriceRecord[]> {
   const rows = await sql<OwnerRow>(
     `select id, brand, brand_slug, model, repair, repair_slug, price_usd, job_year, provider, region,
-            (invoice_mime is not null) as has_invoice
+            has_invoice
      from submissions
      where status = 'approved' and stage = $1`,
     [stage],
@@ -30,7 +30,7 @@ export async function approvedOwnerPrices(stage: DataStage): Promise<PriceRecord
   return rows.map((row) => {
     const price = Number(row.price_usd);
     const year = row.job_year === null ? null : Number(row.job_year);
-    const verified = row.has_invoice === true || row.has_invoice === "t" || row.has_invoice === "true" || row.has_invoice === 1;
+    const verified = flag(row.has_invoice);
     return {
       id: `owner-${row.id}`,
       brand: row.brand,
@@ -78,8 +78,8 @@ export async function insertSubmission(input: {
 }): Promise<void> {
   await sql(
     `insert into submissions (
-       id, stage, brand, brand_slug, model, repair, repair_slug, price_usd, job_year, provider, region, invoice_mime, invoice_bytes
-     ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+       id, stage, brand, brand_slug, model, repair, repair_slug, price_usd, job_year, provider, region, invoice_mime, invoice_bytes, has_invoice
+     ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
     [
       input.id,
       input.stage,
@@ -94,6 +94,7 @@ export async function insertSubmission(input: {
       input.region,
       input.invoiceMime,
       input.invoiceBytes,
+      input.invoiceBytes !== null,
     ],
   );
 }
@@ -116,17 +117,30 @@ export type SubmissionCard = {
   provider: Provider | null;
   region: string | null;
   hasInvoice: boolean;
+  photoOnFile: boolean;
 };
 
 type ListRow = OwnerRow & {
   created_at: Date | string;
   status: "pending" | "approved" | "rejected";
+  photo_on_file: boolean | string | number | null;
 };
 
+export async function purgeUnreviewedPhotos(): Promise<void> {
+  await sql(
+    `update submissions
+     set invoice_bytes = null
+     where status = 'pending'
+       and invoice_bytes is not null
+       and created_at < now() - interval '30 days'`,
+  );
+}
+
 export async function listSubmissions(stage: DataStage): Promise<SubmissionCard[]> {
+  await purgeUnreviewedPhotos();
   const rows = await sql<ListRow>(
     `select id, created_at, status, brand, brand_slug, model, repair, repair_slug, price_usd, job_year,
-            provider, region, (invoice_mime is not null) as has_invoice
+            provider, region, has_invoice, (invoice_bytes is not null) as photo_on_file
      from submissions
      where stage = $1
      order by created_at desc
@@ -151,7 +165,8 @@ export async function listSubmissions(stage: DataStage): Promise<SubmissionCard[
       year: Number.isInteger(year) ? year : null,
       provider: row.provider,
       region: row.region,
-      hasInvoice: row.has_invoice === true || row.has_invoice === "t" || row.has_invoice === "true" || row.has_invoice === 1,
+      hasInvoice: flag(row.has_invoice),
+      photoOnFile: flag(row.photo_on_file),
     };
   });
 }
@@ -163,7 +178,7 @@ export async function decideSubmission(
 ): Promise<{ brandSlug: string; repairSlug: string } | null> {
   const rows = await sql<{ brand_slug: string; repair_slug: string }>(
     `update submissions
-     set status = $1, reviewed_at = now()
+     set status = $1, reviewed_at = now(), invoice_bytes = null
      where id = $2 and status = 'pending' and stage = $3
      returning brand_slug, repair_slug`,
     [decision, id, stage],
@@ -177,6 +192,7 @@ export async function invoiceFor(
   id: string,
   stage: DataStage,
 ): Promise<{ mime: string; bytes: Uint8Array } | null> {
+  await purgeUnreviewedPhotos();
   const rows = await sql<{ invoice_mime: string | null; invoice_bytes: unknown }>(
     `select invoice_mime, invoice_bytes from submissions where id = $1 and stage = $2 and invoice_mime is not null`,
     [id, stage],
@@ -203,8 +219,10 @@ const exportColumns = [
   "job_year",
   "provider",
   "region",
+  "has_invoice",
   "invoice_mime",
   "invoice_file",
+  "photo_status",
 ] as const;
 
 function csvCell(value: unknown): string {
@@ -243,18 +261,25 @@ type ExportDbRow = {
   provider: string | null;
   region: string | null;
   invoice_mime: string | null;
+  has_invoice: boolean | string | number | null;
+  photo_on_file: boolean | string | number | null;
 };
 
 export async function submissionCsv(): Promise<string> {
+  await purgeUnreviewedPhotos();
   const rows = await sql<ExportDbRow>(
     `select id, created_at, reviewed_at, status, stage, brand, brand_slug, model, repair, repair_slug,
-            price_usd, job_year, provider, region, invoice_mime
+            price_usd, job_year, provider, region, has_invoice, invoice_mime,
+            (invoice_bytes is not null) as photo_on_file
      from submissions
      order by created_at asc`,
   );
   const lines = [exportColumns.join(",")];
   for (const row of rows) {
-    const invoiceFile = row.invoice_mime ? `${row.id}.${invoiceExtension(row.invoice_mime)}` : "";
+    const onFile = flag(row.photo_on_file);
+    const hadPhoto = flag(row.has_invoice) || Boolean(row.invoice_mime);
+    const invoiceFile = onFile && row.invoice_mime ? `${row.id}.${invoiceExtension(row.invoice_mime)}` : "";
+    const photoStatus = !hadPhoto ? "" : onFile ? "on file" : row.status === "pending" ? "purged before review" : "deleted after review";
     lines.push(
       [
         row.id,
@@ -271,8 +296,10 @@ export async function submissionCsv(): Promise<string> {
         row.job_year == null ? "" : String(row.job_year),
         row.provider ?? "",
         row.region ?? "",
+        hadPhoto ? "yes" : "no",
         row.invoice_mime ?? "",
         invoiceFile,
+        photoStatus,
       ]
         .map(csvCell)
         .join(","),
@@ -282,6 +309,7 @@ export async function submissionCsv(): Promise<string> {
 }
 
 export async function invoiceArchive(): Promise<Uint8Array> {
+  await purgeUnreviewedPhotos();
   const rows = await sql<{ id: string; invoice_mime: string | null; invoice_bytes: unknown }>(
     `select id, invoice_mime, invoice_bytes
      from submissions
@@ -296,6 +324,10 @@ export async function invoiceArchive(): Promise<Uint8Array> {
     files.push({ name: `${row.id}.${invoiceExtension(row.invoice_mime)}`, data: bytes });
   }
   return zipStored(files);
+}
+
+function flag(value: unknown): boolean {
+  return value === true || value === "t" || value === "true" || value === 1;
 }
 
 function asBytes(value: unknown): Uint8Array | null {
