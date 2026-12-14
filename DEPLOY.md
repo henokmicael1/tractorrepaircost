@@ -103,3 +103,11 @@ Prod checks: smoke 17 URLs all 200; sitemap sweep 61/61 = 200 (19 model pages in
 - Tail shows "Network connection lost" with no response status on some _rsc prefetch requests during headless e2e: these are client-cancelled prefetches, not 5xx. Hero links use prefetch={false}.
 - D1 backup /workspace/trc-backups/d1-pre-ux-v11-20261214-135515.sql; bookmark 00000068-00000084-00005141-ecaf9562ad2561ad28860c90dbcb87ad. No migration.
 - Prod: smoke 20 URLs 200 + CSS, sitemap 90/90 200, 150 light-load requests all 200 (p50 36 ms), beacon once, GraphQL 15 min: 366 requests, 0 errors. IndexNow 90 URLs accepted.
+
+## Data v12 (branch data-v12, from ux-v11)
+- Production version 960838f8-7ceb-4d39-9219-c277c74985da. Rollback: npx wrangler rollback 2f6a338b-3bdb-4ca0-952a-7b00a429c9d5.
+- +158 sourced prices (433 -> 591). 180 candidates reviewed, 22 dropped (14 parts-only seal/cylinder prices under loader cylinder reseal, 5 seal-kit prices, 1 garden unit, 1 likely Australian dollars, 1 amount for a different model). Of the 158, 83 whole-job, 69 parts-only, 6 labor-only; parts and labor rows are shown separately and do not affect typical prices.
+- Brand hero now names a costliest repair only among repairs with 10+ prices. e2e above-range quote raised to 15000.
+- Staging 18c1f54d: e2e 138/138, loadtest 1200 requests 0 failures, no 5xx/1102 in tail. CPU medians (ms, cache miss) flat vs ux-v11: /kubota 16, /john-deere 18.5, /repairs/clutch-replacement 51, /repairs/hydraulic-cylinder-reseal 50, /repairs/loader-cylinder-reseal 35.
+- D1 backup /workspace/trc-backups/d1-pre-data-v12-20261214-140701.sql; bookmark 00000069-00000054-00005141-fe6e99b696dcf1c3712f0c5951f2532a. No migration. D1 seed_prices not mirrored (site reads bundled JSON).
+- Prod: smoke 20 URLs 200 (labor-rates only trips the old "poster)" text check on a hidden React key; visible text is clean), sitemap 118/118 200, 150 light-load requests all 200, tail 0 5xx/1102, beacon once, www 301. IndexNow 118 URLs accepted.
