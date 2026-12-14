@@ -72,7 +72,7 @@ try {
   record("source button", (await desktop.getByRole("link", { name: /tractorbynet\.com/ }).count()) > 0);
   record("report problem icon", (await desktop.getByRole("link", { name: "Report this price" }).count()) > 0);
   const clutchTitle = await desktop.title();
-  record("price in title", /\$3,550 typical/.test(clutchTitle) && clutchTitle.includes("TractorRepairCost"));
+  record("price in title", /\$3,500 typical/.test(clutchTitle) && clutchTitle.includes("TractorRepairCost"));
   record("one h1", (await desktop.locator("h1").count()) === 1);
   const clutchHtml = await desktop.content();
   record("faq and breadcrumb json", clutchHtml.includes("FAQPage") && clutchHtml.includes("BreadcrumbList") && !clutchHtml.includes("AggregateRating"));
