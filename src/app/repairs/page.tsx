@@ -33,7 +33,7 @@ export default async function RepairsPage({ searchParams }: { searchParams: Prom
   ];
   return (
     <div>
-      <h1 className="font-serif text-[32px] font-bold leading-[38px]">{query ? `Results for “${q.trim()}”` : "Tractor repair costs"}</h1>
+      <h1 className="font-display text-[32px] font-bold leading-[38px]">{query ? `Results for “${q.trim()}”` : "Tractor repair costs"}</h1>
       <div className="mt-6 max-w-xl"><SearchCombobox items={items} /></div>
       {query && cards.length === 0 && brands.length === 0 ? (
         <p className="mt-8 text-[18px] leading-7">
@@ -43,7 +43,7 @@ export default async function RepairsPage({ searchParams }: { searchParams: Prom
       {query && brands.length > 0 ? (
         <ul className="mt-8 grid gap-3 sm:grid-cols-2">
           {brands.map((brand) => (
-            <li key={brand.slug}><Link className="block min-h-[88px] border border-line bg-card p-4 text-ink no-underline" href={`/${brand.slug}`}>{brand.name}</Link></li>
+            <li key={brand.slug}><Link className="tile block min-h-[88px] p-4 text-ink no-underline" href={`/${brand.slug}`}>{brand.name}</Link></li>
           ))}
         </ul>
       ) : null}
@@ -57,11 +57,11 @@ function Group({ title, items }: { title: string; items: { slug: string; name: s
   if (items.length === 0) return null;
   return (
     <section className="mt-10">
-      <h2 className="font-serif text-[24px] font-semibold">{title}</h2>
+      <h2 className="font-display text-[24px] font-semibold">{title}</h2>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">
         {items.map((item) => (
           <li key={item.slug}>
-            <Link href={`/repairs/${item.slug}`} className="block min-h-[88px] border border-line bg-card p-4 text-ink no-underline">
+            <Link href={`/repairs/${item.slug}`} className="tile block min-h-[88px] p-4 text-ink no-underline">
               <span className="block text-[20px] font-semibold">{item.name}</span>
               <span className="mt-1 block text-[16px] text-muted">{item.count >= 5 && item.typical ? `${item.count} prices · typical ${item.typical}` : "Collecting prices"}</span>
             </Link>

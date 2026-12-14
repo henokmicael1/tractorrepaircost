@@ -113,6 +113,17 @@ export function submissionsAreFull(count: number): boolean {
   return count >= PENDING_CAP;
 }
 
+/** Photos accepted across the whole site in a rolling day, including ones later deleted. */
+export const dailyPhotoCap = 20;
+
+export async function photoDayIsOpen(): Promise<boolean> {
+  const rows = await sql<{ n: number | string }>(
+    `select count(*)::int as n from submissions
+     where has_invoice and created_at > now() - interval '1 day'`,
+  );
+  return Number(rows[0]?.n ?? 0) < dailyPhotoCap;
+}
+
 export type SubmissionCard = {
   id: string;
   createdAt: string;

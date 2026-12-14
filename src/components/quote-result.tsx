@@ -28,11 +28,11 @@ export function QuoteResult({
 }) {
   const message = quoteMessage(band, share, quote, typical);
   return (
-    <section className="mt-6 rounded-3xl border border-line bg-card p-5" aria-live="polite">
+    <section className="mt-6 rounded-3xl panel p-5" aria-live="polite">
       <p className="text-sm font-bold uppercase tracking-wide text-muted">
         {brand} {repair.toLowerCase()}
       </p>
-      <h2 className={`mt-1 font-serif text-3xl leading-tight ${band === "high" ? "text-orange" : "text-forest-dark"}`}>{message.title}</h2>
+      <h2 className={`mt-1 font-display text-3xl leading-tight ${band === "high" ? "text-orange" : "text-forest-dark"}`}>{message.title}</h2>
       <p className="mt-2 text-lg leading-snug">{message.body}</p>
       <Gauge turn={share} />
       <div className="mt-1 flex justify-between text-sm font-bold text-muted">

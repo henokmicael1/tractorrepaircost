@@ -50,7 +50,7 @@ export function SearchCombobox({ items, compact = false }: { items: SearchItem[]
           aria-autocomplete="list"
           value={query}
           placeholder='Try "Kubota clutch" or "hydraulic leak"'
-          className="h-14 w-full rounded-[8px] border-2 border-line-strong bg-card pl-12 pr-4 text-[18px] leading-7"
+          className="h-14 w-full rounded-xl border border-line-strong bg-card pl-12 pr-4 text-[18px] leading-7 shadow-card"
           onFocus={() => setOpen(true)}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -74,7 +74,7 @@ export function SearchCombobox({ items, compact = false }: { items: SearchItem[]
         />
       </div>
       {open && matches.length > 0 ? (
-        <ul id={listId} role="listbox" className="absolute z-20 mt-2 w-full border border-line bg-card">
+        <ul id={listId} role="listbox" className="panel absolute z-20 mt-2 w-full overflow-hidden py-1">
           {matches.map((item, index) => (
             <li key={item.href} role="option" aria-selected={index === active}>
               <button

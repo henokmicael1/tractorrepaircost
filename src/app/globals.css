@@ -1,32 +1,35 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-paper: #faf7f0;
+  --color-paper: #f7f8f6;
   --color-card: #ffffff;
-  --color-soil: #efe9da;
-  --color-ink: #1e2a1f;
-  --color-muted: #4b5648;
-  --color-line: #d9d3c3;
-  --color-line-strong: #8a8368;
-  --color-field: #1f5c38;
-  --color-field-dark: #14402a;
-  --color-field-tint: #e4efe6;
-  --color-rust: #b4470a;
-  --color-rust-dark: #8f3606;
+  --color-soil: #f3f4f6;
+  --color-ink: #111827;
+  --color-muted: #4b5563;
+  --color-faint: #6b7280;
+  --color-line: #e5e7eb;
+  --color-line-strong: #d1d5db;
+  --color-field: #166534;
+  --color-field-dark: #14532d;
+  --color-field-tint: #f0fdf4;
+  --color-rust: #c2410c;
+  --color-rust-dark: #9a3412;
   --color-harvest: #f2c14e;
-  --color-amber-text: #7a4b00;
-  --color-amber-tint: #fbebc8;
-  --color-red-text: #9b1c1c;
-  --color-red-tint: #fbe3e0;
-  --color-blue-text: #1d4e89;
-  --color-blue-tint: #e3edf8;
-  --color-forest: #1f5c38;
-  --color-forest-dark: #14402a;
-  --color-moss: #e4efe6;
-  --color-orange: #b4470a;
-  --color-gold: #fbebc8;
+  --color-amber-text: #92400e;
+  --color-amber-tint: #fffbeb;
+  --color-red-text: #991b1b;
+  --color-red-tint: #fef2f2;
+  --color-blue-text: #1e40af;
+  --color-blue-tint: #eff6ff;
+  --color-forest: #166534;
+  --color-forest-dark: #14532d;
+  --color-moss: #f0fdf4;
+  --color-orange: #c2410c;
+  --color-gold: #fffbeb;
   --font-sans: var(--font-body), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-serif: var(--font-price), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-heading), var(--font-body), system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.06);
 }
 
 html {
@@ -44,6 +47,13 @@ body {
   font-feature-settings: "zero" 0, "ss01" 0, "cv01" 0;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
 :focus-visible {
   outline: 3px solid #1d4e89;
   outline-offset: 2px;
@@ -57,11 +67,33 @@ a {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+.panel {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.tile {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  .tile:hover {
+    transform: none;
   }
 }

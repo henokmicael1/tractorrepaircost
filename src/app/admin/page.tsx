@@ -23,7 +23,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             : "Enter the review token to see prices people shared.";
     return (
       <div>
-        <h1 className="font-serif text-4xl leading-tight text-forest-dark">Owner review</h1>
+        <h1 className="font-display text-4xl leading-tight text-forest-dark">Owner review</h1>
         <p className="mt-3 text-lg">{message}</p>
         <form action="/api/admin/login" method="post" className="mt-5 space-y-4">
           <div>
@@ -53,7 +53,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   return (
     <div>
-      <h1 className="font-serif text-4xl leading-tight text-forest-dark">Review shared prices</h1>
+      <h1 className="font-display text-4xl leading-tight text-forest-dark">Review shared prices</h1>
       <p className="mt-3 text-lg">Approve a price to show it on the site. Reject it to leave it off.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <form action="/api/admin/export" method="get">
@@ -73,7 +73,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {waiting.length === 0 ? <p className="mt-2 text-muted">When an owner shares a price, it shows up here.</p> : null}
         <ul className="mt-3 space-y-4">
           {waiting.map((row) => (
-            <li key={row.id} className="rounded-3xl border border-line bg-card p-4">
+            <li key={row.id} className="rounded-3xl panel p-4">
               <SubmissionBody row={row} />
               <form action="/api/admin/decision" method="post" className="mt-4 grid grid-cols-2 gap-3">
                 <input type="hidden" name="id" value={row.id} />
@@ -94,7 +94,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <h2 className="text-xl font-bold">Already reviewed</h2>
           <ul className="mt-3 space-y-3">
             {reviewed.map((row) => (
-              <li key={row.id} className="rounded-3xl border border-line bg-card p-4">
+              <li key={row.id} className="rounded-3xl panel p-4">
                 <p className="text-sm font-bold uppercase tracking-wide text-muted">{row.status === "approved" ? "Approved" : "Rejected"}</p>
                 <SubmissionBody row={row} />
               </li>

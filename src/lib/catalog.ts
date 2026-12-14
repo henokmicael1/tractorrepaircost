@@ -3,6 +3,7 @@ import rawPrices from "@/data/prices.json";
 import { minPrices } from "@/config";
 import { groupPages, type RepairGroup } from "./groups";
 import type { PriceRecord } from "./normalize";
+import { safeHttp } from "./format";
 import { headlinePrices, summarize, type Summary } from "./stats";
 import { approvedOwnerPrices, purgeUnreviewedPhotos } from "./submissions";
 import { requestStage } from "./stage";
@@ -27,7 +28,7 @@ function isPriceRecord(value: unknown): value is PriceRecord {
 export function importedPrices(): PriceRecord[] {
   const rows = (rawPrices as { prices?: unknown }).prices;
   if (!Array.isArray(rows)) return [];
-  return rows.filter(isPriceRecord);
+  return rows.filter(isPriceRecord).map((row) => ({ ...row, sourceUrl: safeHttp(row.sourceUrl) }));
 }
 
 export const getAllPrices = cache(async (): Promise<PriceRecord[]> => {

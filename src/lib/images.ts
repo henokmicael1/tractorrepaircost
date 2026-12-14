@@ -1,4 +1,4 @@
-const MAX_INVOICE_BYTES = 10 * 1024 * 1024;
+const MAX_INVOICE_BYTES = 4 * 1024 * 1024;
 
 export const invoiceLimit = MAX_INVOICE_BYTES;
 

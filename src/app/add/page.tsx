@@ -12,6 +12,18 @@ export const metadata: Metadata = {
 
 const states = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Florida","Georgia","Iowa","Kansas","Kentucky","Michigan","Minnesota","Mississippi","Missouri","Nebraska","New York","North Carolina","Ohio","Oklahoma","Oregon","Pennsylvania","Tennessee","Texas","Virginia","Washington","Wisconsin"];
 
+function formError(code: string): string {
+  if (code === "amount" || code === "price") return "Enter the amount on your quote, like 3200.";
+  if (code === "photo-big") return "That photo is over 4 MB. Try a smaller one.";
+  if (code === "photo-day") return "We have taken enough invoice photos today. Send the price without a photo, or try again tomorrow.";
+  if (code === "photo") return "Use a JPG, PNG, WEBP, GIF, or HEIC photo.";
+  if (code === "consent") return "Check the box to confirm the invoice is yours.";
+  if (code === "rate") return "Please wait a little while, then try again.";
+  if (code === "year") return "Check the year, then try again.";
+  if (code === "save" || code === "busy") return "That price could not be saved. Please try again.";
+  return "Pick a repair from the list.";
+}
+
 export default async function AddPage({
   searchParams,
 }: {
@@ -25,7 +37,7 @@ export default async function AddPage({
       <p className="text-[16px] font-semibold">Step {step} of 3</p>
       <div className="mt-2 h-2 bg-soil"><div className="h-2 bg-field" style={{ width: `${(Number(step) / 3) * 100}%` }} /></div>
       <p className="mt-4 text-[18px] leading-7">Takes about a minute. We don’t ask for your name, phone, or exact location. Every submission is checked by a person before it shows.</p>
-      {params.error ? <p className="mt-4 text-red-text" role="alert">{params.error === "amount" ? "Enter the amount on your quote, like 3200." : "Pick a repair from the list."}</p> : null}
+      {params.error ? <p className="mt-4 text-red-text" role="alert">{formError(params.error)}</p> : null}
       {step === "1" ? <Step1 params={params} /> : null}
       {step === "2" ? <Step2 params={params} year={year} /> : null}
       {step === "3" ? <Step3 params={params} year={year} /> : null}
@@ -47,7 +59,7 @@ function Step1({ params }: { params: Record<string, string | undefined> }) {
   return (
     <form action="/add" method="get" className="mt-6 grid gap-4">
       <input type="hidden" name="step" value="2" />
-      <h1 className="font-serif text-[32px] font-bold">The repair</h1>
+      <h1 className="font-display text-[32px] font-bold">The repair</h1>
       <label className="grid gap-1 text-[16px] font-semibold">
         Repair
         <select name="repair" required defaultValue={params.repair ?? ""} className="h-14 rounded-[8px] border-2 border-line-strong bg-card px-3 text-[18px] font-normal">
@@ -73,7 +85,7 @@ function Step2({ params, year }: { params: Record<string, string | undefined>; y
     <form action="/add" method="get" className="mt-6 grid gap-4">
       <input type="hidden" name="step" value="3" />
       <Hidden params={params} names={["repair", "covers", "brand", "quote"]} />
-      <h1 className="font-serif text-[32px] font-bold">The price</h1>
+      <h1 className="font-display text-[32px] font-bold">The price</h1>
       <label className="grid gap-1 text-[16px] font-semibold">
         Amount
         <input name="price" inputMode="decimal" required defaultValue={params.price ?? params.quote ?? ""} className="h-14 rounded-[8px] border-2 border-line-strong px-3 text-[18px]" />
@@ -114,7 +126,7 @@ function Step3({ params, year }: { params: Record<string, string | undefined>; y
       <input type="hidden" name="status" value={params.status ?? "paid"} />
       <input type="hidden" name="by" value={params.by ?? ""} />
       <input type="hidden" name="year" value={params.year ?? year} />
-      <h1 className="font-serif text-[32px] font-bold">Your tractor (optional)</h1>
+      <h1 className="font-display text-[32px] font-bold">Your tractor (optional)</h1>
       <label className="grid gap-1 text-[16px] font-semibold">
         Brand
         <select name="brand" defaultValue={params.brand ?? ""} className="h-14 rounded-[8px] border-2 border-line-strong bg-card px-3 text-[18px] font-normal">
@@ -139,7 +151,7 @@ function Step3({ params, year }: { params: Record<string, string | undefined>; y
         <span className="font-normal text-muted">Anything that explains the price, like new vs rebuilt parts.</span>
       </label>
       <div>
-        <h2 className="font-serif text-[22px] font-semibold">Add a photo of the invoice and earn a Verified badge (optional)</h2>
+        <h2 className="font-display text-[22px] font-semibold">Add a photo of the invoice and earn a Verified badge (optional)</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-[16px] leading-6 text-muted">
           <li>A person checks that it matches your price.</li>
           <li>We never show your photo to anyone.</li>

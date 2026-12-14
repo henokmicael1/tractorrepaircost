@@ -19,7 +19,7 @@ export function ButtonLink({
     variant === "primary"
       ? "bg-rust text-white hover:bg-rust-dark w-full sm:w-auto"
       : variant === "secondary"
-        ? "border-2 border-line-strong bg-card text-ink hover:bg-soil w-full sm:w-auto"
+        ? "bg-field-tint text-field hover:bg-white w-full sm:w-auto"
         : "min-h-12 w-auto px-0 text-field underline decoration-2";
   return (
     <Link href={href} className={`${buttonBase} ${styles} ${className}`}>
@@ -36,5 +36,5 @@ export function Chip({ children, tone = "soil" }: { children: ReactNode; tone?: 
     soil: "bg-soil text-ink",
     early: "bg-amber-tint text-amber-text",
   }[tone];
-  return <span className={`inline-flex min-h-8 items-center gap-1 rounded-[8px] px-2.5 py-1 text-[16px] leading-5 ${styles}`}>{children}</span>;
+  return <span className={`inline-flex min-h-8 items-center gap-1 rounded-full px-3 py-1 text-[16px] leading-5 ${styles}`}>{children}</span>;
 }

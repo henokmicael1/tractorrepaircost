@@ -47,12 +47,12 @@ export default async function SharePage({
 
   return (
     <div>
-      <h1 className="font-serif text-4xl leading-tight text-forest-dark">Share what you paid</h1>
+      <h1 className="font-display text-4xl leading-tight text-forest-dark">Share what you paid</h1>
       <p className="mt-3 text-lg leading-snug">Help other owners. We read each price before it goes on the site.</p>
 
       {sent ? (
         <div className="mt-5 rounded-3xl bg-moss px-5 py-5">
-          <h2 className="font-serif text-3xl text-forest-dark">Thank you</h2>
+          <h2 className="font-display text-3xl text-forest-dark">Thank you</h2>
           <p className="mt-2 text-lg">We will read this before other owners can see it.</p>
         </div>
       ) : null}

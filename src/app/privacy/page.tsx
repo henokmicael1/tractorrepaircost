@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <article className="space-y-5 text-lg leading-snug">
-      <h1 className="font-serif text-4xl leading-tight text-forest-dark">Privacy</h1>
+      <h1 className="font-display text-4xl leading-tight text-forest-dark">Privacy</h1>
       <p>This page says what {site.name} keeps, and what we do not show.</p>
 
       <section>

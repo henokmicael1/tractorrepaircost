@@ -20,7 +20,7 @@ export function InvoiceFields() {
         onChange={(event) => setPhotoAttached((event.target.files?.length ?? 0) > 0)}
       />
       <p className="mt-2 text-sm text-muted">
-        Optional. Feel free to cover your name, address, phone and serial number. Only our reviewer sees the photo, and it&apos;s deleted after review.
+        Optional, up to 4 MB. Feel free to cover your name, address, phone and serial number. Only our reviewer sees the photo, and it&apos;s deleted after review.
       </p>
       <label className="choice mt-3">
         <input type="checkbox" name="invoiceConsent" value="yes" required={photoAttached} />

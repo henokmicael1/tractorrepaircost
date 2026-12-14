@@ -47,6 +47,53 @@ export function tierFor(count: number): Tier {
   return "typical";
 }
 
+export type ChartScale = {
+  axisLow: number;
+  axisHigh: number;
+  pinned: number[];
+};
+
+/**
+ * The bar runs from the lowest price to the smaller of the 90th-percentile
+ * price and twice the upper quartile. Prices above that stay off the scale.
+ * The percentile is the price at that rank, so a price sitting on it stays on the bar.
+ */
+export function chartScale(values: number[]): ChartScale {
+  const sorted = [...values].sort((a, b) => a - b);
+  if (sorted.length === 0) return { axisLow: 0, axisHigh: 1, pinned: [] };
+  const axisLow = sorted[0] ?? 0;
+  const axisMax = sorted[sorted.length - 1] ?? axisLow;
+  const cap = Math.min(rankPrice(sorted, 0.9), rankPrice(sorted, 0.75) * 2);
+  const axisHigh = cap > axisLow ? cap : axisMax;
+  return { axisLow, axisHigh, pinned: sorted.filter((value) => value > axisHigh) };
+}
+
+/** Same scale as the repair chart, stretched so a shop quote is always on the line. */
+export function chartAxis(values: number[], include?: number): ChartScale {
+  const scale = chartScale(values);
+  if (include === undefined || !Number.isFinite(include)) return scale;
+  const axisLow = Math.min(scale.axisLow, include);
+  const axisHigh = Math.max(scale.axisHigh, include);
+  return { axisLow, axisHigh, pinned: [...values].filter((value) => value > axisHigh).sort((a, b) => a - b) };
+}
+
+/** Headline that matches how many recorded prices the quote is above. */
+export function verdictTitle(higherThan: number, total: number, quote: number, lowest: number): string {
+  if (total < 5) return "We can’t judge this one yet";
+  if (higherThan >= total) return "Higher than every price we have";
+  const share = higherThan / total;
+  if (share >= 0.9) return "Higher than most";
+  if (share > 0.6) return "On the high side";
+  if (higherThan === 0 && quote < lowest) return "Lower than every price we have";
+  if (share < 0.25) return "Lower than most";
+  return "Close to the typical price";
+}
+
+function rankPrice(sorted: number[], p: number): number {
+  const index = Math.min(sorted.length - 1, Math.ceil((sorted.length - 1) * p));
+  return sorted[index] ?? 0;
+}
+
 export function percentile(sorted: number[], p: number): number {
   if (sorted.length === 0) return 0;
   const index = (sorted.length - 1) * p;

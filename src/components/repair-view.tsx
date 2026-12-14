@@ -34,14 +34,14 @@ export function RepairView({ group }: { group: RepairGroup }) {
     <article className="space-y-5">
       <header>
         <p className="text-sm font-bold uppercase tracking-wide text-forest">{group.brand}</p>
-        <h1 className="mt-1 font-serif text-4xl leading-tight text-forest-dark">{group.repair}</h1>
+        <h1 className="mt-1 font-display text-4xl leading-tight text-forest-dark">{group.repair}</h1>
         <p className="mt-2 text-lg text-muted">
           {pricesWord(group.prices.length)} from owners.
           {years ? ` From ${years}.` : ""} {paid === group.prices.length ? "These are prices they paid." : "Some are prices they paid. Some are quotes they were given."}
         </p>
       </header>
 
-      <section className="rounded-3xl border border-line bg-card p-5 shadow-sm">
+      <section className="rounded-3xl panel p-5 shadow-sm">
         <p className="text-sm font-bold uppercase tracking-wide text-muted">Typical</p>
         <p className="mt-1 font-sans text-5xl font-bold tabular-nums leading-none text-forest-dark">{money(summary.median)}</p>
         <div className="mt-5 px-3">
@@ -81,7 +81,7 @@ export function RepairView({ group }: { group: RepairGroup }) {
       ) : null}
 
       {dealer !== null && independent !== null ? (
-        <section className="rounded-3xl border border-line bg-card p-5">
+        <section className="rounded-3xl panel p-5">
           <h2 className="text-xl font-bold">Dealer and independent shop</h2>
           <div className="mt-4 space-y-4">
             <ShopBar label="Dealer" value={dealer} low={summary.low} high={summary.high} color="#c2410c" />
@@ -114,7 +114,7 @@ export function RepairView({ group }: { group: RepairGroup }) {
         </p>
       </aside>
 
-      <section className="rounded-3xl border border-line bg-card p-5">
+      <section className="rounded-3xl panel p-5">
         <h2 className="text-xl font-bold">Parts for this job</h2>
         {parts.length > 0 ? (
           <ul className="mt-3 space-y-2">
@@ -172,7 +172,7 @@ function PriceRow({ price, showBrand }: { price: PriceRecord; showBrand: boolean
     .filter(Boolean)
     .join(" · ");
   return (
-    <li className="rounded-3xl border border-line bg-card p-4">
+    <li className="rounded-3xl panel p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-lg font-bold leading-snug">{title}</p>

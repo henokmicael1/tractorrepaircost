@@ -5,7 +5,7 @@ import { repairContent } from "../../../content/repairs";
 import { brandContent } from "../../../content/brands";
 import { money } from "@/lib/format";
 import { byBrandRepair, byRepair, prices } from "@/lib/assemble";
-import { headlinePrices, judgeQuote, percentile, statPrice, tierFor } from "@/lib/stats";
+import { judgeQuote, median, roundStat, statPrice, verdictTitle } from "@/lib/stats";
 import { RangeBar } from "@/components/range-bar";
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ export default async function CheckPage({
         <Result all={all} repairSlug={repair.slug} repairName={repair.name} brand={params.brand ?? ""} quote={amount} covers={params.covers ?? "total"} by={params.by ?? ""} ask={repair.askTheShop} />
       ) : (
         <>
-          <h1 className="font-serif text-[32px] font-bold leading-[38px]">Check my quote</h1>
+          <h1 className="font-display text-[32px] font-bold leading-[38px]">Check my quote</h1>
           <p className="mt-3 text-[18px] leading-7">Tell us what a shop quoted. We’ll compare it with what owners paid.</p>
           {params.error === "amount" || (params.quote && !validAmount) ? (
             <p className="mt-4 flex gap-2 text-red-text" role="alert"><AlertTriangle aria-hidden /> Enter the amount on your quote, like 3200.</p>
@@ -123,44 +123,61 @@ function Result({
   }
   const values = set.map(statPrice).sort((a, b) => a - b);
   const judged = judgeQuote(quote, values);
-  const tier = tierFor(headlinePrices(pool).rows.length);
   const low = values[0] ?? quote;
-  const high = values[values.length - 1] ?? quote;
-  const medianValue = values.length ? values[Math.floor((values.length - 1) / 2)] ?? quote : quote;
-  const bandLow = values.length >= 10 ? percentile(values, 0.25) : low;
-  const bandHigh = values.length >= 10 ? percentile(values, 0.75) : high;
+  const medianValue = values.length ? median(values) : quote;
+  const typical = roundStat(medianValue);
+  const gap = quote - typical;
+  const comparison = values.length < 5
+    ? null
+    : gap === 0
+      ? `The same as the typical ${money(typical)}`
+      : gap > 0
+        ? `${money(gap)} above the typical ${money(typical)}`
+        : `${money(-gap)} below the typical ${money(typical)}`;
   const brandName = brandContent.find((item) => item.slug === brand)?.name;
-  const tone = judged.verdict === "usual" ? "bg-field-tint" : judged.verdict === "low" ? "bg-blue-tint" : judged.verdict === "high" ? "bg-amber-tint" : judged.verdict === "veryhigh" ? "bg-red-tint" : "bg-soil";
-  const word = judged.verdict === "usual" ? "In the usual range" : judged.verdict === "low" ? "Lower than most" : judged.verdict === "high" ? "On the high side" : judged.verdict === "veryhigh" ? "Higher than almost all" : "We can’t judge this one yet";
+  const title = verdictTitle(judged.higherThan, judged.total, quote, low);
+  const tone = title.startsWith("Close") ? "bg-field-tint" : title.startsWith("Lower") ? "bg-blue-tint" : title.startsWith("We can") ? "bg-soil" : title.startsWith("On the high") ? "bg-amber-tint" : "bg-red-tint";
   const sentence = judged.verdict === "unknown"
     ? `We have only ${judged.total} prices for this repair, so we can’t say if your quote is high or low.`
-    : judged.verdict === "usual"
-      ? `Your quote of ${money(quote)} is in the range most owners paid for this repair.`
-      : judged.verdict === "low"
-        ? `Your quote of ${money(quote)} is lower than most prices we have. That can be a good deal. Ask what parts are included.`
-        : judged.verdict === "high"
-          ? `Your quote of ${money(quote)} is higher than most. Ask the shop what is included and if parts are new or rebuilt.`
-          : `Your quote of ${money(quote)} is higher than almost every price we have. Get a second quote before you say yes.`;
+    : title.startsWith("Lower")
+      ? `Your quote of ${money(quote)} is lower than prices we have. Ask what parts are included before you treat it as a bargain.`
+      : title.startsWith("Close")
+        ? `Your quote of ${money(quote)} is close to what owners paid for this repair.`
+        : title === "Higher than every price we have"
+          ? `Your quote of ${money(quote)} is higher than every price we have. Get a second quote before you say yes.`
+          : title === "Higher than most"
+            ? `Your quote of ${money(quote)} is higher than most prices we have. Ask what is included before you say yes.`
+            : `Your quote of ${money(quote)} is on the high side. Ask the shop what is included and if parts are new or rebuilt.`;
   return (
     <div>
-      <h1 className="font-serif text-[32px] font-bold leading-[38px]">Your quote: {money(quote)}</h1>
+      <h1 className="font-display text-[32px] font-semibold leading-[38px] tracking-tight">Your quote: {money(quote)}</h1>
       <p className="mt-2 text-[18px] leading-7">{[brandName, repairName.toLowerCase(), by === "dealer" ? "quoted by a dealer" : by === "independent" ? "quoted by an independent shop" : null].filter(Boolean).join(" · ")}</p>
-      <section className={`mt-6 border border-line p-5 ${tone}`}>
-        <h2 className="flex items-center gap-2 font-serif text-[30px] font-semibold leading-9">
-          {judged.verdict === "usual" ? <CheckCircle2 aria-hidden /> : judged.verdict === "low" ? <Info aria-hidden /> : <AlertTriangle aria-hidden />}
-          {word}
+      <section className={`panel mt-6 p-5 ${tone}`}>
+        <h2 className="flex items-center gap-2 font-display text-[30px] font-semibold leading-9">
+          {title.startsWith("Close") ? <CheckCircle2 aria-hidden /> : title.startsWith("Lower") ? <Info aria-hidden /> : <AlertTriangle aria-hidden />}
+          {title}
         </h2>
         <p className="mt-3 text-[18px] leading-7">{sentence}</p>
-        {values.length > 0 ? <RangeBar values={values} low={low} high={high} median={medianValue} bandLow={bandLow} bandHigh={bandHigh} quote={quote} /> : null}
-        <p className="mt-3 text-[18px]">Higher than {judged.higherThan} of {judged.total} prices we have</p>
+        {judged.total > 0 && judged.total < 10 ? <p className="mt-3 text-[18px] leading-7">We only have {judged.total} prices, so treat this as a rough check.</p> : null}
+        {values.length > 0 ? (
+          <div className="mt-4">
+            <RangeBar
+              dots={set.map((price) => ({ value: statPrice(price), kind: price.kind === "quoted" ? "quoted" : "paid" }))}
+              median={medianValue}
+              quote={quote}
+              band={values.length >= 10}
+              typicalPlace="below"
+            />
+          </div>
+        ) : null}
+        {comparison ? <p className="mt-4 text-[18px] leading-7">{comparison}</p> : null}
       </section>
-      {tier === "early" || tier === "few" ? <p className="mt-4 bg-amber-tint p-4 text-[16px] text-amber-text">Based on only {headlinePrices(pool).rows.length} whole-job prices.</p> : null}
-      <section className="mt-8 border border-line bg-card p-5">
-        <h2 className="font-serif text-[24px] font-semibold">Questions to ask the shop</h2>
+      <section className="mt-8 panel p-5">
+        <h2 className="font-display text-[24px] font-semibold">Questions to ask the shop</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5">{ask.map((item) => <li key={item}>{item}</li>)}</ul>
       </section>
-      <section className="mt-8 border border-line bg-soil p-5">
-        <h2 className="font-serif text-[24px] font-semibold">Help the next owner. What did you end up paying?</h2>
+      <section className="mt-8 rounded-2xl bg-field-tint p-5">
+        <h2 className="font-display text-[24px] font-semibold">Help the next owner. What did you end up paying?</h2>
         <p className="mt-2 text-[18px]">Takes about a minute. Anonymous.</p>
         <Link href={`/add?repair=${repairSlug}&brand=${brand}&quote=${quote}&status=quoted`} className="mt-4 flex min-h-[52px] items-center justify-center rounded-[12px] bg-rust text-[18px] font-semibold text-white no-underline">Add what you paid</Link>
       </section>

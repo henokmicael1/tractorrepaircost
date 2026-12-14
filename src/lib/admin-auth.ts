@@ -1,7 +1,8 @@
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { sql } from "./db";
 
 const cookieName = "trc_admin";
+const sessionMs = 12 * 60 * 60 * 1000;
 
 export function adminToken(): string {
   return process.env.TRACTOR_REPAIR_ADMIN_TOKEN?.trim() ?? "";
@@ -13,22 +14,57 @@ export function tokenMatches(provided: string, expected: string): boolean {
   return timingSafeEqual(left, right);
 }
 
-function sessionId(cookieHeader: string | null): string | null {
+function tokenHash(token: string): string {
+  return createHash("sha256").update(`tractor-repair-cost:admin:${token}`).digest("hex");
+}
+
+/** Signs a session id with the key that is not the admin token. */
+export function sealSessionId(id: string, key: string): string {
+  const mac = createHmac("sha256", key).update(id).digest("hex");
+  return `${id}.${mac}`;
+}
+
+/** Returns the session id when the signature matches. A rotated admin token is checked separately. */
+export function openSessionId(value: string, key: string): string | null {
+  const [id, mac, extra] = value.split(".");
+  if (!id || !mac || extra !== undefined) return null;
+  if (!/^[0-9a-f]{64}$/.test(id) || !/^[0-9a-f]{64}$/.test(mac)) return null;
+  const expected = createHmac("sha256", key).update(id).digest("hex");
+  const left = Buffer.from(mac, "hex");
+  const right = Buffer.from(expected, "hex");
+  if (left.length !== right.length || !timingSafeEqual(left, right)) return null;
+  return id;
+}
+
+function sessionFromCookie(cookieHeader: string | null, key: string): string | null {
   if (!cookieHeader) return null;
   const parts = cookieHeader.split(";").map((part) => part.trim());
   for (const part of parts) {
     if (!part.startsWith(`${cookieName}=`)) continue;
-    const value = part.slice(cookieName.length + 1);
-    return /^[0-9a-f]{64}$/.test(value) ? value : null;
+    return openSessionId(decodeURIComponent(part.slice(cookieName.length + 1)), key);
   }
   return null;
 }
 
+async function signingKey(): Promise<string> {
+  const existing = await sql<{ secret: string }>("select secret from session_signing_key where id = 1");
+  if (existing[0]?.secret) return existing[0].secret;
+  const secret = randomBytes(32).toString("hex");
+  await sql("insert into session_signing_key (id, secret) values (1, $1) on conflict (id) do nothing", [secret]);
+  const rows = await sql<{ secret: string }>("select secret from session_signing_key where id = 1");
+  return rows[0]?.secret ?? secret;
+}
+
 export async function hasAdminSession(headers: { get(name: string): string | null }): Promise<boolean> {
-  const id = sessionId(headers.get("cookie"));
+  const token = adminToken();
+  if (token === "") return false;
+  const id = sessionFromCookie(headers.get("cookie"), await signingKey());
   if (!id) return false;
   await sql("delete from admin_sessions where expires_at < now()");
-  const rows = await sql<{ id: string }>("select id from admin_sessions where id = $1 and expires_at > now()", [id]);
+  const rows = await sql<{ id: string }>(
+    "select id from admin_sessions where id = $1 and expires_at > now() and token_hash = $2",
+    [id, tokenHash(token)],
+  );
   return rows.length > 0;
 }
 
@@ -38,13 +74,18 @@ export async function requireAdmin(request: { headers: { get(name: string): stri
 }
 
 export async function startAdminSession(): Promise<string> {
+  const token = adminToken();
   const id = randomBytes(32).toString("hex");
-  const expires = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
-  await sql("insert into admin_sessions (id, expires_at) values ($1, $2)", [id, expires.toISOString()]);
-  return id;
+  const expires = new Date(Date.now() + sessionMs);
+  await sql("insert into admin_sessions (id, expires_at, token_hash) values ($1, $2, $3)", [
+    id,
+    expires.toISOString(),
+    tokenHash(token),
+  ]);
+  return sealSessionId(id, await signingKey());
 }
 
 export const adminCookie = {
   name: cookieName,
-  maxAge: 14 * 24 * 60 * 60,
+  maxAge: sessionMs / 1000,
 };

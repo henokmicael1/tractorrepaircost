@@ -44,12 +44,12 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
   return (
     <div>
       <nav className="text-[16px]"><Link className="text-field underline" href="/">Home</Link> › <span aria-current="page">{name}</span></nav>
-      <h1 className="mt-4 font-serif text-[32px] font-bold leading-[38px]">{name} tractor repair costs</h1>
+      <h1 className="mt-4 font-display text-[32px] font-bold leading-[38px]">{name} tractor repair costs</h1>
       <p className="mt-3 text-[18px] leading-7">{total} prices across {ready.length} repairs</p>
       <ul className="mt-8 grid gap-3 lg:grid-cols-2">
         {ready.map((repair) => (
           <li key={repair.slug}>
-            <Link href={`/${brand}/${repair.slug}`} className="block min-h-[88px] border border-line bg-card p-4 text-ink no-underline">
+            <Link href={`/${brand}/${repair.slug}`} className="tile block min-h-[88px] p-4 text-ink no-underline">
               <span className="block text-[20px] font-semibold">{repair.name}</span>
               <span className="mt-1 block text-[16px] text-muted">{repair.count} prices · typical {repair.typical}</span>
             </Link>
@@ -58,7 +58,7 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
       </ul>
       {collecting.length > 0 ? (
         <section className="mt-10">
-          <h2 className="font-serif text-[24px] font-semibold">Still collecting</h2>
+          <h2 className="font-display text-[24px] font-semibold">Still collecting</h2>
           <ul className="mt-3 space-y-2">
             {collecting.map((repair) => (
               <li key={repair.slug}>

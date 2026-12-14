@@ -18,11 +18,11 @@ export default async function BrandsPage() {
   }));
   return (
     <div>
-      <h1 className="font-serif text-[32px] font-bold leading-[38px]">Brands</h1>
+      <h1 className="font-display text-[32px] font-bold leading-[38px]">Brands</h1>
       <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {brands.map((brand) => (
           <li key={brand.slug}>
-            <Link href={`/${brand.slug}`} className="block min-h-[88px] border border-line bg-card p-4 text-ink no-underline">
+            <Link href={`/${brand.slug}`} className="tile block min-h-[88px] p-4 text-ink no-underline">
               <span className="block text-[20px] font-semibold">{brand.name}</span>
               <span className="mt-1 block text-[16px] text-muted">{brand.count} prices</span>
             </Link>

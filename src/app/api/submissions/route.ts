@@ -5,7 +5,7 @@ import { allowSubmission, sameOriginWrite } from "@/lib/guard";
 import { allowedInvoiceType, invoiceLimit, sniffImage } from "@/lib/images";
 import { canonicalizeBrand, canonicalizeRepair, cleanModel, type Provider } from "@/lib/normalize";
 import { plainText } from "@/lib/format";
-import { insertSubmission, pendingCount, submissionsAreFull } from "@/lib/submissions";
+import { insertSubmission, pendingCount, photoDayIsOpen, submissionsAreFull } from "@/lib/submissions";
 
 export const runtime = "nodejs";
 
@@ -13,6 +13,8 @@ const providers = new Set<Provider>(["dealer", "independent", "diy"]);
 
 export async function POST(request: Request) {
   if (!sameOriginWrite(request.headers)) redirect("/add?step=3&error=save");
+  const declared = Number(request.headers.get("content-length") ?? "");
+  if (Number.isFinite(declared) && declared > 5 * 1024 * 1024) redirect("/add?step=3&error=photo-big");
 
   const form = await request.formData();
   const keep = preserved(form);
@@ -61,6 +63,7 @@ export async function POST(request: Request) {
     const sniffed = sniffImage(bytes);
     const mime = sniffed === "heic" ? "image/heic" : sniffed;
     if (!mime || !allowedInvoiceType(mime)) redirect(back({ ...keep, error: "photo" }));
+    if (!(await photoDayIsOpen())) redirect(back({ ...keep, error: "photo-day" }));
     invoiceMime = mime;
     invoiceBytes = Buffer.from(bytes);
   }
