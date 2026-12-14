@@ -110,7 +110,7 @@ try {
   record("source button", (await desktop.getByRole("link", { name: /tractorbynet\.com/ }).count()) > 0);
   record("report problem icon", (await desktop.getByRole("link", { name: "Report this price" }).count()) > 0);
   const clutchTitle = await desktop.title();
-  record("price in title", /^Kubota Clutch Replacement Cost: \d+ Real Prices \(\$[\d,]+–\$[\d,]+\) \| TractorRepairCost$/.test(clutchTitle), clutchTitle);
+  record("price in title", /^Kubota Clutch Replacement Cost: \$[\d,]+–\$[\d,]+ \(\d+ prices\)$/.test(clutchTitle) && clutchTitle.length <= 64, clutchTitle);
   record("one h1", (await desktop.locator("h1").count()) === 1);
   const clutchHtml = await desktop.content();
   record("faq, dataset and breadcrumb json", clutchHtml.includes("FAQPage") && clutchHtml.includes("BreadcrumbList") && clutchHtml.includes("\"Dataset\"") && !clutchHtml.includes("AggregateRating"));
