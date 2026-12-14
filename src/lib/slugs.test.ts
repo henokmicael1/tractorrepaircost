@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import prices from "../data/prices.json";
-import { brandSlugPattern, modelPageRows, modelSlugPattern, sitemapModelKeys } from "./slugs";
+import { brandSlugPattern, hasModelPage, modelHref, modelPageKeys, modelPageRows, modelSlugPattern, MODEL_MIN_WHOLE_JOB, sitemapModelKeys } from "./slugs";
 
-type Row = { brandSlug: string; model: string | null };
+type Row = { brandSlug: string; model: string | null; priceType: string; provider: string | null };
 const rows = (prices as unknown as { prices: Row[] }).prices;
+const whole = (list: Row[]) => list.filter((row) => row.priceType === "total" && row.provider !== "diy").length;
 
 describe("model page slugs", () => {
   it("accepts hyphenated brand slugs (john-deere, new-holland, massey-ferguson)", () => {
@@ -13,19 +14,25 @@ describe("model page slugs", () => {
     assert.equal(modelSlugPattern.test("1025-r"), false);
   });
 
-  it("serves the model pages that used to 404", () => {
-    assert.ok(modelPageRows(rows, "john-deere", "1025r").length >= 3);
-    assert.ok(modelPageRows(rows, "new-holland", "1920").length >= 3);
+  it("serves the model pages that have enough whole-job prices", () => {
+    assert.ok(hasModelPage(rows, "john-deere", "1025r"));
+    assert.ok(hasModelPage(rows, "new-holland", "1920"));
     assert.equal(modelPageRows(rows, "unknown", "1025r").length, 0);
   });
 
-  it("lists in the sitemap only model pages that exist and have 3 or more prices", () => {
+  it("gives no page to thin models (fewer than 3 whole-job prices)", () => {
+    assert.equal(hasModelPage(rows, "john-deere", "2305"), false);
+    assert.equal(modelHref("john-deere", "2305", modelPageKeys(rows)), null);
+    assert.equal(modelHref("john-deere", "1025R", modelPageKeys(rows)), "/john-deere/model/1025r");
+  });
+
+  it("lists in the sitemap only model pages with 3 or more whole-job prices", () => {
     const keys = sitemapModelKeys(rows);
-    assert.ok(keys.length > 10);
+    assert.ok(keys.length >= 10);
     assert.ok(keys.includes("john-deere/model/1025r"));
     for (const key of keys) {
       const [brand, , model] = key.split("/");
-      assert.ok(modelPageRows(rows, brand, model).length >= 3, key);
+      assert.ok(whole(modelPageRows(rows, brand, model)) >= MODEL_MIN_WHOLE_JOB, key);
     }
   });
 });

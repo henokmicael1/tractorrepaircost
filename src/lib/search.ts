@@ -13,7 +13,7 @@ export function modelSlug(model: string): string {
   return model.toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 40);
 }
 
-export function modelSearchItems(rows: { brand: string; brandSlug: string; model: string | null }[]): SearchItem[] {
+export function modelSearchItems(rows: { brand: string; brandSlug: string; model: string | null }[], keys?: ReadonlySet<string>): SearchItem[] {
   const seen = new Set<string>();
   const items: SearchItem[] = [];
   for (const row of rows) {
@@ -22,6 +22,7 @@ export function modelSearchItems(rows: { brand: string; brandSlug: string; model
     const slug = modelSlug(model);
     const key = `${row.brandSlug}:${slug}`;
     if (!slug || seen.has(key)) continue;
+    if (keys && !keys.has(row.brandSlug + "/" + slug)) continue;
     seen.add(key);
     items.push({
       kind: "model",

@@ -13,7 +13,7 @@ export function SiteFooter() {
           Tractor Repair Cost
         </div>
         <FooterCol title="Prices" links={[["/repairs", "Repairs"], ["/guides", "Repair guides"], ["/brands", "Brands"], ["/labor-rates", "Labor rates"]]} />
-        <FooterCol title="Tools" links={[["/check", "Check a quote"], ["/add", "Add your price"]]} />
+        <FooterCol title="Tools" links={[["/check", "Check a quote"], ["/repair-or-replace", "Repair or replace?"], ["/add", "Add your price"]]} />
         <FooterCol title="About" links={[["/about", "About"], ["/methodology", "How we get prices"], ["/privacy", "Privacy"]]} />
         <FooterCol title="Data" links={[["/data", "Download the data (CSV)"], ["/methodology", "Method"], ["/privacy", "What we count"], ["mailto:privacy@tractorrepaircost.com", "privacy@tractorrepaircost.com"]]} />
       </div>

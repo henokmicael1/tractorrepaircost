@@ -4,8 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { money, safeHttp, sourceHost } from "@/lib/format";
 import type { PriceRecord } from "@/lib/normalize";
 import { monthYear } from "@/lib/present";
+import { bundledModelPages } from "@/lib/catalog";
+import { modelHref } from "@/lib/slugs";
 
-export function PriceList({ rows, showBrand = false }: { rows: PriceRecord[]; showBrand?: boolean }) {
+export function PriceList({ rows, showBrand = false, linkModels = true }: { rows: PriceRecord[]; showBrand?: boolean; linkModels?: boolean }) {
   if (rows.length === 0) return <p className="py-4 text-[16px] text-n-600">No prices match these filters.</p>;
   return (
     <>
@@ -23,12 +25,12 @@ export function PriceList({ rows, showBrand = false }: { rows: PriceRecord[]; sh
             </tr>
           </thead>
           <tbody>
-            {rows.map((price) => <DesktopRow key={price.id} price={price} showBrand={showBrand} />)}
+            {rows.map((price) => <DesktopRow key={price.id} price={price} showBrand={showBrand} linkModels={linkModels} />)}
           </tbody>
         </table>
       </div>
       <ul className="md:hidden">
-        {rows.map((price) => <MobileRow key={price.id} price={price} showBrand={showBrand} />)}
+        {rows.map((price) => <MobileRow key={price.id} price={price} showBrand={showBrand} linkModels={linkModels} />)}
       </ul>
     </>
   );
@@ -41,7 +43,14 @@ function who(price: PriceRecord) {
   return "—";
 }
 
-function DesktopRow({ price, showBrand }: { price: PriceRecord; showBrand: boolean }) {
+/** Model name, linked to its model page when the model has one. */
+function ModelName({ price, link }: { price: PriceRecord; link: boolean }) {
+  if (!price.model) return null;
+  const href = link ? modelHref(price.brandSlug, price.model, bundledModelPages) : null;
+  return href ? <Link prefetch={false} className="font-semibold text-brand-700 underline" href={href}>{price.model}</Link> : <>{price.model}</>;
+}
+
+function DesktopRow({ price, showBrand, linkModels }: { price: PriceRecord; showBrand: boolean; linkModels: boolean }) {
   const host = sourceHost(safeHttp(price.sourceUrl));
   const when = monthYear(price.year, price.month);
   return (
@@ -49,7 +58,7 @@ function DesktopRow({ price, showBrand }: { price: PriceRecord; showBrand: boole
       <td className="px-4 text-right font-display text-[20px] leading-6 font-bold tabular-nums">{money(price.price)}</td>
       <td className="px-2"><Status price={price} /></td>
       <td className="px-2">{price.provider ? <Badge tone="neutral">{who(price)}</Badge> : <span className="text-n-500">—</span>}</td>
-      <td className="px-2 text-[15px]">{showBrand ? price.brand : price.model || "—"}</td>
+      <td className="px-2 text-[15px]">{showBrand ? price.brand : price.model ? <ModelName price={price} link={linkModels} /> : "—"}</td>
       <td className="px-2 text-[14px] text-n-600">{when ?? "—"}</td>
       <td className="px-2">{host && price.sourceUrl ? <a className="inline-flex min-h-11 items-center text-[14px] font-semibold text-brand-700 underline" href={price.sourceUrl} target="_blank" rel="noopener nofollow ugc">{host} ↗</a> : <span className="text-[14px] text-n-600">Owner submitted</span>}</td>
       <td className="px-1"><FlagLink id={price.id} /></td>
@@ -57,7 +66,7 @@ function DesktopRow({ price, showBrand }: { price: PriceRecord; showBrand: boole
   );
 }
 
-function MobileRow({ price, showBrand }: { price: PriceRecord; showBrand: boolean }) {
+function MobileRow({ price, showBrand, linkModels }: { price: PriceRecord; showBrand: boolean; linkModels: boolean }) {
   const host = sourceHost(safeHttp(price.sourceUrl));
   const when = monthYear(price.year, price.month);
   return (
@@ -68,7 +77,7 @@ function MobileRow({ price, showBrand }: { price: PriceRecord; showBrand: boolea
           <Status price={price} />
           <span className="text-[14px] text-n-600">{when}</span>
         </p>
-        <p className="mt-1 text-[15px] text-n-700">{[showBrand ? price.brand : price.model, price.provider ? who(price) : null].filter(Boolean).join(" · ") || "—"}</p>
+        <p className="mt-1 text-[15px] text-n-700">{showBrand || !price.model ? [showBrand ? price.brand : null, price.provider ? who(price) : null].filter(Boolean).join(" · ") || "—" : <><ModelName price={price} link={linkModels} />{price.provider ? " · " + who(price) : ""}</>}</p>
         {host && price.sourceUrl ? <a className="mt-1 inline-flex min-h-11 items-center break-all text-[14px] font-semibold text-brand-700 underline" href={price.sourceUrl} target="_blank" rel="noopener nofollow ugc">{host} ↗</a> : null}
       </div>
       <FlagLink id={price.id} />

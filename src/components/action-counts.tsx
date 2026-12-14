@@ -44,6 +44,11 @@ function visitSource(): Source {
   return source;
 }
 
+/** Count one action ("calc_used" etc.). Same rules as page counts: no id, bots and test browsers skipped. */
+export function sendCount(event: string) {
+  send(event);
+}
+
 function send(event: string) {
   try {
     if (navigator.webdriver) return;
@@ -96,7 +101,7 @@ export function ActionCounts() {
       }
       if (!window.location.pathname.startsWith("/guides/")) return;
       const parts = url.pathname.split("/").filter(Boolean);
-      const toRepair = REPAIR_PATH.test(url.pathname) || (parts.length === 2 && !url.pathname.startsWith("/guides/") && !url.pathname.startsWith("/admin") && parts[1] !== "model");
+      const toRepair = REPAIR_PATH.test(url.pathname) || (parts.length === 2 && !url.pathname.startsWith("/guides/") && !url.pathname.startsWith("/admin") && parts[1] !== "model" && parts[1] !== "models");
       if (toRepair) send("guide_click");
     }
     document.addEventListener("click", onClick, { capture: true });

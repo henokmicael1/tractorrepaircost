@@ -15,7 +15,8 @@ import { FilterToolbar } from "./filter-toolbar";
 import { PriceList } from "./price-list";
 import { RangeBar } from "./range-bar";
 import { money } from "@/lib/format";
-import { modelSlug } from "@/lib/search";
+import { bundledModelPages } from "@/lib/catalog";
+import { modelHref } from "@/lib/slugs";
 import type { PriceRecord } from "@/lib/normalize";
 import { monthYear } from "@/lib/present";
 import { headlinePrices, median, percentile, roundStat, statPrice, tierFor } from "@/lib/stats";
@@ -125,6 +126,7 @@ export function RepairScreen({
   const nextSteps = [
     { href: checkHref, title: "Check your quote", text: "See if a shop's number is low, typical or high." },
     { href: addHref, title: "Add what you paid", text: "Anonymous, about a minute. It helps the next owner." },
+    { href: "/repair-or-replace?repair=" + repairSlug + (brandSlug ? "&brand=" + brandSlug : ""), title: "Repair or replace?", text: "Weigh a big quote against what your tractor is worth." },
     ...(guide ? [{ href: "/guides/" + repairSlug, title: "Read the plain-English guide", text: "Signs, what changes the price, what to ask the shop." }] : []),
     ...(brandSlug ? [{ href: "/repairs/" + repairSlug, title: label + " on all brands", text: "Compare with other makes." }] : [{ href: "/repairs", title: "Other repairs", text: "Prices for every repair we track." }]),
   ];
@@ -296,9 +298,8 @@ function modelCards(rows: PriceRecord[]) {
   const counts = new Map<string, { href: string; name: string; count: number }>();
   for (const price of rows) {
     if (!price.model || price.brandSlug === "unknown") continue;
-    const slug = modelSlug(price.model);
-    if (!slug) continue;
-    const href = `/${price.brandSlug}/model/${slug}`;
+    const href = modelHref(price.brandSlug, price.model, bundledModelPages);
+    if (!href) continue;
     const current = counts.get(href) ?? { href, name: price.model, count: 0 };
     current.count += 1;
     counts.set(href, current);

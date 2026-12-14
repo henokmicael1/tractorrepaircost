@@ -9,12 +9,11 @@ import { money, pricesWord } from "@/lib/format";
 import { getAllPrices } from "@/lib/catalog";
 import type { PriceRecord } from "@/lib/normalize";
 import { costTitleBrand, fitDescription, isCatchAllRepair, repairLabel, repairPhrase, seoStats, socialImages } from "@/lib/seo";
-import { modelSlug } from "@/lib/search";
-import { modelSlugPattern } from "@/lib/slugs";
+import { brandModels } from "@/lib/models";
 import { headlinePrices, median, percentile, roundStat, statPrice, typicalAmount } from "@/lib/stats";
 import { monthYear } from "@/lib/present";
 
-const reserved = new Set(["repairs", "check", "add", "methodology", "about", "shops", "admin", "api", "privacy", "brands", "share", "labor-rates", "guides", "data"]);
+const reserved = new Set(["repairs", "check", "add", "methodology", "about", "shops", "admin", "api", "privacy", "brands", "share", "labor-rates", "guides", "data", "repair-or-replace"]);
 
 /** Repairs for one brand with five or more whole-job prices, most prices first. */
 function repairTops(own: PriceRecord[]) {
@@ -87,16 +86,7 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
     ...[...bySlug.keys()].filter((slug) => !known.has(slug) && !isCatchAllRepair(slug)).map((slug) => rowsFor(slug, bySlug.get(slug)?.[0]?.repair ?? slug)),
   ].sort((a, b) => b.count - a.count || b.total - a.total);
   const tops = repairTops(own);
-  const modelCounts = new Map<string, { name: string; slug: string; count: number }>();
-  for (const price of own) {
-    if (!price.model) continue;
-    const slug = modelSlug(price.model);
-    if (!modelSlugPattern.test(slug)) continue;
-    const current = modelCounts.get(slug) ?? { name: price.model, slug, count: 0 };
-    current.count += 1;
-    modelCounts.set(slug, current);
-  }
-  const models = [...modelCounts.values()].filter((item) => item.count >= 3).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  const models = brandModels(all, brand);
   const linked = cards.filter((card) => card.count >= 3);
   const crumbs = [{ href: "/", label: "Home" }, { label: name }];
   const itemList = linked.length > 0
@@ -133,7 +123,7 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
         title={name + " Tractor Repair Costs"}
         answer={answer}
         sub={sub}
-        chips={[{ href: "/check?brand=" + brand, label: "Check my quote", strong: true }, { href: "#repairs", label: "All " + name + " repairs" }, { href: "/add?brand=" + brand, label: "Add what you paid" }]}
+        chips={[{ href: "/check?brand=" + brand, label: "Check my quote", strong: true }, { href: "#repairs", label: "All " + name + " repairs" }, ...(models.length ? [{ href: "/" + brand + "/models", label: "Prices by model" }] : []), { href: "/add?brand=" + brand, label: "Add what you paid" }]}
         aside={picker.length ? <HeroListCard title={"What needs fixing? Pick your repair"} rows={picker} footer="Price shown is typical (the middle price), once a repair has 5 prices." /> : undefined}
       />
       <StatsStrip items={[
@@ -204,13 +194,15 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
         <p className="mt-2 max-w-[70ch] text-[16px] leading-7 text-n-700">{intro}</p>
       </section>
       {models.length > 0 ? (
-        <section className="mt-10">
-          <h2 className="font-display text-[22px] font-bold">{name} models with prices</h2>
+        <section className="mt-10" id="models" data-brand-models="">
+          <h2 className="font-display text-[22px] font-bold">{name} repair costs by model</h2>
+          <p className="mt-1 text-[15px] text-n-600">Models with enough prices for their own page, most prices first.</p>
           <ul className="mt-3 flex flex-wrap gap-2">
-            {models.map((item) => (
-              <li key={item.slug}><Link className="inline-flex h-10 items-center rounded-[4px] border border-n-300 px-3 text-[14px] font-semibold text-n-900 no-underline" href={`/${brand}/model/${item.slug}`}>{name} {item.name} · {pricesWord(item.count)}</Link></li>
+            {models.slice(0, 12).map((item) => (
+              <li key={item.slug}><Link prefetch={false} className="inline-flex min-h-11 items-center rounded-[4px] border border-n-300 px-3 text-[14px] font-semibold text-n-900 no-underline hover:bg-n-50" href={item.href}>{name} {item.model} · {pricesWord(item.whole)}</Link></li>
             ))}
           </ul>
+          <p className="mt-3 text-[15px]"><Link className="font-semibold text-brand-700 underline" href={"/" + brand + "/models"}>See all {name} models ({models.length})</Link></p>
         </section>
       ) : null}
       <section className="mt-10">

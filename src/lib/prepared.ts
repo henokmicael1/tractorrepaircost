@@ -1,7 +1,7 @@
 import { brandContent } from "../../content/brands";
 import { repairContent, repairContentBySlug } from "../../content/repairs";
 import { repairLabel } from "./seo";
-import { sitemapModelKeys } from "./slugs";
+import { modelPageKeys, sitemapModelKeys } from "./slugs";
 import { importedPrices } from "./catalog";
 import { money } from "./format";
 import { brandsInUse, siteFacts } from "./facts";
@@ -143,6 +143,6 @@ export const prepared = {
   search: [
     ...repairTypes(seed).map((repair) => ({ kind: "repair" as const, label: repair.name, href: `/repairs/${repair.slug}`, aliases: repairContentBySlug(repair.slug)?.aliases ?? [] })),
     ...brandContent.map((brand) => ({ kind: "brand" as const, label: brand.name, href: `/${brand.slug}`, aliases: [brand.slug, ...(brand.aliases ?? [])] })),
-    ...modelSearchItems(seed),
+    ...modelSearchItems(seed, modelPageKeys(seed)),
   ] satisfies SearchItem[],
 };

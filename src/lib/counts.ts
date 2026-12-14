@@ -1,7 +1,7 @@
 import { sql } from "./db";
 import { skipEvent } from "./event-guard";
 
-export const COUNT_EVENTS = ["page_view", "source_click", "submission", "quote_check", "csv_download", "guide_click"] as const;
+export const COUNT_EVENTS = ["page_view", "source_click", "submission", "quote_check", "csv_download", "guide_click", "calc_used"] as const;
 export const COUNT_SOURCES = ["ads", "organic", "referral", "direct"] as const;
 export type CountEvent = (typeof COUNT_EVENTS)[number];
 export type CountSource = (typeof COUNT_SOURCES)[number];

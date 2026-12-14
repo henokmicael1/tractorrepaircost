@@ -4,7 +4,7 @@ import { getAllPrices } from "@/lib/catalog";
 import { repairTypes } from "@/lib/prepared";
 import { guides } from "../../content/guides";
 import { buildDate, dataLastModified, isCatchAllRepair } from "@/lib/seo";
-import { sitemapModelKeys } from "@/lib/slugs";
+import { modelPageKeys, sitemapModelKeys } from "@/lib/slugs";
 import { headlinePrices } from "@/lib/stats";
 
 /**
@@ -30,6 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .map((repair) => ({ url: `${siteOrigin}/repairs/${repair.slug}`, lastModified: data }));
   const brands = [...brandNames.entries()].filter(([, count]) => count >= 3).map(([slug]) => ({ url: `${siteOrigin}/${slug}`, lastModified: data }));
   const combos = [...wholeJob.entries()].filter(([, count]) => count >= 3).map(([key]) => ({ url: `${siteOrigin}/${key}`, lastModified: data }));
+  const modelBrands = [...new Set([...modelPageKeys(all)].map((key) => key.split("/")[0]))].map((slug) => ({ url: siteOrigin + "/" + slug + "/models", lastModified: data }));
   const modelPages = sitemapModelKeys(all).map((key) => ({ url: `${siteOrigin}/${key}`, lastModified: data }));
   return [
     { url: siteOrigin, lastModified: data },
@@ -40,11 +41,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteOrigin}/labor-rates`, lastModified: data },
     { url: `${siteOrigin}/data`, lastModified: data },
     { url: `${siteOrigin}/guides`, lastModified: data },
+    { url: siteOrigin + "/repair-or-replace", lastModified: data },
     ...guides.filter((guide) => (repairCounts.get(guide.slug) ?? 0) >= 3).map((guide) => ({ url: `${siteOrigin}/guides/${guide.slug}`, lastModified: data })),
     { url: `${siteOrigin}/privacy`, lastModified: built },
     ...repairs,
     ...brands,
     ...combos,
+    ...modelBrands,
     ...modelPages,
   ];
 }
