@@ -48,17 +48,3 @@ export const adminCookie = {
   name: cookieName,
   maxAge: 14 * 24 * 60 * 60,
 };
-
-const loginHits = new Map<string, number[]>();
-
-export function allowLogin(ip: string): boolean {
-  const now = Date.now();
-  const recent = (loginHits.get(ip) ?? []).filter((time) => now - time < 15 * 60 * 1000);
-  if (recent.length >= 8) {
-    loginHits.set(ip, recent);
-    return false;
-  }
-  recent.push(now);
-  loginHits.set(ip, recent);
-  return true;
-}

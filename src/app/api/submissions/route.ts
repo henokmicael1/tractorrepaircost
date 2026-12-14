@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { getIdentity } from "../../../../cursor/identity";
-import { allowSubmission, clientIp, sameOriginWrite } from "@/lib/guard";
+import { allowSubmission, sameOriginWrite } from "@/lib/guard";
 import { allowedInvoiceType, invoiceLimit, sniffImage } from "@/lib/images";
 import { canonicalizeBrand, canonicalizeRepair, cleanModel, type Provider } from "@/lib/normalize";
 import { plainText } from "@/lib/format";
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   const form = await request.formData();
   const keep = preserved(form);
   if (plainText(String(form.get("company") ?? ""), 80) !== "") redirect("/add/thanks");
-  if (!allowSubmission(clientIp(request.headers))) redirect(back({ ...keep, error: "rate" }));
+  if (!(await allowSubmission(request.headers))) redirect(back({ ...keep, error: "rate" }));
 
   const brandInput = String(form.get("brand") ?? "").trim();
   const brand =

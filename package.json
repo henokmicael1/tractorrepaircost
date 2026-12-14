@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "import": "tsx scripts/import-prices.ts",
-    "test": "node --import tsx --test src/lib/normalize.test.ts src/lib/stats.test.ts src/lib/zip.test.ts src/lib/verdict.test.ts"
+    "test": "node --import tsx --test src/lib/normalize.test.ts src/lib/stats.test.ts src/lib/zip.test.ts src/lib/verdict.test.ts src/lib/guard.test.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",

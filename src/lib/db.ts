@@ -9,6 +9,8 @@ const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
 // module more than once and reload it on edits, and each copy must share one database.
 const cache = globalThis as unknown as { dbPool?: pg.Pool; dbLocal?: Promise<PGlite> };
 
+type Query = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
+
 export async function sql<T = Record<string, unknown>>(
   text: string,
   params: unknown[] = [],
@@ -17,6 +19,35 @@ export async function sql<T = Record<string, unknown>>(
     cache.dbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
     return (await cache.dbPool.query(text, params)).rows as T[];
   }
+  return (await (await localDatabase()).query<T>(text, params)).rows;
+}
+
+/** One transaction on the shared database, so a rate-limit check and insert cannot split across workers. */
+export async function withTransaction<T>(fn: (query: Query) => Promise<T>): Promise<T> {
+  if (databaseUrl !== "") {
+    cache.dbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
+    const client = await cache.dbPool.connect();
+    try {
+      await client.query("begin");
+      const query: Query = async (text, params = []) => (await client.query(text, params)).rows as never;
+      const result = await fn(query);
+      await client.query("commit");
+      return result;
+    } catch (error) {
+      await client.query("rollback").catch(() => undefined);
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+  const db = await localDatabase();
+  return db.transaction(async (tx) => {
+    const query: Query = async (text, params = []) => (await tx.query(text, params)).rows as never;
+    return fn(query);
+  });
+}
+
+async function localDatabase(): Promise<PGlite> {
   // A build on the host can briefly run without DATABASE_URL, and the platform builds
   // it again, so only the published server refuses.
   const building =
@@ -28,7 +59,7 @@ export async function sql<T = Record<string, unknown>>(
     cache.dbLocal = undefined;
     throw error;
   });
-  return (await (await cache.dbLocal).query<T>(text, params)).rows;
+  return cache.dbLocal;
 }
 
 async function startLocal(): Promise<PGlite> {
