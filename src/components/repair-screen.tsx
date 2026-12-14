@@ -170,6 +170,8 @@ export function RepairScreen({
           {thin && allBrand ? (
             <p className="mb-4 rounded-[4px] border border-n-200 bg-n-50 p-3 text-[16px] leading-6">Few prices here yet. For a wider view, see <Link className="font-semibold text-brand-700 underline" href={allBrand.href}>this repair on all brands</Link>: {allBrand.count} prices, {money(allBrand.low)}–{money(allBrand.high)}.</p>
           ) : null}
+          {visible.length > 0 ? (
+            <>
           <h2 id="prices" className="scroll-mt-24 font-display text-[22px] font-bold min-[1100px]:text-[24px]">Every price we have ({visible.length})</h2>
           <FilterToolbar
             paid={query.paid === "1"}
@@ -180,6 +182,8 @@ export function RepairScreen({
             counts={{ all: visible.length, paid: visible.filter((price) => price.kind === "paid").length, quoted: visible.filter((price) => price.kind === "quoted").length }}
           />
           <PriceList rows={visible} showBrand={!brandSlug} />
+            </>
+          ) : null}
           {parts.length + labor.length > 0 ? (
             <Accordion className="mt-4">
               {parts.length > 0 ? <AccordionItem value="parts" title={`Parts only (${parts.length})`}><PriceList rows={parts} showBrand={!brandSlug} /></AccordionItem> : null}
