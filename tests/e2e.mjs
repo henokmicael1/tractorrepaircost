@@ -53,6 +53,36 @@ try {
       if (response.status !== 200 || cssStatus !== 200) bad.push(path + " " + response.status + " css " + cssStatus);
     }
     record("sitemap urls all 200 (" + paths.length + ")", paths.length > 40 && bad.length === 0, bad.slice(0, 5).join("; "));
+    // SEO v9: guides, data page and CSV.
+    const guidePaths = paths.filter((path) => path.startsWith("/guides/"));
+    record("sitemap lists /guides, /data and 5+ guides", paths.includes("/guides") && paths.includes("/data") && guidePaths.length >= 5, String(guidePaths.length));
+    const guideBad = [];
+    for (const path of guidePaths) {
+      const html = await (await fetch(base + path, { headers: { "x-trc-test": "1" } })).text();
+      const article = (html.match(/<article[\s\S]*?<\/article>/) ?? [""])[0].replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
+      const words = article.split(/\s+/).filter(Boolean).length;
+      const title = (html.match(/<title>([^<]*)<\/title>/) ?? [])[1] ?? "";
+      const types = [...html.matchAll(/"@type":"(Article|FAQPage|BreadcrumbList)"/g)].map((match) => match[1]);
+      if (words < 600 || words > 900) guideBad.push(path + " words " + words);
+      if (!title || title.length > 70) guideBad.push(path + " title " + title.length);
+      if (!["Article", "FAQPage", "BreadcrumbList"].every((type) => types.includes(type))) guideBad.push(path + " jsonld " + types.join("+"));
+      if (/\$\$|NaN|undefined/.test(article)) guideBad.push(path + " bad text");
+    }
+    record("guides: 600-900 words, title <=70, Article+FAQPage+BreadcrumbList, no stray text", guideBad.length === 0, guideBad.slice(0, 4).join("; "));
+    const dataHtml = await (await fetch(base + "/data", { headers: { "x-trc-test": "1" } })).text();
+    record("data page has Dataset with CSV download", /"@type":"Dataset"/.test(dataHtml) && dataHtml.includes("/data/tractor-repair-prices.csv"));
+    const csv = await fetch(base + "/data/tractor-repair-prices.csv");
+    const csvText = await csv.text();
+    const csvLines = csvText.trim().split(/\r?\n/);
+    record("csv served as text/csv with a header and 400+ rows", csv.status === 200 && /text\/csv/.test(csv.headers.get("content-type") ?? "") && /^id,brand,model,repair,price_usd/.test(csvLines[0] ?? "") && csvLines.length > 400, csv.status + " " + csv.headers.get("content-type") + " " + csvLines.length);
+    record("csv rows all carry a source link", csvLines.slice(1).every((line) => /https?:\/\//.test(line)));
+    const longTitles = [];
+    for (const path of paths) {
+      const html = await (await fetch(base + path, { headers: { "x-trc-test": "1" } })).text();
+      const title = (html.match(/<title>([^<]*)<\/title>/) ?? [])[1] ?? "";
+      if (title.length > 70) longTitles.push(path + " " + title.length);
+    }
+    record("every sitemap title is 70 characters or fewer", longTitles.length === 0, longTitles.slice(0, 4).join("; "));
   }
   for (const width of [375, 768, 1024, 1280]) {
     const page = await pageAt(width);
