@@ -23,7 +23,11 @@ npm run deploy:vinext
 
 `0003_seed_prices.sql` is built from `prices_combined.csv` by `npx tsx scripts/seed-prices.ts`. Rows with `audit_status` of `removed` are skipped. Stored price types are `whole_job`, `parts_only`, and `labor_only`.
 
-The worker serves the same rows from the bundled `src/data/prices.json`. A page does not `SELECT` `seed_prices`, and it does not keep a schema promise or any other Promise across requests. Approved owner submissions are still one small read. Search, popular repairs, and the repair index are plain data built once when the isolate starts. Deploy v5 to a staging worker and run the load test there before production. There is no new migration.
+The worker serves seed rows from the bundled `src/data/prices.json`. It does not `SELECT` `seed_prices`, and it does not keep a Promise across requests. Approved owner rows are one small read, remembered as plain data for 5 minutes. Schema setup runs only when that table is missing, not on every request.
+
+Public GET HTML is stored in the Workers Cache (`caches.default`) for about 300 seconds, then served stale for a day while one request refreshes it. A cache hit does not render React. `/admin`, `/api`, `/add`, and any response with `Set-Cookie` are not cached. Quote checks and other public URLs are cached by the full URL. An approval shows up on the next cache miss, within about 5 minutes. There is no new migration.
+
+`node scripts/cpu-profile.mjs` prints wall-clock time and the `x-trc-cache` header. That is not Cloudflare CPU time. CPU milliseconds appear only in the Workers log.
 
 After the workers.dev suite passes, add the apex and www routes and deploy again.
 

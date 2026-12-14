@@ -4,12 +4,12 @@ export default defineConfig({
   accountId: "e7579b6e7e056390c77212cae0da9e29",
   worker: defineWorker({
     name: "tractor-repair-cost",
-    entrypoint: "vinext/server/fetch-handler",
+    entrypoint: "./src/worker.ts",
     compatibilityDate: "2026-12-14",
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
-      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*", "!/search.json", "!/photos/*"],
     },
     env: {
       ASSETS: bindings.assets(),

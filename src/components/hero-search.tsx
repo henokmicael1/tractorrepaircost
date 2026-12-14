@@ -2,12 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { rankSearch, type SearchItem } from "@/lib/search";
+import { useSearchItems } from "@/components/search-catalog";
+import { rankSearch } from "@/lib/search";
 
-export function HeroSearch({ items }: { items: SearchItem[] }) {
+export function HeroSearch() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const items = useSearchItems(open);
   const matches = useMemo(() => (query.trim() ? rankSearch(query, items) : []), [query, items]);
   return (
     <form

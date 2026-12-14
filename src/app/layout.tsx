@@ -4,9 +4,7 @@ import { Archivo, Inter } from "next/font/google";
 import { site, siteOrigin } from "@/config";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { TooltipProvider } from "@/components/ui/overlay";
-import { primeWorker } from "@/lib/db";
-import { prepared } from "@/lib/prepared";
+import { copyWorkerSecrets } from "@/lib/db";
 import "./globals.css";
 
 const sans = Inter({
@@ -41,8 +39,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  await primeWorker();
-  const searchItems = prepared.search;
+  await copyWorkerSecrets();
   const beacon = (process.env.CF_BEACON_TOKEN ?? (globalThis as { __cfBeacon?: string }).__cfBeacon ?? "").trim();
   const beaconToken = /^[A-Za-z0-9_-]{8,80}$/.test(beacon) ? beacon : "";
   return (
@@ -54,11 +51,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:px-3 focus:py-2">
           Skip to content
         </a>
-        <TooltipProvider>
-          <SiteHeader items={searchItems} />
-          <main id="content" className="flex-1">{children}</main>
-          <SiteFooter />
-        </TooltipProvider>
+        <SiteHeader />
+        <main id="content" className="flex-1">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );

@@ -4,7 +4,8 @@ import { site, siteOrigin } from "@/config";
 import { RepairScreen } from "@/components/repair-screen";
 import { brandContentBySlug } from "../../../../content/brands";
 import { repairContentBySlug } from "../../../../content/repairs";
-import { byBrandRepair, byRepair, indexableRepair, knownRepair, prepared, prices, repairSiblings } from "@/lib/assemble";
+import { byBrandRepair, byRepair, indexableRepair, knownRepair, prepared, repairSiblings } from "@/lib/assemble";
+import { getAllPrices } from "@/lib/catalog";
 import type { PriceQuery } from "@/lib/filters";
 import { headlinePrices, statPrice, tierFor } from "@/lib/stats";
 import { priceMeta } from "@/lib/seo";
@@ -14,7 +15,7 @@ const reserved = new Set(["repairs", "check", "add", "methodology", "about", "sh
 
 export async function generateMetadata({ params }: { params: Promise<{ brand: string; repair: string }> }): Promise<Metadata> {
   const { brand, repair } = await params;
-  const all = await prices();
+  const all = await getAllPrices();
   const info = knownRepair(repair, all);
   const brandName = all.find((price) => price.brandSlug === brand)?.brand ?? brandContentBySlug(brand)?.name;
   if (!info || !brandName || reserved.has(brand)) return { title: "Repair prices" };
@@ -41,7 +42,7 @@ export default async function BrandRepairPage({
   const { brand, repair } = await params;
   const query = await searchParams;
   if (!slugPattern.test(brand) || !slugPattern.test(repair) || reserved.has(brand) || brand === "unknown") notFound();
-  const all = await prices();
+  const all = await getAllPrices();
   const info = knownRepair(repair, all);
   const sample = all.find((price) => price.brandSlug === brand);
   const brandInfo = brandContentBySlug(brand);

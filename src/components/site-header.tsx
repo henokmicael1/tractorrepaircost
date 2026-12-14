@@ -5,7 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Command } from "cmdk";
 import { Menu, Search } from "lucide-react";
-import { rankSearch, type SearchItem } from "@/lib/search";
+import { useSearchItems } from "@/components/search-catalog";
+import { rankSearch } from "@/lib/search";
 import { Mark } from "@/components/mark";
 import { Sheet } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,7 @@ const links = [
   { href: "/labor-rates", label: "Labor rates" },
 ];
 
-export function SiteHeader({ items }: { items: SearchItem[] }) {
+export function SiteHeader() {
   const pathname = usePathname();
   const ink = pathname === "/";
   const [menu, setMenu] = useState(false);
@@ -64,14 +65,15 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
         </div>
         </div>
       </Sheet>
-      <SearchDialog open={search} onOpenChange={setSearch} items={items} />
+      <SearchDialog open={search} onOpenChange={setSearch} />
     </header>
   );
 }
 
-function SearchDialog({ open, onOpenChange, items }: { open: boolean; onOpenChange: (open: boolean) => void; items: SearchItem[] }) {
+function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const items = useSearchItems(open);
   const matches = useMemo(() => (query.trim() ? rankSearch(query, items) : items.slice(0, 8)), [query, items]);
   function go(href: string) {
     onOpenChange(false);

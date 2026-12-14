@@ -24,7 +24,6 @@ const chips = [
 
 export default function HomePage() {
   const facts = prepared.facts;
-  const items = prepared.search;
   const popular = prepared.popular;
   const brands = prepared.brands;
 
@@ -36,8 +35,8 @@ export default function HomePage() {
           <p className="text-[12px] font-semibold tracking-[0.06em] text-[var(--on-ink)] uppercase">Independent repair price ledger</p>
           <h1 className="mt-3 max-w-[16ch] font-display text-[34px] leading-[38px] font-extrabold tracking-[-0.02em] sm:text-[48px] sm:leading-[52px]">What should that tractor repair cost?</h1>
           <p className="mt-4 max-w-[42ch] text-[18px] leading-7 text-[var(--on-ink)]">Real prices from owners and public forums. Every price links to its source.</p>
-          <HeroSearch items={items} />
-          <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+          <HeroSearch />
+          <div className="mt-4 flex flex-wrap gap-2">
             {chips.map((chip) => (
               <Link key={chip.href} href={chip.href} className="inline-flex h-11 shrink-0 items-center rounded-[4px] border border-white/50 px-3 text-[14px] font-semibold whitespace-nowrap text-white no-underline">
                 {chip.label}

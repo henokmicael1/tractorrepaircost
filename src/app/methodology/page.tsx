@@ -3,19 +3,16 @@ import Link from "next/link";
 import { site } from "@/config";
 import { ProseToc } from "@/components/prose-toc";
 import { Badge } from "@/components/ui/badge";
-import { prices } from "@/lib/assemble";
-import { siteFacts } from "@/lib/facts";
-import { headlinePrices } from "@/lib/stats";
+import { prepared } from "@/lib/prepared";
 
 export const metadata: Metadata = {
   title: { absolute: `How we get and check tractor repair prices | ${site.name}` },
   alternates: { canonical: "/methodology" },
 };
 
-export default async function MethodologyPage() {
-  const all = await prices();
-  const facts = siteFacts(all);
-  const whole = headlinePrices(all).rows.length;
+export default function MethodologyPage() {
+  const facts = prepared.facts;
+  const whole = facts.wholeJob;
   return (
     <div className="shell lg:grid lg:grid-cols-[200px_minmax(0,68ch)] lg:items-start lg:gap-10">
       <ProseToc items={[{ href: "#sources", label: "Where prices come from" }, { href: "#check", label: "How we check" }, { href: "#labels", label: "Labels" }, { href: "#typical", label: "Typical" }, { href: "#left-out", label: "What we leave out" }, { href: "#limits", label: "Limits" }, { href: "#money", label: "How we make money" }, { href: "#fix", label: "Fix a price" }]} />

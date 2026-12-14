@@ -2,12 +2,12 @@ import type { MetadataRoute } from "next";
 import { siteOrigin } from "@/config";
 import { brandContent } from "../../content/brands";
 import { repairContent } from "../../content/repairs";
-import { prices } from "@/lib/assemble";
+import { importedPrices } from "@/lib/catalog";
 import { modelSlug } from "@/lib/search";
 import { headlinePrices } from "@/lib/stats";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const all = await prices();
+  const all = importedPrices();
   const now = new Date();
   const repairs = repairContent
     .filter((repair) => headlinePrices(all.filter((price) => price.repairSlug === repair.slug)).rows.length >= 3)
