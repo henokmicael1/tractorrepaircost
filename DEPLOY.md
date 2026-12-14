@@ -63,3 +63,16 @@ Prod checks: smoke 17 URLs all 200; sitemap sweep 61/61 = 200 (19 model pages in
 - Prices are bundled from src/data/prices.json (not read from D1). Adding data = update prices.json AND run node --import tsx scripts/write-search-index.ts (public/search.json), then deploy. Mirror in D1 seed_prices / migrations/d1/0003 (done).
 - D1 backup: /workspace/trc-backups/d1-pre-data-expansion-20261214-082035.sql; bookmark 00000046-00000000-00005141-57bfb07f345cd1278f74725ab859a0d7.
 - Note: tests/e2e.mjs submits test rows (x-trc-test only skips events). Clean by created_at window afterwards.
+
+## SEO v8 (2026-12-14, live)
+- Branch seo-v8, production version a5f3db2c-cd8b-40e6-8589-51b3ba917163 (code commit ed56671). Rollback: npx wrangler rollback 780b7ec7-a6d4-4174-9440-f0035c60d0b1.
+- D1 backup /workspace/trc-backups/d1-pre-seo-v8-20261214-091018.sql; bookmark 0000004e-0000002a-00005141-ec4ea1a46192d42d6b5a9ecac63ce66d. No migration in this release.
+- Page metadata now goes in <head> for every visitor (next.config.ts htmlLimitedBots). Do not remove it: without it the edge cache can store the version with title/description in a hidden div at the end of the body.
+- COMMIT BEFORE YOU BUILD. The HTML edge cache key is the git HEAD short id. Deploying uncommitted changes reuses the previous key and serves old HTML.
+- Titles, descriptions, intros, FAQ and Dataset JSON-LD all come from src/lib/seo.ts (seoStats). Sitemap lastmod comes from git (vite.config.ts defines __TRC_DATA_LASTMOD__ / __TRC_BUILD_DATE__).
+- Missing-page events are logged in src/worker.ts, only for real 404 responses.
+- Tests: x-trc-test:1 submissions are tagged [trc-test], hidden from the site, and e2e purges them via POST /api/admin/purge-test (admin session). Staging e2e is safe to run again.
+- IndexNow: public/4d10a96fc02c9aaf3c730e583c838cdb.txt, submit with node scripts/seo/indexnow.mjs after data changes.
+- Tools: scripts/seo/crawl.mjs <base> <out.json> (sitemap crawl), missload.mjs <base> <n> (cache-miss load, do not point at production casually: free-plan CPU limit gives ~1-4% 503 on cold renders), gql.mjs <script> <minutes> (CPU/errors from GraphQL), shots.mjs.
+- Known: free-plan cold renders take ~27 ms CPU (limit 10 ms), so 1-4% of uncached requests can return 503 (error 1102). Workers Paid ($5/month) fixes it.
+- Static assets served without the Worker: favicon.ico, apple-touch-icon.png, icon-192/512.png, og.png, IndexNow key (runWorkerFirst exclusions in cloudflare.config.ts).
