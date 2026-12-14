@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tractor-repair-cost",
+  "account_id": "e7579b6e7e056390c77212cae0da9e29",
+  "compatibility_date": "2026-12-14",
+  "workers_dev": true,
+  "preview_urls": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tractor-repair-cost",
+      "database_id": "3286ead3-31d9-4da1-8d03-fbbf59447a15",
+      "migrations_dir": "migrations/d1"
+    }
+  ]
+}

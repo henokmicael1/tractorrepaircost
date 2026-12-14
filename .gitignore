@@ -42,6 +42,8 @@ next-env.d.ts
 
 # local database
 .pglite/
+.wrangler/
+.dev.vars
 /dist/
 .vinext/
 .cloudflare/

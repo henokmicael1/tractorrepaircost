@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 
-const base = process.env.E2E_BASE ?? "http://127.0.0.1:3210";
+const base = (process.env.BASE_URL ?? process.env.E2E_BASE ?? "http://127.0.0.1:8787").replace(/\/$/, "");
 const token = process.env.TRACTOR_REPAIR_ADMIN_TOKEN ?? "local-review-token";
 const chrome = process.env.CHROME_PATH ?? "/usr/bin/google-chrome-stable";
 const results = [];
@@ -94,25 +94,27 @@ try {
       await desktop.locator("#invoice").setInputFiles({ name: "invoice.png", mimeType: "image/png", buffer: png });
       if (file === "consent") await desktop.locator("input[name=invoiceConsent]").check();
     }
-    await desktop.locator("form[action='/api/submissions'] button[type=submit]").click();
-    await desktop.waitForURL("**/add**");
+    await Promise.all([
+      desktop.waitForURL(/\/add\/thanks|error=/),
+      desktop.locator("form[action='/api/submissions'] button[type=submit]").click(),
+    ]);
     return desktop.url() + " " + (await desktop.locator("body").innerText());
   }
 
   const plain = await submit("4100");
-  record("add without photo", plain.includes("Thank you") || plain.includes("thanks"));
+  record("add without photo", plain.includes("/add/thanks"));
   await desktop.goto(`${base}/add?step=3&repair=clutch-replacement&covers=total&price=4200&status=paid&by=dealer&year=2024`);
   await desktop.locator("#invoice").setInputFiles({ name: "invoice.png", mimeType: "image/png", buffer: png });
   await desktop.locator("form[action='/api/submissions'] button[type=submit]").click();
   await desktop.waitForTimeout(400);
   record("photo needs consent", !desktop.url().includes("thanks"));
   const withPhoto = await submit("4300", "consent");
-  record("add with photo", withPhoto.includes("Thank you") || withPhoto.includes("invoice"));
+  record("add with photo", withPhoto.includes("/add/thanks"));
 
   let limited = false;
   for (let i = 0; i < 10; i += 1) {
     const text = await submit(4400 + i);
-    if (text.includes("wait") || text.includes("error=rate")) {
+    if (text.includes("error=rate") || text.includes("wait a little")) {
       limited = true;
       break;
     }
@@ -135,11 +137,11 @@ try {
     await card.getByRole("button", { name: "Approve" }).click();
     await desktop.waitForLoadState("networkidle");
     record("approve deletes photo", (await desktop.locator("body").innerText()).toLowerCase().includes("deleted"));
-    const reject = desktop.locator("li").filter({ hasText: "$4,100" }).getByRole("button", { name: "Reject" });
-    if (await reject.count()) {
-      await reject.click();
+    const waiting = desktop.locator("li").filter({ hasText: "$4,100" });
+    if (await waiting.count()) {
+      await waiting.first().getByRole("button", { name: "Reject" }).click();
       await desktop.waitForLoadState("networkidle");
-      record("reject", (await desktop.locator("body").innerText()).includes("Rejected"));
+      record("reject", /rejected/i.test(await desktop.locator("body").innerText()));
     } else {
       record("reject", false, "submission not in the queue");
     }

@@ -9,16 +9,27 @@ const runtime = globalThis as unknown as { __trcSchema?: Promise<void>; __trcAdm
 
 /** Copy Worker secrets into the process and return D1 when this request is on Cloudflare. */
 export async function primeWorker(): Promise<D1Database | null> {
-  if (typeof navigator === "undefined" || navigator.userAgent !== "Cloudflare-Workers") return null;
-  const loaded = await import(/* @vite-ignore */ "cloudflare:workers");
-  const env = loaded.env as { DB?: D1Database; TRACTOR_REPAIR_ADMIN_TOKEN?: string };
+  let loaded: { env?: { DB?: D1Database; TRACTOR_REPAIR_ADMIN_TOKEN?: string } };
+  try {
+    loaded = await import(/* webpackIgnore: true */ /* @vite-ignore */ "cloudflare:workers");
+  } catch {
+    return null;
+  }
+  const env = loaded.env;
   const token = env.TRACTOR_REPAIR_ADMIN_TOKEN?.trim() ?? "";
   if (token) runtime.__trcAdmin = token;
-  const database = env.DB;
+  const database = env?.DB;
   if (!database) return null;
-  runtime.__trcSchema ??= database.exec(d1Schema).then(() => undefined);
+  runtime.__trcSchema ??= applyD1Schema(database);
   await runtime.__trcSchema;
   return database;
+}
+
+async function applyD1Schema(database: D1Database): Promise<void> {
+  const statements = d1Schema.split(";").map((statement) => statement.trim()).filter((statement) => statement.length > 0);
+  for (const statement of statements) {
+    await database.prepare(statement).run();
+  }
 }
 
 function bindValue(value: unknown): unknown {

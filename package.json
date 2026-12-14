@@ -10,9 +10,10 @@
     "import": "tsx scripts/import-prices.ts",
     "test": "node --import tsx --test src/lib/normalize.test.ts src/lib/stats.test.ts src/lib/zip.test.ts src/lib/verdict.test.ts src/lib/guard.test.ts src/lib/csv.test.ts src/lib/admin-auth.test.ts src/lib/sqlite.test.ts",
     "e2e": "node tests/e2e.mjs",
-    "dev:vinext": "vite dev --port 3001",
+    "dev:vinext": "vite dev --port 8787",
+    "dev:worker": "vite dev --port 8787 --host 127.0.0.1",
     "build:vinext": "vite build",
-    "start:vinext": "vite preview",
+    "start:vinext": "vite preview --port 8787 --host 127.0.0.1",
     "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
@@ -44,7 +45,8 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5",
-    "vite": "^8.3.0"
+    "vite": "^8.3.0",
+    "wrangler": "^4.173.1"
   },
   "type": "module"
 }
