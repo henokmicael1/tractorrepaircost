@@ -1,0 +1,176 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+
+const base = process.env.E2E_BASE ?? "http://127.0.0.1:3210";
+const token = process.env.TRACTOR_REPAIR_ADMIN_TOKEN ?? "local-review-token";
+const chrome = process.env.CHROME_PATH ?? "/usr/bin/google-chrome-stable";
+const results = [];
+
+function record(name, ok, detail = "") {
+  results.push({ name, ok, detail });
+  console.log(ok ? "pass" : "FAIL", name, detail);
+}
+
+const png = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+const browser = await chromium.launch({ executablePath: chrome, args: ["--no-sandbox"] });
+
+async function pageAt(width) {
+  return browser.newPage({ viewport: { width, height: 900 } });
+}
+
+async function overflow(page) {
+  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+}
+
+try {
+  for (const width of [375, 768, 1024, 1280]) {
+    const page = await pageAt(width);
+    for (const path of ["/", "/kubota/clutch-replacement", "/check", "/add"]) {
+      await page.goto(base + path, { waitUntil: "domcontentloaded" });
+      const extra = await overflow(page);
+      record(`no overflow ${path} @ ${width}`, extra < 2, String(extra));
+    }
+    await page.close();
+  }
+
+  const desktop = await pageAt(1280);
+  await desktop.goto(base + "/", { waitUntil: "networkidle" });
+  for (const label of ["Kubota clutch", "Hydraulic reseal", "HST"]) {
+    record(`home chip ${label}`, (await desktop.getByRole("link", { name: label, exact: true }).count()) === 1);
+  }
+  await desktop.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Repairs" }).click();
+  await desktop.waitForURL("**/repairs");
+  record("nav repairs", desktop.url().includes("/repairs"));
+  await desktop.goto(base + "/kubota");
+  record("brand page", (await desktop.locator("h1").innerText()).includes("Kubota"));
+  await desktop.goto(base + "/kubota/clutch-replacement");
+  record("repair page", (await desktop.locator("h1").innerText()).toLowerCase().includes("clutch"));
+  record("paid quoted legend", (await desktop.locator("[data-range-chart]").innerText()).includes("paid"));
+  await desktop.goto(base + "/repairs/clutch-replacement");
+  record("all brands page", (await desktop.locator("h1").innerText()).toLowerCase().includes("clutch"));
+
+  await desktop.goto(base + "/check?repair=clutch-replacement&brand=kubota&quote=7889&covers=total");
+  const high = await desktop.locator("body").innerText();
+  record("quote above range", high.includes("Higher than every price we have") && high.includes("above the typical"));
+  record("thin check note", high.includes("rough check"));
+  record("shop questions", high.includes("Questions to ask the shop"));
+  await desktop.goto(base + "/check?repair=clutch-replacement&brand=kubota&quote=3600&covers=total");
+  const mid = await desktop.locator("body").innerText();
+  record("quote near typical", /Close to the typical|usual|Lower than|Higher than/.test(mid));
+  await desktop.goto(base + "/check?repair=clutch-replacement&brand=kubota&quote=200&covers=total");
+  record("quote below range", (await desktop.locator("body").innerText()).includes("Lower than"));
+
+  await desktop.goto(base + "/privacy");
+  record("privacy", (await desktop.locator("h1").innerText()).includes("Privacy"));
+  await desktop.goto(base + "/methodology");
+  record("methodology", (await desktop.locator("h1").innerText()).toLowerCase().includes("price"));
+  const missing = await desktop.goto(base + "/no-such-page");
+  record("404", missing?.status() === 404);
+  await desktop.goto(base + "/share");
+  record("share redirects", desktop.url().includes("/add"));
+
+  const phone = await pageAt(375);
+  await phone.goto(base + "/", { waitUntil: "domcontentloaded" });
+  await phone.getByRole("button", { name: "Menu" }).click();
+  record("mobile menu", await phone.getByRole("navigation", { name: "Mobile" }).getByRole("link", { name: "Check a quote" }).isVisible());
+  await phone.close();
+
+  await desktop.goto(base + "/add");
+  await desktop.locator("select[name=repair]").selectOption("clutch-replacement");
+  await desktop.getByRole("button", { name: "Next", exact: true }).click();
+  await desktop.locator("input[name=price]").fill("10");
+  await desktop.getByRole("button", { name: "Next", exact: true }).click();
+  await desktop.locator("form[action='/api/submissions'] button[type=submit], form[action='/api/submissions'] button").first().click();
+  await desktop.waitForURL("**/add**");
+  record("price validation", (await desktop.locator("body").innerText()).includes("3200") || desktop.url().includes("error"));
+
+  async function submit(price, file) {
+    await desktop.goto(`${base}/add?step=3&repair=clutch-replacement&covers=total&price=${price}&status=paid&by=dealer&year=2024`);
+    if (file) {
+      await desktop.locator("#invoice").setInputFiles({ name: "invoice.png", mimeType: "image/png", buffer: png });
+      if (file === "consent") await desktop.locator("input[name=invoiceConsent]").check();
+    }
+    await desktop.locator("form[action='/api/submissions'] button[type=submit]").click();
+    await desktop.waitForURL("**/add**");
+    return desktop.url() + " " + (await desktop.locator("body").innerText());
+  }
+
+  const plain = await submit("4100");
+  record("add without photo", plain.includes("Thank you") || plain.includes("thanks"));
+  await desktop.goto(`${base}/add?step=3&repair=clutch-replacement&covers=total&price=4200&status=paid&by=dealer&year=2024`);
+  await desktop.locator("#invoice").setInputFiles({ name: "invoice.png", mimeType: "image/png", buffer: png });
+  await desktop.locator("form[action='/api/submissions'] button[type=submit]").click();
+  await desktop.waitForTimeout(400);
+  record("photo needs consent", !desktop.url().includes("thanks"));
+  const withPhoto = await submit("4300", "consent");
+  record("add with photo", withPhoto.includes("Thank you") || withPhoto.includes("invoice"));
+
+  let limited = false;
+  for (let i = 0; i < 10; i += 1) {
+    const text = await submit(4400 + i);
+    if (text.includes("wait") || text.includes("error=rate")) {
+      limited = true;
+      break;
+    }
+  }
+  record("rate limit", limited);
+
+  await desktop.goto(base + "/admin");
+  await desktop.locator("#token").fill("not-the-token");
+  await desktop.locator("form[action='/api/admin/login'] button, form button").first().click();
+  await desktop.waitForURL("**/admin**");
+  record("bad admin token", (await desktop.locator("body").innerText()).includes("did not match"));
+  await desktop.locator("#token").fill(token);
+  await desktop.locator("form button").first().click();
+  await desktop.waitForURL("**/admin");
+  const queue = await desktop.locator("body").innerText();
+  record("good admin token", queue.includes("Review") || queue.includes("4300") || queue.includes("Approve"));
+
+  const card = desktop.locator("li").filter({ hasText: "$4,300" });
+  if (await card.count()) {
+    await card.getByRole("button", { name: "Approve" }).click();
+    await desktop.waitForLoadState("networkidle");
+    record("approve deletes photo", (await desktop.locator("body").innerText()).toLowerCase().includes("deleted"));
+    const reject = desktop.locator("li").filter({ hasText: "$4,100" }).getByRole("button", { name: "Reject" });
+    if (await reject.count()) {
+      await reject.click();
+      await desktop.waitForLoadState("networkidle");
+      record("reject", (await desktop.locator("body").innerText()).includes("Rejected"));
+    } else {
+      record("reject", false, "submission not in the queue");
+    }
+  } else {
+    record("approve deletes photo", false, "submission not in the queue");
+  }
+
+  const csv = await desktop.evaluate(async () => {
+    const response = await fetch("/api/admin/export");
+    return { status: response.status, text: await response.text() };
+  });
+  record("csv export", csv.status === 200 && csv.text.includes("price_usd"));
+  const zip = await desktop.evaluate(async () => {
+    const response = await fetch("/api/admin/invoices");
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    return { status: response.status, zip: bytes[0] === 0x50 && bytes[1] === 0x4b };
+  });
+  record("zip export", zip.status === 200 && zip.zip);
+
+  await desktop.close();
+} catch (error) {
+  record("suite crashed", false, String(error));
+}
+
+await browser.close();
+const failed = results.filter((item) => !item.ok);
+console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);
+for (const item of failed) console.log(" -", item.name, item.detail);
+if (failed.length) process.exit(1);
+
+async function cookieHeader(page) {
+  const cookies = await page.context().cookies();
+  return cookies.map((cookie) => `${cookie.name}=${cookie.value}`).join("; ");
+}

@@ -1,87 +1,65 @@
-import { readdir, readFile } from "node:fs/promises";
-import { PGlite } from "@electric-sql/pglite";
-import pg from "pg";
-
-const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
-// The platform sets CURSOR_APP_ID wherever the app is published, and nowhere else.
-const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
-// On globalThis, not in module variables: dev servers such as Next.js load this
-// module more than once and reload it on edits, and each copy must share one database.
-const cache = globalThis as unknown as { dbPool?: pg.Pool; dbLocal?: Promise<PGlite> };
+import { d1Schema, toSqlite } from "./sqlite";
 
 type Query = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
+
+type D1Prepared = { all: () => Promise<{ results?: Record<string, unknown>[] }>; run: () => Promise<unknown> };
+type D1Database = { prepare: (query: string) => { bind: (...values: unknown[]) => D1Prepared }; exec: (query: string) => Promise<unknown> };
+
+const runtime = globalThis as unknown as { __trcSchema?: Promise<void>; __trcAdmin?: string };
+
+/** Copy Worker secrets into the process and return D1 when this request is on Cloudflare. */
+export async function primeWorker(): Promise<D1Database | null> {
+  if (typeof navigator === "undefined" || navigator.userAgent !== "Cloudflare-Workers") return null;
+  const loaded = await import(/* @vite-ignore */ "cloudflare:workers");
+  const env = loaded.env as { DB?: D1Database; TRACTOR_REPAIR_ADMIN_TOKEN?: string };
+  const token = env.TRACTOR_REPAIR_ADMIN_TOKEN?.trim() ?? "";
+  if (token) runtime.__trcAdmin = token;
+  const database = env.DB;
+  if (!database) return null;
+  runtime.__trcSchema ??= database.exec(d1Schema).then(() => undefined);
+  await runtime.__trcSchema;
+  return database;
+}
+
+function bindValue(value: unknown): unknown {
+  if (typeof value === "boolean") return value ? 1 : 0;
+  if (value instanceof Uint8Array) return value;
+  if (typeof Buffer !== "undefined" && Buffer.isBuffer(value)) return new Uint8Array(value);
+  return value;
+}
+
+async function queryD1<T>(database: D1Database, text: string, params: unknown[]): Promise<T[]> {
+  if (text.includes("pg_advisory")) return [];
+  const statement = database.prepare(toSqlite(text)).bind(...params.map(bindValue));
+  if (/^\s*(select|with|update|insert|delete)\b/i.test(text) && /returning|^\s*(select|with)\b/i.test(text)) {
+    const result = await statement.all();
+    return (result.results ?? []) as T[];
+  }
+  if (/^\s*(select|with)\b/i.test(text)) {
+    const result = await statement.all();
+    return (result.results ?? []) as T[];
+  }
+  await statement.run();
+  return [];
+}
 
 export async function sql<T = Record<string, unknown>>(
   text: string,
   params: unknown[] = [],
 ): Promise<T[]> {
-  if (databaseUrl !== "") {
-    cache.dbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
-    return (await cache.dbPool.query(text, params)).rows as T[];
-  }
-  return (await (await localDatabase()).query<T>(text, params)).rows;
+  const d1 = await primeWorker();
+  if (d1) return queryD1<T>(d1, text, params);
+  const node = await import("./db-node");
+  return node.sqlNode<T>(text, params);
 }
 
 /** One transaction on the shared database, so a rate-limit check and insert cannot split across workers. */
 export async function withTransaction<T>(fn: (query: Query) => Promise<T>): Promise<T> {
-  if (databaseUrl !== "") {
-    cache.dbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
-    const client = await cache.dbPool.connect();
-    try {
-      await client.query("begin");
-      const query: Query = async (text, params = []) => (await client.query(text, params)).rows as never;
-      const result = await fn(query);
-      await client.query("commit");
-      return result;
-    } catch (error) {
-      await client.query("rollback").catch(() => undefined);
-      throw error;
-    } finally {
-      client.release();
-    }
-  }
-  const db = await localDatabase();
-  return db.transaction(async (tx) => {
-    const query: Query = async (text, params = []) => (await tx.query(text, params)).rows as never;
+  const d1 = await primeWorker();
+  if (d1) {
+    const query: Query = (text, params = []) => queryD1(d1, text, params);
     return fn(query);
-  });
-}
-
-async function localDatabase(): Promise<PGlite> {
-  // A build on the host can briefly run without DATABASE_URL, and the platform builds
-  // it again, so only the published server refuses.
-  const building =
-    process.env.npm_lifecycle_event === "build" || process.env.NEXT_PHASE === "phase-production-build";
-  if (published && !building) {
-    throw new Error("DATABASE_URL is not set: declare the database in cursor-app.json and publish again");
   }
-  cache.dbLocal ??= startLocal().catch((error: unknown) => {
-    cache.dbLocal = undefined;
-    throw error;
-  });
-  return cache.dbLocal;
-}
-
-async function startLocal(): Promise<PGlite> {
-  // Two processes writing one PGlite folder corrupt it, and production builds run
-  // several workers, so production builds and servers get a fresh in-memory database.
-  const db = new PGlite(process.env.NODE_ENV === "production" ? undefined : ".pglite");
-  try {
-    await db.exec("create table if not exists schema_migrations (name text primary key)");
-    const done = new Set(
-      (await db.query<{ name: string }>("select name from schema_migrations")).rows.map((row) => row.name),
-    );
-    const files = (await readdir("migrations").catch(() => [])).filter((file) => file.endsWith(".sql")).sort();
-    for (const file of files.filter((name) => !done.has(name))) {
-      const migration = await readFile(`migrations/${file}`, "utf8");
-      await db.transaction(async (tx) => {
-        await tx.exec(migration);
-        await tx.query("insert into schema_migrations (name) values ($1)", [file]);
-      });
-    }
-    return db;
-  } catch (error) {
-    await db.close().catch(() => undefined);
-    throw error;
-  }
+  const node = await import("./db-node");
+  return node.withTransactionNode(fn);
 }

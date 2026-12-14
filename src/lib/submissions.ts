@@ -352,10 +352,12 @@ export async function invoiceArchive(): Promise<Uint8Array> {
 }
 
 function flag(value: unknown): boolean {
-  return value === true || value === "t" || value === "true" || value === 1;
+  return value === true || value === "t" || value === "true" || value === 1 || value === "1";
 }
 
 function asBytes(value: unknown): Uint8Array | null {
+  if (value instanceof ArrayBuffer) return new Uint8Array(value);
+  if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
   if (value instanceof Uint8Array) return value;
   if (typeof value === "string") {
     const hex = value.startsWith("\\x") ? value.slice(2) : null;

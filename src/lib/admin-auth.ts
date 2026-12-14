@@ -1,11 +1,13 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { sql } from "./db";
+import { primeWorker, sql } from "./db";
 
 const cookieName = "trc_admin";
 const sessionMs = 12 * 60 * 60 * 1000;
 
 export function adminToken(): string {
-  return process.env.TRACTOR_REPAIR_ADMIN_TOKEN?.trim() ?? "";
+  const fromEnv = process.env.TRACTOR_REPAIR_ADMIN_TOKEN?.trim() ?? "";
+  if (fromEnv) return fromEnv;
+  return ((globalThis as unknown as { __trcAdmin?: string }).__trcAdmin ?? "").trim();
 }
 
 export function tokenMatches(provided: string, expected: string): boolean {
@@ -56,6 +58,7 @@ async function signingKey(): Promise<string> {
 }
 
 export async function hasAdminSession(headers: { get(name: string): string | null }): Promise<boolean> {
+  await primeWorker();
   const token = adminToken();
   if (token === "") return false;
   const id = sessionFromCookie(headers.get("cookie"), await signingKey());
@@ -74,6 +77,7 @@ export async function requireAdmin(request: { headers: { get(name: string): stri
 }
 
 export async function startAdminSession(): Promise<string> {
+  await primeWorker();
   const token = adminToken();
   const id = randomBytes(32).toString("hex");
   const expires = new Date(Date.now() + sessionMs);
