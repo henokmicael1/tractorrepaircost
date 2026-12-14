@@ -138,7 +138,7 @@ try {
   await desktop.goto(base + "/repairs/clutch-replacement");
   record("all brands page", (await desktop.locator("h1").innerText()).toLowerCase().includes("clutch"));
 
-  await desktop.goto(base + "/check?repair=clutch-replacement&brand=kubota&quote=7889&covers=total");
+  await desktop.goto(base + "/check?repair=clutch-replacement&brand=kubota&quote=15000&covers=total");
   const high = await desktop.locator("body").innerText();
   record("quote above range", high.includes("Higher than every price we have") && high.includes("ABOVE ANYTHING WE HAVE") && high.includes("above the typical"));
   record("thin check note", high.includes("prices"));
