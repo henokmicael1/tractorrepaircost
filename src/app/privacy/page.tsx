@@ -47,6 +47,9 @@ export default function PrivacyPage() {
           We count how the site is used: the search text and whether it found a page, quote checks by repair and whether the quote was high, low, or close, when someone starts, submits, or has a price approved, whether a photo was attached, share-link clicks, whether a repair or quote page was helpful, and the path of a page that was not found. These counts have no name, no photo, and no IP address. We do not count bots, and we do not count our own test runs. The review page shows human counts by day, plus the last 7 days and the last 30 days.
         </p>
         <p className="mt-2">
+          We also keep daily totals of page views by how the visit started (a Google ad, Google search, another site, or direct), clicks on source links, finished price submissions, quote checks, CSV downloads, and clicks from a guide to a price page. These totals use no cookies, store no IP address or personal data, and the starting point is remembered only in your browser tab until you close it.
+        </p>
+        <p className="mt-2">
           If Cloudflare Web Analytics is turned on, its beacon is a separate counter from Cloudflare. We do not send it a price, a photo, or a search.
         </p>
       </section>

@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import Script from "next/script";
+import { ActionCounts } from "@/components/action-counts";
 import { Archivo, Inter } from "next/font/google";
 import { site, siteOrigin } from "@/config";
 import { SiteFooter } from "@/components/site-footer";
@@ -64,6 +66,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         <main id="content" className="flex-1">{children}</main>
         <SiteFooter />
+        <Suspense fallback={null}><ActionCounts /></Suspense>
       </body>
     </html>
   );

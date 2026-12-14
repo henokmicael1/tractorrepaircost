@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "import": "tsx scripts/import-prices.ts",
-    "test": "node --import tsx --test src/lib/normalize.test.ts src/lib/stats.test.ts src/lib/zip.test.ts src/lib/verdict.test.ts src/lib/guard.test.ts src/lib/csv.test.ts src/lib/admin-auth.test.ts src/lib/sqlite.test.ts src/lib/search.test.ts src/lib/events.test.ts src/lib/slugs.test.ts src/lib/seo.test.ts src/lib/guides.test.ts src/lib/public-csv.test.ts",
+    "test": "node --import tsx --test src/lib/normalize.test.ts src/lib/stats.test.ts src/lib/zip.test.ts src/lib/verdict.test.ts src/lib/guard.test.ts src/lib/csv.test.ts src/lib/admin-auth.test.ts src/lib/sqlite.test.ts src/lib/search.test.ts src/lib/events.test.ts src/lib/slugs.test.ts src/lib/seo.test.ts src/lib/guides.test.ts src/lib/public-csv.test.ts src/lib/counts.test.ts",
     "e2e": "node tests/e2e.mjs",
     "dev:vinext": "vite dev --port 8787",
     "dev:worker": "vite dev --port 8787 --host 127.0.0.1",
