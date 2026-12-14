@@ -10,6 +10,9 @@ describe("skipEvent", () => {
     assert.equal(skipEvent({ userAgent: "Mozilla/5.0 HeadlessChrome", testHeader: null, verifiedBot: false }), true);
     assert.equal(skipEvent({ userAgent: "Mozilla/5.0 Chrome", testHeader: "1", verifiedBot: false }), true);
     assert.equal(skipEvent({ userAgent: "Mozilla/5.0 Chrome", testHeader: null, verifiedBot: true }), true);
+    assert.equal(skipEvent({ userAgent: "Mozilla/5.0 Chrome", testHeader: null, verifiedBot: false, prefetch: true }), true);
+    assert.equal(skipEvent({ userAgent: "Mozilla/5.0 Chrome-Lighthouse", testHeader: null, verifiedBot: false }), true);
+    assert.equal(skipEvent({ userAgent: "Mozilla/5.0 Chrome", testHeader: null, verifiedBot: false, prefetch: false }), false);
   });
 
   it("keeps a normal browser and a Cubot phone", () => {

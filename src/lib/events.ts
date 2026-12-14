@@ -20,6 +20,7 @@ async function visitorShouldSkip(): Promise<boolean> {
       userAgent: incoming.get("user-agent"),
       testHeader: incoming.get("x-trc-test"),
       verifiedBot: incoming.get("x-trc-bot") === "1",
+      prefetch: Boolean(incoming.get("next-router-prefetch")) || (incoming.get("purpose") ?? "").toLowerCase() === "prefetch",
     });
   } catch {
     return false;
