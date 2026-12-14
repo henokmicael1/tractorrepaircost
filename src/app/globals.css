@@ -1,121 +1,67 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-paper: #f3efe4;
-  --color-desk: #e6dcc8;
-  --color-ink: #1c2b1e;
-  --color-muted: #445748;
-  --color-forest: #14663a;
-  --color-forest-dark: #0e4428;
-  --color-moss: #e3f3e4;
-  --color-orange: #c2410c;
-  --color-card: #fffdf8;
-  --color-line: #e0d6c6;
-  --color-gold: #f4e2b0;
-  --font-sans: var(--font-body), "Segoe UI", sans-serif;
-  --font-serif: var(--font-price), Georgia, serif;
+  --color-paper: #faf7f0;
+  --color-card: #ffffff;
+  --color-soil: #efe9da;
+  --color-ink: #1e2a1f;
+  --color-muted: #4b5648;
+  --color-line: #d9d3c3;
+  --color-line-strong: #8a8368;
+  --color-field: #1f5c38;
+  --color-field-dark: #14402a;
+  --color-field-tint: #e4efe6;
+  --color-rust: #b4470a;
+  --color-rust-dark: #8f3606;
+  --color-harvest: #f2c14e;
+  --color-amber-text: #7a4b00;
+  --color-amber-tint: #fbebc8;
+  --color-red-text: #9b1c1c;
+  --color-red-tint: #fbe3e0;
+  --color-blue-text: #1d4e89;
+  --color-blue-tint: #e3edf8;
+  --color-forest: #1f5c38;
+  --color-forest-dark: #14402a;
+  --color-moss: #e4efe6;
+  --color-orange: #b4470a;
+  --color-gold: #fbebc8;
+  --font-sans: var(--font-body), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-serif: var(--font-price), Georgia, "Times New Roman", serif;
 }
 
 html {
   color-scheme: light;
-  background: var(--color-desk);
+  background: var(--color-paper);
 }
 
 body {
-  background: var(--color-desk);
+  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 28px;
   font-variant-numeric: lining-nums;
-  font-feature-settings: "zero" 0;
+  font-feature-settings: "zero" 0, "ss01" 0, "cv01" 0;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-orange);
+  outline: 3px solid #1d4e89;
   outline-offset: 2px;
 }
 
-.gauge {
-  position: relative;
-  width: 16rem;
-  height: 8.6rem;
-  margin: 0.25rem auto 0;
-  overflow: hidden;
+a {
+  text-underline-offset: 3px;
 }
 
-.gauge-face {
-  width: 16rem;
-  height: 16rem;
-  border-radius: 999px;
-  background: conic-gradient(
-    from 270deg,
-    var(--color-forest) 0deg 58deg,
-    #e2b43a 58deg 122deg,
-    var(--color-orange) 122deg 180deg,
-    transparent 180deg 360deg
-  );
+.nums {
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
-.gauge-hole {
-  position: absolute;
-  top: 1.35rem;
-  left: 1.35rem;
-  width: 13.3rem;
-  height: 13.3rem;
-  border-radius: 999px;
-  background: var(--color-card);
-}
-
-.gauge-needle {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 4px;
-  height: 6.5rem;
-  margin-left: -2px;
-  border-radius: 999px;
-  background: var(--color-ink);
-  transform-origin: bottom center;
-  transform: rotate(calc(-90deg + var(--turn) * 180deg));
-}
-
-.gauge-cap {
-  position: absolute;
-  bottom: -0.45rem;
-  left: 50%;
-  width: 1rem;
-  height: 1rem;
-  margin-left: -0.5rem;
-  border-radius: 999px;
-  background: var(--color-ink);
-}
-
-.choice {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 3.5rem;
-  border: 2px solid var(--color-line);
-  border-radius: 1rem;
-  background: var(--color-card);
-  padding: 0.6rem 0.95rem;
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-
-.choice:has(input:checked) {
-  border-color: var(--color-forest);
-  background: var(--color-moss);
-}
-
-.choice input {
-  width: 1.25rem;
-  height: 1.25rem;
-  accent-color: var(--color-forest);
-}
-
-.hp {
-  position: absolute;
-  left: -10000px;
-  height: 0;
-  overflow: hidden;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

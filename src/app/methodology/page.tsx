@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { site } from "@/config";
+import { prices } from "@/lib/assemble";
+import { headlinePrices } from "@/lib/stats";
+
+export const metadata: Metadata = {
+  title: { absolute: `How we get and check tractor repair prices | ${site.name}` },
+  alternates: { canonical: "/methodology" },
+};
+
+export default async function MethodologyPage() {
+  const all = await prices();
+  const whole = headlinePrices(all).rows.length;
+  const repairs = new Set(all.map((price) => price.repairSlug)).size;
+  return (
+    <article className="max-w-prose space-y-8 text-[18px] leading-7">
+      <h1 className="font-serif text-[32px] font-bold leading-[38px]">How we get and check prices</h1>
+      <section>
+        <h2 className="font-serif text-[24px] font-semibold">Where prices come from</h2>
+        <p className="mt-2">Public forum posts, including TractorByNet, Orange Tractor Talks, Yesterday’s Tractors and others, plus prices owners add here. We store the price and a link. We don’t copy posts.</p>
+      </section>
+      <section>
+        <h2 className="font-serif text-[24px] font-semibold">How we check each price</h2>
+        <p className="mt-2">Every forum price was read by a person. We removed other equipment, joke or made-up numbers, secondhand stories, and prices we couldn’t tie to a repair. The site now shows {all.length} prices across {repairs} repairs, including {whole} whole-job prices.</p>
+      </section>
+      <section>
+        <h2 className="font-serif text-[24px] font-semibold">What the labels mean</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>Forum post: a price from a public thread, with a link.</li>
+          <li>Owner submitted: a price someone added here.</li>
+          <li>Verified invoice: that owner also sent a photo, which a person checked.</li>
+          <li>Paid: money that changed hands.</li>
+          <li>Quoted: a price a shop gave, not yet paid.</li>
+        </ul>
+      </section>
+      <section>
+        <h2 className="font-serif text-[24px] font-semibold">How we calculate typical</h2>
+        <p className="mt-2">Typical is the middle whole-job price. With 10 or more prices, the usual range is the middle half. With 5 to 9, we call it an early estimate and show the lowest and highest. Under 5, we do not call any number typical.</p>
+      </section>
+      <section>
+        <h2 className="font-serif text-[24px] font-semibold">What we leave out</h2>
+        <p className="mt-2">Parts-only and labor-only prices are listed on their own. Do-it-yourself jobs are not in the typical price. Older prices stay, with their date, because prices rise.</p>
+      </section>
+      <section>
+        <h2 className="font-serif text-[24px] font-semibold">Limits</h2>
+        <p className="mt-2">Prices vary with tractor size, parts, and region. Small samples are only a rough idea. We are not a shop, and this is not a quote or a promise.</p>
+      </section>
+      <section>
+        <h2 className="font-serif text-[24px] font-semibold">How we make money</h2>
+        <p className="mt-2">Today: nothing. Later we may earn a commission when you buy parts through our links, or show ads. Shops can’t pay to change prices.</p>
+      </section>
+      <section>
+        <h2 className="font-serif text-[24px] font-semibold">Fix a price</h2>
+        <p className="mt-2"><a className="text-field underline" href="mailto:privacy@tractorrepaircost.com">Email us</a> if a price looks wrong.</p>
+      </section>
+      <p><Link className="text-field underline" href="/repairs">See a price page</Link></p>
+    </article>
+  );
+}

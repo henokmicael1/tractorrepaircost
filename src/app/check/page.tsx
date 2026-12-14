@@ -1,132 +1,173 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { minPrices, site } from "@/config";
-import { QuoteResult } from "@/components/quote-result";
-import { getPublishedGroups, groupPath } from "@/lib/catalog";
-import { yearSpan } from "@/lib/format";
-import { headlinePrices, quoteBand, shareBelow, statPrice, summarize } from "@/lib/stats";
+import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
+import { repairContent } from "../../../content/repairs";
+import { brandContent } from "../../../content/brands";
+import { money } from "@/lib/format";
+import { byBrandRepair, byRepair, prices } from "@/lib/assemble";
+import { headlinePrices, judgeQuote, percentile, statPrice, tierFor } from "@/lib/stats";
+import { RangeBar } from "@/components/range-bar";
 
 export const metadata: Metadata = {
-  title: "Check a tractor repair quote",
-  description: `See if a shop quote is low, typical, or high compared with prices owners shared on ${site.name}.`,
+  title: "Check my quote",
+  robots: { index: false, follow: false },
   alternates: { canonical: "/check" },
 };
 
 export default async function CheckPage({
   searchParams,
 }: {
-  searchParams: Promise<{ brand?: string; repair?: string; price?: string }>;
+  searchParams: Promise<{ repair?: string; brand?: string; quote?: string; covers?: string; by?: string; error?: string }>;
 }) {
   const params = await searchParams;
-  const groups = await getPublishedGroups();
-  const brands = unique(groups.map((group) => ({ slug: group.brandSlug, name: group.brand })));
-  const repairs = unique(groups.map((group) => ({ slug: group.repairSlug, name: group.repair })));
-  const brand = params.brand ?? "";
-  const repair = params.repair ?? "";
-  const priceRaw = (params.price ?? "").replace(/[$,\s]/g, "");
-  const quote = priceRaw === "" ? null : Math.round(Number(priceRaw));
-  const priceInvalid = priceRaw !== "" && (!Number.isFinite(quote) || (quote ?? 0) < 1 || (quote ?? 0) > 80000);
-  const group = groups.find((item) => item.brandSlug === brand && item.repairSlug === repair) ?? null;
-
+  const all = await prices();
+  const amount = Number(String(params.quote ?? "").replace(/[$,\s]/g, ""));
+  const validAmount = Number.isFinite(amount) && amount >= 50 && amount <= 100000;
+  const repair = repairContent.find((item) => item.slug === params.repair);
+  const showResult = Boolean(repair && params.quote && validAmount);
   return (
-    <div>
-      <h1 className="font-serif text-4xl leading-tight text-forest-dark">Check my quote</h1>
-      <p className="mt-3 text-lg leading-snug">Pick the brand and the repair. Enter the price the shop gave you.</p>
-
-      <form action="/check" method="get" className="mt-5 space-y-4">
-        <div>
-          <label htmlFor="brand" className="font-bold">
-            Brand
-          </label>
-          <select id="brand" name="brand" defaultValue={brand} required className="mt-2 w-full min-h-14 rounded-2xl border-2 border-line bg-card px-4 text-lg">
-            <option value="">Select brand</option>
-            {brands.map((item) => (
-              <option key={item.slug} value={item.slug}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="repair" className="font-bold">
-            Repair
-          </label>
-          <select id="repair" name="repair" defaultValue={repair} required className="mt-2 w-full min-h-14 rounded-2xl border-2 border-line bg-card px-4 text-lg">
-            <option value="">Select repair</option>
-            {repairs.map((item) => (
-              <option key={item.slug} value={item.slug}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="price" className="font-bold">
-            Your quote
-          </label>
-          <input
-            id="price"
-            name="price"
-            inputMode="decimal"
-            defaultValue={params.price ?? ""}
-            placeholder="5000"
-            required
-            className="mt-2 w-full min-h-14 rounded-2xl border-2 border-line bg-card px-4 text-lg"
-          />
-        </div>
-        <button type="submit" className="inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-forest text-lg font-bold text-white">
-          Check
-        </button>
-      </form>
-
-      {priceInvalid ? <p className="mt-4 text-lg font-bold text-orange">Enter a price from $1 to $80,000.</p> : null}
-
-      {brand && repair && !group && !priceInvalid ? (
-        <p className="mt-4 text-lg">
-          We need at least {minPrices()} whole-job prices for that pair before we can compare a quote.{" "}
-          <Link className="font-bold text-forest underline" href={`/share?brand=${encodeURIComponent(brand)}&repair=${encodeURIComponent(repair)}`}>
-            Share what you paid
-          </Link>
-          .
-        </p>
-      ) : null}
-
-      {group && quote !== null && !priceInvalid ? <Checked group={group} quote={quote} /> : null}
+    <div className="mx-auto max-w-[600px]">
+      {showResult && repair ? (
+        <Result all={all} repairSlug={repair.slug} repairName={repair.name} brand={params.brand ?? ""} quote={amount} covers={params.covers ?? "total"} by={params.by ?? ""} ask={repair.askTheShop} />
+      ) : (
+        <>
+          <h1 className="font-serif text-[32px] font-bold leading-[38px]">Check my quote</h1>
+          <p className="mt-3 text-[18px] leading-7">Tell us what a shop quoted. We’ll compare it with what owners paid.</p>
+          {params.error === "amount" || (params.quote && !validAmount) ? (
+            <p className="mt-4 flex gap-2 text-red-text" role="alert"><AlertTriangle aria-hidden /> Enter the amount on your quote, like 3200.</p>
+          ) : null}
+          {params.quote && !repair ? <p className="mt-4 text-red-text" role="alert">Pick a repair from the list.</p> : null}
+          <form action="/check" method="get" className="mt-6 grid gap-4">
+            <label className="grid gap-1 text-[16px] font-semibold">
+              What repair?
+              <select name="repair" defaultValue={params.repair ?? ""} required className="h-14 rounded-[8px] border-2 border-line-strong bg-card px-3 text-[18px] font-normal">
+                <option value="">Select a repair</option>
+                {repairContent.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
+              </select>
+            </label>
+            <label className="grid gap-1 text-[16px] font-semibold">
+              What is the quote?
+              <input name="quote" inputMode="decimal" required defaultValue={params.quote ?? ""} placeholder="3200" className="h-14 rounded-[8px] border-2 border-line-strong px-3 text-[18px]" />
+            </label>
+            <fieldset>
+              <legend className="text-[16px] font-semibold">What does the quote cover?</legend>
+              <div className="mt-2 grid gap-2">
+                <Radio name="covers" value="total" label="The whole job" defaultChecked={!params.covers || params.covers === "total"} />
+                <Radio name="covers" value="parts" label="Parts only" defaultChecked={params.covers === "parts"} />
+                <Radio name="covers" value="labor" label="Labor only" defaultChecked={params.covers === "labor"} />
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend className="text-[16px] font-semibold">Who quoted it?</legend>
+              <div className="mt-2 grid gap-2">
+                <Radio name="by" value="dealer" label="Dealer" defaultChecked={params.by === "dealer"} />
+                <Radio name="by" value="independent" label="Independent shop" defaultChecked={params.by === "independent"} />
+                <Radio name="by" value="" label="Not sure" defaultChecked={!params.by} />
+              </div>
+            </fieldset>
+            <details>
+              <summary className="flex min-h-14 cursor-pointer items-center text-[18px] font-semibold">More details</summary>
+              <label className="mt-2 grid gap-1 text-[16px] font-semibold">
+                What tractor brand?
+                <select name="brand" defaultValue={params.brand ?? ""} className="h-14 rounded-[8px] border-2 border-line-strong bg-card px-3 text-[18px] font-normal">
+                  <option value="">Any brand</option>
+                  {brandContent.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
+                </select>
+              </label>
+            </details>
+            <button className="min-h-[52px] rounded-[12px] bg-rust text-[18px] font-semibold text-white" type="submit">Check this quote</button>
+          </form>
+          <p className="mt-4 text-[16px] text-muted">We don’t ask for your name, phone number, or location.</p>
+        </>
+      )}
     </div>
   );
 }
 
-function Checked({
-  group,
-  quote,
-}: {
-  group: Awaited<ReturnType<typeof getPublishedGroups>>[number];
-  quote: number;
-}) {
-  const rows = headlinePrices(group.prices).rows;
-  const summary = summarize(rows);
-  const share = shareBelow(quote, rows.map((price) => statPrice(price)));
-  const years = yearSpan(group.prices.map((price) => price.year).filter((year): year is number => year !== null));
+function Radio({ name, value, label, defaultChecked }: { name: string; value: string; label: string; defaultChecked: boolean }) {
   return (
-    <QuoteResult
-      band={quoteBand(share)}
-      share={share}
-      quote={quote}
-      typical={summary.median}
-      count={rows.length}
-      years={years}
-      repairHref={groupPath(group)}
-      shareHref={group.scope === "all" ? `/share?repair=${group.repairSlug}` : `/share?brand=${group.brandSlug}&repair=${group.repairSlug}`}
-      brand={group.brand}
-      repair={group.repair}
-    />
+    <label className="flex min-h-14 items-center gap-3 border-2 border-line-strong bg-card px-3 text-[18px]">
+      <input type="radio" name={name} value={value} defaultChecked={defaultChecked} />
+      {label}
+    </label>
   );
 }
 
-function unique(items: { slug: string; name: string }[]): { slug: string; name: string }[] {
-  const map = new Map<string, string>();
-  for (const item of items) map.set(item.slug, item.name);
-  return [...map.entries()]
-    .map(([slug, name]) => ({ slug, name }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+function Result({
+  all,
+  repairSlug,
+  repairName,
+  brand,
+  quote,
+  covers,
+  by,
+  ask,
+}: {
+  all: Awaited<ReturnType<typeof prices>>;
+  repairSlug: string;
+  repairName: string;
+  brand: string;
+  quote: number;
+  covers: string;
+  by: string;
+  ask: string[];
+}) {
+  const pool = brand ? byBrandRepair(all, brand, repairSlug) : byRepair(all, repairSlug);
+  const set = pool.filter((price) => {
+    if (covers === "parts") return price.priceType === "parts";
+    if (covers === "labor") return price.priceType === "labor";
+    return price.priceType === "total" && price.provider !== "diy";
+  });
+  if (by === "dealer" || by === "independent") {
+    // keep the comparison set as the repair set; who quoted is context, not a filter that hides the verdict
+  }
+  const values = set.map(statPrice).sort((a, b) => a - b);
+  const judged = judgeQuote(quote, values);
+  const tier = tierFor(headlinePrices(pool).rows.length);
+  const low = values[0] ?? quote;
+  const high = values[values.length - 1] ?? quote;
+  const medianValue = values.length ? values[Math.floor((values.length - 1) / 2)] ?? quote : quote;
+  const bandLow = values.length >= 10 ? percentile(values, 0.25) : low;
+  const bandHigh = values.length >= 10 ? percentile(values, 0.75) : high;
+  const brandName = brandContent.find((item) => item.slug === brand)?.name;
+  const tone = judged.verdict === "usual" ? "bg-field-tint" : judged.verdict === "low" ? "bg-blue-tint" : judged.verdict === "high" ? "bg-amber-tint" : judged.verdict === "veryhigh" ? "bg-red-tint" : "bg-soil";
+  const word = judged.verdict === "usual" ? "In the usual range" : judged.verdict === "low" ? "Lower than most" : judged.verdict === "high" ? "On the high side" : judged.verdict === "veryhigh" ? "Higher than almost all" : "We can’t judge this one yet";
+  const sentence = judged.verdict === "unknown"
+    ? `We have only ${judged.total} prices for this repair, so we can’t say if your quote is high or low.`
+    : judged.verdict === "usual"
+      ? `Your quote of ${money(quote)} is in the range most owners paid for this repair.`
+      : judged.verdict === "low"
+        ? `Your quote of ${money(quote)} is lower than most prices we have. That can be a good deal. Ask what parts are included.`
+        : judged.verdict === "high"
+          ? `Your quote of ${money(quote)} is higher than most. Ask the shop what is included and if parts are new or rebuilt.`
+          : `Your quote of ${money(quote)} is higher than almost every price we have. Get a second quote before you say yes.`;
+  return (
+    <div>
+      <h1 className="font-serif text-[32px] font-bold leading-[38px]">Your quote: {money(quote)}</h1>
+      <p className="mt-2 text-[18px] leading-7">{[brandName, repairName.toLowerCase(), by === "dealer" ? "quoted by a dealer" : by === "independent" ? "quoted by an independent shop" : null].filter(Boolean).join(" · ")}</p>
+      <section className={`mt-6 border border-line p-5 ${tone}`}>
+        <h2 className="flex items-center gap-2 font-serif text-[30px] font-semibold leading-9">
+          {judged.verdict === "usual" ? <CheckCircle2 aria-hidden /> : judged.verdict === "low" ? <Info aria-hidden /> : <AlertTriangle aria-hidden />}
+          {word}
+        </h2>
+        <p className="mt-3 text-[18px] leading-7">{sentence}</p>
+        {values.length > 0 ? <RangeBar values={values} low={low} high={high} median={medianValue} bandLow={bandLow} bandHigh={bandHigh} quote={quote} /> : null}
+        <p className="mt-3 text-[18px]">Higher than {judged.higherThan} of {judged.total} prices we have</p>
+      </section>
+      {tier === "early" || tier === "few" ? <p className="mt-4 bg-amber-tint p-4 text-[16px] text-amber-text">Based on only {headlinePrices(pool).rows.length} whole-job prices.</p> : null}
+      <section className="mt-8 border border-line bg-card p-5">
+        <h2 className="font-serif text-[24px] font-semibold">Questions to ask the shop</h2>
+        <ul className="mt-3 list-disc space-y-2 pl-5">{ask.map((item) => <li key={item}>{item}</li>)}</ul>
+      </section>
+      <section className="mt-8 border border-line bg-soil p-5">
+        <h2 className="font-serif text-[24px] font-semibold">Help the next owner. What did you end up paying?</h2>
+        <p className="mt-2 text-[18px]">Takes about a minute. Anonymous.</p>
+        <Link href={`/add?repair=${repairSlug}&brand=${brand}&quote=${quote}&status=quoted`} className="mt-4 flex min-h-[52px] items-center justify-center rounded-[12px] bg-rust text-[18px] font-semibold text-white no-underline">Add what you paid</Link>
+      </section>
+      <p className="mt-4"><Link className="text-field underline" href={brand ? `/${brand}/${repairSlug}` : `/repairs/${repairSlug}`}>See the {values.length} prices behind this</Link></p>
+      <p className="mt-2"><Link className="text-field underline" href="/check">Check a different quote</Link></p>
+      <p className="mt-6 text-[16px] leading-6 text-muted">This compares your quote with prices owners reported. Prices change with tractor size, parts, and where you live. It is not an offer or a promise from any shop.</p>
+      <p className="mt-2 text-[16px] text-muted">The link includes your quote amount.</p>
+    </div>
+  );
 }

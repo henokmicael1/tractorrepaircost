@@ -12,23 +12,25 @@ export const runtime = "nodejs";
 const providers = new Set<Provider>(["dealer", "independent", "diy"]);
 
 export async function POST(request: Request) {
-  if (!sameOriginWrite(request.headers)) redirect("/share?error=save");
+  if (!sameOriginWrite(request.headers)) redirect("/add?step=3&error=save");
 
   const form = await request.formData();
   const keep = preserved(form);
-  if (plainText(String(form.get("company") ?? ""), 80) !== "") redirect("/share?sent=1");
+  if (plainText(String(form.get("company") ?? ""), 80) !== "") redirect("/add/thanks");
   if (!allowSubmission(clientIp(request.headers))) redirect(back({ ...keep, error: "rate" }));
 
-  const brandInput = String(form.get("brand") ?? "");
-  const brand = canonicalizeBrand(brandInput === "other" ? String(form.get("brandOther") ?? "") : brandInput);
-  if (!brand) redirect(back({ ...keep, error: "brand" }));
+  const brandInput = String(form.get("brand") ?? "").trim();
+  const brand =
+    !brandInput || brandInput === "other"
+      ? canonicalizeBrand(String(form.get("brandOther") ?? "")) ?? { name: "Unknown", slug: "unknown" }
+      : canonicalizeBrand(brandInput) ?? { name: "Unknown", slug: "unknown" };
 
   const repairInput = String(form.get("repair") ?? "");
   const repair = canonicalizeRepair(repairInput === "other" ? String(form.get("repairOther") ?? "") : repairInput);
   if (!repair) redirect(back({ ...keep, error: "repair" }));
 
   const price = Math.round(Number(String(form.get("price") ?? "").replace(/[$,\s]/g, "")));
-  if (!Number.isInteger(price) || price < 1 || price > 80000) redirect(back({ ...keep, error: "price" }));
+  if (!Number.isInteger(price) || price < 50 || price > 100000) redirect(back({ ...keep, error: "price" }));
 
   const yearRaw = plainText(String(form.get("year") ?? ""), 4);
   let year: number | null = null;
@@ -39,8 +41,12 @@ export async function POST(request: Request) {
     year = parsed;
   }
 
-  const provider = String(form.get("provider") ?? "");
-  if (!providers.has(provider as Provider)) redirect(back({ ...keep, error: "provider" }));
+  const providerRaw = String(form.get("by") || form.get("provider") || "");
+  const provider = providers.has(providerRaw as Provider) ? (providerRaw as Provider) : null;
+  const coversRaw = String(form.get("covers") ?? "total");
+  const covers = coversRaw === "parts" || coversRaw === "labor" ? coversRaw : "total";
+  const priceKind = String(form.get("status") ?? "paid") === "quoted" ? "quoted" : "paid";
+  const notes = plainText(String(form.get("notes") ?? ""), 280) || null;
 
   const model = cleanModel(plainText(String(form.get("model") ?? ""), 32));
   const region = plainText(String(form.get("region") ?? ""), 40) || null;
@@ -53,9 +59,9 @@ export async function POST(request: Request) {
     if (file.size > invoiceLimit) redirect(back({ ...keep, error: "photo-big" }));
     const bytes = new Uint8Array(await file.arrayBuffer());
     const sniffed = sniffImage(bytes);
-    if (sniffed === "heic") redirect(back({ ...keep, error: "photo-heic" }));
-    if (!sniffed || !allowedInvoiceType(sniffed)) redirect(back({ ...keep, error: "photo" }));
-    invoiceMime = sniffed;
+    const mime = sniffed === "heic" ? "image/heic" : sniffed;
+    if (!mime || !allowedInvoiceType(mime)) redirect(back({ ...keep, error: "photo" }));
+    invoiceMime = mime;
     invoiceBytes = Buffer.from(bytes);
   }
 
@@ -76,10 +82,13 @@ export async function POST(request: Request) {
       repairSlug: repair.slug,
       price,
       year,
-      provider: provider as Provider,
+      provider,
       region,
       invoiceMime,
       invoiceBytes,
+      covers,
+      priceKind,
+      notes,
     });
   } catch (error) {
     if (isNextRedirect(error)) throw error;
@@ -88,7 +97,7 @@ export async function POST(request: Request) {
     redirect(back({ ...keep, error: "save" }));
   }
 
-  redirect("/share?sent=1");
+  redirect(`/add/thanks?repair=${encodeURIComponent(repair.slug)}&photo=${invoiceBytes ? "1" : "0"}`);
 }
 
 function isNextRedirect(error: unknown): boolean {
@@ -107,5 +116,5 @@ function back(params: Record<string, string>): string {
   for (const [key, value] of Object.entries(params)) {
     if (value) search.set(key, value);
   }
-  return `/share?${search.toString()}`;
+  return `/add?step=3&${search.toString()}`;
 }

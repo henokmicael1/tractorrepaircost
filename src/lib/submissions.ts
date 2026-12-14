@@ -17,12 +17,15 @@ type OwnerRow = {
   provider: Provider | null;
   region: string | null;
   has_invoice: boolean | string | number | null;
+  covers?: string | null;
+  price_kind?: string | null;
+  job_month?: number | string | null;
 };
 
 export async function approvedOwnerPrices(stage: DataStage): Promise<PriceRecord[]> {
   const rows = await sql<OwnerRow>(
     `select id, brand, brand_slug, model, repair, repair_slug, price_usd, job_year, provider, region,
-            has_invoice
+            has_invoice, covers, price_kind, job_month
      from submissions
      where status = 'approved' and stage = $1`,
     [stage],
@@ -40,10 +43,11 @@ export async function approvedOwnerPrices(stage: DataStage): Promise<PriceRecord
       model: row.model,
       price,
       priceHigh: null,
-      priceType: row.provider === "diy" ? "parts" : "total",
-      kind: "paid",
+      priceType: row.covers === "parts" || row.covers === "labor" ? row.covers : "total",
+      kind: row.price_kind === "quoted" ? "quoted" : "paid",
       provider: row.provider,
       year: Number.isInteger(year) ? year : null,
+      month: Number.isInteger(Number(row.job_month)) ? Number(row.job_month) : null,
       region: row.region,
       sourceName: "Owner",
       sourceUrl: null,
@@ -71,15 +75,18 @@ export async function insertSubmission(input: {
   repairSlug: string;
   price: number;
   year: number | null;
-  provider: Provider;
+  provider: Provider | null;
   region: string | null;
   invoiceMime: string | null;
   invoiceBytes: Buffer | null;
+  covers?: "total" | "parts" | "labor";
+  priceKind?: "paid" | "quoted";
+  notes?: string | null;
 }): Promise<void> {
   await sql(
     `insert into submissions (
-       id, stage, brand, brand_slug, model, repair, repair_slug, price_usd, job_year, provider, region, invoice_mime, invoice_bytes, has_invoice
-     ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+       id, stage, brand, brand_slug, model, repair, repair_slug, price_usd, job_year, provider, region, invoice_mime, invoice_bytes, has_invoice, covers, price_kind, notes
+     ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
     [
       input.id,
       input.stage,
@@ -95,6 +102,9 @@ export async function insertSubmission(input: {
       input.invoiceMime,
       input.invoiceBytes,
       input.invoiceBytes !== null,
+      input.covers ?? "total",
+      input.priceKind ?? "paid",
+      input.notes ?? null,
     ],
   );
 }

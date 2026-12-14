@@ -1,69 +1,59 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Source_Sans_3 } from "next/font/google";
-import Link from "next/link";
+import { Inter, Source_Serif_4 } from "next/font/google";
 import { site, siteOrigin } from "@/config";
-import { Header } from "@/components/header";
+import { brandContent } from "../../content/brands";
+import { repairContent } from "../../content/repairs";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
-const body = Source_Sans_3({
+const sans = Inter({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-body",
+  display: "swap",
 });
 
-const price = Fraunces({
+const serif = Source_Serif_4({
   subsets: ["latin"],
   weight: ["600", "700"],
   variable: "--font-price",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
   title: {
     default: `${site.name}: real prices tractor owners paid`,
-    template: `%s · ${site.name}`,
+    template: `%s | ${site.name}`,
   },
-  description: "See real prices tractor owners paid for repairs, then check whether a shop quote is fair.",
+  description: "See what tractor owners paid for repairs, each with a source link. Then check if your shop quote is in the usual range.",
   applicationName: site.name,
-  openGraph: {
-    title: `${site.name}: real prices tractor owners paid`,
-    description: "See real prices tractor owners paid for repairs, then check whether a shop quote is fair.",
-    siteName: site.name,
-    type: "website",
-  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f3efe4",
+  themeColor: "#FAF7F0",
   width: "device-width",
   initialScale: 1,
 };
 
+const searchItems = [
+  ...repairContent.map((repair) => ({ kind: "repair" as const, label: repair.name, href: `/repairs/${repair.slug}`, aliases: repair.aliases })),
+  ...brandContent.map((brand) => ({ kind: "brand" as const, label: brand.name, href: `/${brand.slug}`, aliases: [brand.slug] })),
+];
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${body.variable} ${price.variable}`}>
-      <body className="min-h-dvh antialiased">
-        <div className="mx-auto min-h-dvh max-w-xl bg-paper text-ink shadow-[0_0_0_1px_rgba(28,43,30,0.06)]">
-          <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-30 focus:bg-card focus:px-3 focus:py-2">
-            Skip to content
-          </a>
-          <Header />
-          <main id="content" className="px-4 py-6">
-            {children}
-          </main>
-          <footer className="px-4 pb-10 text-sm leading-relaxed text-muted">
-            <p>Prices come from public forum posts, plus receipts owners share here. We show the price and a link to the source. We do not republish the posts.</p>
-            <p className="mt-2">This is not a shop, and it is not a quote for your tractor.</p>
-            <p className="mt-4 flex gap-4">
-              <Link className="font-bold text-forest underline" href="/privacy">
-                Privacy
-              </Link>
-              <Link className="font-bold text-forest underline" href="/admin">
-                Owner review
-              </Link>
-            </p>
-          </footer>
-        </div>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+      <body className="min-h-dvh bg-paper text-ink antialiased">
+        <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-card focus:px-3 focus:py-2">
+          Skip to content
+        </a>
+        <SiteHeader items={searchItems} />
+        <main id="content" className="mx-auto w-full max-w-[1120px] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+          {children}
+        </main>
+        <SiteFooter />
       </body>
     </html>
   );

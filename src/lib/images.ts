@@ -1,8 +1,8 @@
-const MAX_INVOICE_BYTES = 4 * 1024 * 1024;
+const MAX_INVOICE_BYTES = 10 * 1024 * 1024;
 
 export const invoiceLimit = MAX_INVOICE_BYTES;
 
-const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/heic"]);
 
 export function allowedInvoiceType(mime: string): boolean {
   return ALLOWED.has(mime);

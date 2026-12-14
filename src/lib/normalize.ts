@@ -18,6 +18,7 @@ export type PriceRecord = {
   kind: PriceKind;
   provider: Provider | null;
   year: number | null;
+  month?: number | null;
   region: string | null;
   sourceName: string;
   sourceUrl: string | null;
@@ -34,7 +35,7 @@ const BRANDS: { name: string; slug: string; aliases: string[] }[] = [
   { name: "Massey Ferguson", slug: "massey-ferguson", aliases: ["massey ferguson", "massey", "mf"] },
   { name: "Case IH", slug: "case-ih", aliases: ["case ih", "caseih", "case"] },
   { name: "Yanmar", slug: "yanmar", aliases: ["yanmar"] },
-  { name: "LS Tractor", slug: "ls-tractor", aliases: ["ls", "ls tractor"] },
+  { name: "LS", slug: "ls", aliases: ["ls", "ls tractor", "ls-tractor"] },
   { name: "TYM", slug: "tym", aliases: ["tym"] },
   { name: "Branson", slug: "branson", aliases: ["branson"] },
   { name: "McCormick", slug: "mccormick", aliases: ["mccormick"] },
@@ -48,21 +49,21 @@ const REPAIRS: { label: string; slug: string; aliases: string[] }[] = [
   {
     label: "Hydrostatic transmission",
     slug: "hydrostatic-transmission",
-    aliases: ["hydrostatic trans", "hydrostatic transmission", "hst hydrostatic", "hst", "hydrostatic"],
+    aliases: ["hydrostatic trans", "hydrostatic transmission", "hst hydrostatic", "hst", "hydrostatic", "hydro"],
   },
-  { label: "Fuel injection", slug: "fuel-injection", aliases: ["injector fuel injection", "injector", "injectors", "fuel injector"] },
+  { label: "Injectors", slug: "injectors", aliases: ["injector fuel injection", "injector", "injectors", "fuel injector", "fuel injection"] },
   { label: "Hydraulic pump", slug: "hydraulic-pump", aliases: ["hydraulic pump"] },
   { label: "Brakes", slug: "brakes", aliases: ["brake", "brakes"] },
   { label: "Front axle seal", slug: "front-axle-seal", aliases: ["front axle seal"] },
   { label: "Head gasket", slug: "head-gasket", aliases: ["head gasket"] },
-  { label: "Starter or alternator", slug: "starter-or-alternator", aliases: ["starter alternator", "starter", "alternator"] },
-  { label: "Emissions system", slug: "emissions-system", aliases: ["dpf def egr", "dpf", "def", "egr", "emissions"] },
+  { label: "Starter and alternator", slug: "starter-and-alternator", aliases: ["starter alternator", "starter or alternator", "starter", "alternator"] },
+  { label: "DPF, DEF and EGR (emissions)", slug: "dpf-def-egr-emissions", aliases: ["dpf def egr", "dpf", "def", "egr", "emissions", "emissions system"] },
   { label: "Engine rebuild", slug: "engine-rebuild", aliases: ["engine rebuild"] },
   { label: "Fuel system", slug: "fuel-system", aliases: ["fuel system other", "fuel system"] },
   { label: "Tires", slug: "tires", aliases: ["tire", "tires"] },
   { label: "Cooling system", slug: "cooling-system", aliases: ["radiator cooling", "radiator", "cooling"] },
-  { label: "Front axle or steering", slug: "front-axle-steering", aliases: ["front axle steering", "front axle or steering"] },
-  { label: "Transmission or rear end", slug: "transmission", aliases: ["transmission rearend", "transmission", "rear end"] },
+  { label: "Front axle and steering", slug: "front-axle-and-steering", aliases: ["front axle steering", "front axle or steering", "front axle and steering"] },
+  { label: "Transmission and rear end", slug: "transmission-and-rear-end", aliases: ["transmission rearend", "transmission", "rear end", "transmission and rear end"] },
   { label: "PTO", slug: "pto", aliases: ["pto"] },
 ];
 
@@ -259,6 +260,15 @@ function providerOf(raw: string): Provider | null {
   return null;
 }
 
+function monthOf(row: Record<string, string>): number | null {
+  const dated = column(row, ["post_date", "date"]);
+  const match = /^\d{4}-(\d{2})/.exec(dated);
+  if (!match) return null;
+  const month = Number(match[1]);
+  if (month >= 1 && month <= 12) return month;
+  return null;
+}
+
 function yearOf(row: Record<string, string>): number | null {
   const direct = column(row, ["post_year", "year", "job_year"]);
   const parsed = Number(direct);
@@ -328,6 +338,7 @@ export function normalizeRow(
     kind: kindOf(column(row, ["quoted_or_paid", "quoted_vs_paid", "paid_or_quoted"])),
     provider: providerOf(column(row, ["provider", "shop", "shop_type"])),
     year: yearOf(row),
+    month: monthOf(row),
     region: regionOf(column(row, ["state", "region", "location"])),
     sourceName: sourceName(column(row, ["source_site", "site", "source"]), url),
     sourceUrl: url,
