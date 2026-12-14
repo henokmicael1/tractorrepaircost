@@ -1,0 +1,13 @@
+{"path":"/","times":[{"pass":1,"status":200,"cache":"HIT","ms":137},{"pass":2,"status":200,"cache":"HIT","ms":34}]}
+{"path":"/repairs","times":[{"pass":1,"status":200,"cache":"MISS","ms":137},{"pass":2,"status":200,"cache":"HIT","ms":31}]}
+{"path":"/repairs/clutch-replacement","times":[{"pass":1,"status":200,"cache":"MISS","ms":304},{"pass":2,"status":200,"cache":"HIT","ms":35}]}
+{"path":"/kubota","times":[{"pass":1,"status":200,"cache":"MISS","ms":46},{"pass":2,"status":200,"cache":"HIT","ms":32}]}
+{"path":"/kubota/clutch-replacement","times":[{"pass":1,"status":200,"cache":"MISS","ms":54},{"pass":2,"status":200,"cache":"HIT","ms":20}]}
+{"path":"/branson/model/3510","times":[{"pass":1,"status":200,"cache":"MISS","ms":33},{"pass":2,"status":200,"cache":"HIT","ms":24}]}
+{"path":"/labor-rates","times":[{"pass":1,"status":200,"cache":"MISS","ms":58},{"pass":2,"status":200,"cache":"HIT","ms":19}]}
+{"path":"/methodology","times":[{"pass":1,"status":200,"cache":"MISS","ms":34},{"pass":2,"status":200,"cache":"HIT","ms":30}]}
+{"path":"/about","times":[{"pass":1,"status":200,"cache":"MISS","ms":27},{"pass":2,"status":200,"cache":"HIT","ms":20}]}
+{"path":"/privacy","times":[{"pass":1,"status":200,"cache":"MISS","ms":34},{"pass":2,"status":200,"cache":"HIT","ms":19}]}
+{"path":"/brands","times":[{"pass":1,"status":200,"cache":"MISS","ms":31},{"pass":2,"status":200,"cache":"HIT","ms":20}]}
+{"path":"/check","times":[{"pass":1,"status":200,"cache":"MISS","ms":32},{"pass":2,"status":200,"cache":"HIT","ms":29}]}
+{"path":"/check?repair=clutch-replacement&brand=kubota&quote=7889&covers=total","times":[{"pass":1,"status":200,"cache":"MISS","ms":29},{"pass":2,"status":200,"cache":"HIT","ms":17}]}

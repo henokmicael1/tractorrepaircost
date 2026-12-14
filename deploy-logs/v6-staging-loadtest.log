@@ -1,0 +1,3 @@
+{"label":"sequential x2","count":600,"failures":0,"avgMs":27,"p95Ms":51,"maxMs":339}
+{"label":"concurrency 5 x2","count":600,"failures":0,"avgMs":22,"p95Ms":40,"maxMs":187}
+load test passed (300 urls, two passes each)
