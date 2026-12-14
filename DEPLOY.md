@@ -95,3 +95,11 @@ Prod checks: smoke 17 URLs all 200; sitemap sweep 61/61 = 200 (19 model pages in
 - Headless browsers (navigator.webdriver, HeadlessChrome UA) are not counted, so automated checks must override both to test counting.
 - Report: /workspace/analytics/report.sh [days]. Browser check: /workspace/analytics/browser-check.mjs <base> <shotdir>.
 - D1 backup /workspace/trc-backups/d1-pre-analytics-v10-prod-20261214-121107.sql.
+
+## UX v11 (2026-12-14, live)
+- Branch ux-v11 (rebased on analytics-v10; worktree /workspace/ux/repo). Production version 2f6a338b-3bdb-4ca0-952a-7b00a429c9d5. Rollback: npx wrangler rollback b6000456-9342-4778-8ed4-2f3058a68d88.
+- Dark answer-first hero (src/components/landing-hero.tsx: LandingHero, StatsStrip, TableKey, HeroListCard) on brand, repair, /repairs, /labor-rates, /guides and guide pages. Home hero unchanged. Takeaway sentences and shop-label cleanup in src/lib/takeaways.ts (unit tested). Every number is computed from the rows.
+- Staging f479fe2e: e2e 138/138 (new checks: no overflow at 390 on landing pages, hero answer, column keys, labor labels), loadtest 1200 requests 0 failures, CPU per cache-miss render at or below the analytics baseline (/workspace/ux/cpu-*.jsonl, cpu.sh, cpu-sum.py).
+- Tail shows "Network connection lost" with no response status on some _rsc prefetch requests during headless e2e: these are client-cancelled prefetches, not 5xx. Hero links use prefetch={false}.
+- D1 backup /workspace/trc-backups/d1-pre-ux-v11-20261214-135515.sql; bookmark 00000068-00000084-00005141-ecaf9562ad2561ad28860c90dbcb87ad. No migration.
+- Prod: smoke 20 URLs 200 + CSS, sitemap 90/90 200, 150 light-load requests all 200 (p50 36 ms), beacon once, GraphQL 15 min: 366 requests, 0 errors. IndexNow 90 URLs accepted.
