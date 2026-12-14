@@ -23,8 +23,11 @@ npm run deploy:vinext
 
 `0003_seed_prices.sql` is built from `prices_combined.csv` by `npx tsx scripts/seed-prices.ts`. Rows with `audit_status` of `removed` are skipped. Stored price types are `whole_job`, `parts_only`, and `labor_only`.
 
+The worker serves the same rows from the bundled `src/data/prices.json`. A page does not `SELECT` `seed_prices`, and it does not keep a schema promise or any other Promise across requests. Approved owner submissions are still one small read. Search, popular repairs, and the repair index are plain data built once when the isolate starts. Deploy v5 to a staging worker and run the load test there before production. There is no new migration.
+
 After the workers.dev suite passes, add the apex and www routes and deploy again.
 
 ```bash
 BASE_URL=https://tractor-repair-cost.<subdomain>.workers.dev TRACTOR_REPAIR_ADMIN_TOKEN='...' node tests/e2e.mjs
+BASE_URL=https://<staging-worker> node scripts/loadtest.mjs
 ```

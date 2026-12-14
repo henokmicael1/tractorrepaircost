@@ -4,8 +4,8 @@ import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function Accordion({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <AccordionPrimitive.Root type="multiple" className={cn("border-y border-n-200", className)}>{children}</AccordionPrimitive.Root>;
+export function Accordion({ children, className, defaultValue = [] }: { children: React.ReactNode; className?: string; defaultValue?: string[] }) {
+  return <AccordionPrimitive.Root type="multiple" defaultValue={defaultValue} className={cn("border-y border-n-200", className)}>{children}</AccordionPrimitive.Root>;
 }
 
 export function AccordionItem({ value, title, children }: { value: string; title: string; children: React.ReactNode }) {

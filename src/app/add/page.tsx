@@ -36,7 +36,8 @@ export default async function AddPage({
   const steps = ["Repair", "Details", "Review"];
   return (
     <div className="shell mx-auto max-w-[640px]">
-      <p className="text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">Step {step} of 3 · {steps[Number(step) - 1]}</p>
+      <h1 className="font-display text-[28px] leading-[34px] font-extrabold text-ink min-[640px]:text-[36px]">Add what you paid</h1>
+      <p className="mt-3 text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">Step {step} of 3 · {steps[Number(step) - 1]}</p>
       <div className="mt-2 h-1 bg-n-200"><div className="h-1 bg-brand-700" style={{ width: `${(Number(step) / 3) * 100}%` }} /></div>
       <p className="mt-4 text-[16px] leading-6">Takes about a minute. We don’t ask for your name, phone, or exact location. Every submission is checked by a person before it shows.</p>
       {params.error ? <p className="mt-4 text-[14px] text-signal-600" role="alert">{formError(params.error)}</p> : null}

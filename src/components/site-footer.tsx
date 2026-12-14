@@ -1,12 +1,16 @@
 import Link from "next/link";
-import { getAllPrices } from "@/lib/catalog";
-import { siteFacts } from "@/lib/facts";
+import { Mark } from "@/components/mark";
+import { prepared } from "@/lib/prepared";
 
-export async function SiteFooter() {
-  const facts = siteFacts(await getAllPrices());
+export function SiteFooter() {
+  const facts = prepared.facts;
   return (
     <footer className="bg-ink text-white">
-      <div className="mx-auto grid w-full max-w-[1200px] gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 min-[1100px]:grid-cols-4">
+      <div className="mx-auto grid w-full max-w-[1200px] gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-5">
+        <div className="flex items-center gap-2 font-display text-[16px] font-extrabold tracking-[0.04em] uppercase">
+          <Mark size={32} />
+          Tractor Repair Cost
+        </div>
         <FooterCol title="Prices" links={[["/repairs", "Repairs"], ["/brands", "Brands"], ["/labor-rates", "Labor rates"]]} />
         <FooterCol title="Tools" links={[["/check", "Check a quote"], ["/add", "Add your price"]]} />
         <FooterCol title="About" links={[["/about", "About"], ["/methodology", "How we get prices"], ["/privacy", "Privacy"]]} />

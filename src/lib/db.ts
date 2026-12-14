@@ -5,7 +5,7 @@ type Query = <T = Record<string, unknown>>(text: string, params?: unknown[]) => 
 type D1Prepared = { all: () => Promise<{ results?: Record<string, unknown>[] }>; run: () => Promise<unknown> };
 type D1Database = { prepare: (query: string) => { bind: (...values: unknown[]) => D1Prepared; run: () => Promise<unknown> }; exec: (query: string) => Promise<unknown> };
 
-const runtime = globalThis as unknown as { __trcSchema?: Promise<void>; __trcAdmin?: string; __cfBeacon?: string };
+const runtime = globalThis as unknown as { __trcReady?: boolean; __trcAdmin?: string; __cfBeacon?: string };
 
 /** Copy Worker secrets into the process and return D1 when this request is on Cloudflare. */
 export async function primeWorker(): Promise<D1Database | null> {
@@ -22,8 +22,10 @@ export async function primeWorker(): Promise<D1Database | null> {
   if (beacon) runtime.__cfBeacon = beacon;
   const database = env?.DB;
   if (!database) return null;
-  runtime.__trcSchema ??= applyD1Schema(database);
-  await runtime.__trcSchema;
+  if (!runtime.__trcReady) {
+    await applyD1Schema(database);
+    runtime.__trcReady = true;
+  }
   return database;
 }
 

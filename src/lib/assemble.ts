@@ -1,4 +1,3 @@
-import { cache } from "react";
 import { brandContentBySlug } from "../../content/brands";
 import { repairContent, repairContentBySlug } from "../../content/repairs";
 import { getAllPrices } from "./catalog";
@@ -7,7 +6,7 @@ import type { PriceRecord } from "./normalize";
 import { headlinePrices, roundStat, statPrice } from "./stats";
 import { money } from "./format";
 
-export const prices = cache(getAllPrices);
+export const prices = getAllPrices;
 
 export function byRepair(rows: PriceRecord[], slug: string): PriceRecord[] {
   return rows.filter((price) => price.repairSlug === slug);

@@ -78,15 +78,19 @@ export function chartAxis(values: number[], include?: number): ChartScale {
 }
 
 /** Headline that matches how many recorded prices the quote is above. */
-/** Middle half is the typical range. Under 5 prices we do not call it above or below. */
-export function rangeBucket(quote: number, values: number[]): "below" | "within" | "above" | "unknown" {
+/** Middle half is typical. High or low stays on the track. Past the ends is outside every price. */
+export function rangeBucket(quote: number, values: number[]): "under" | "low" | "typical" | "high" | "over" | "unknown" {
   if (values.length < 5) return "unknown";
   const sorted = [...values].sort((a, b) => a - b);
-  const low = percentile(sorted, 0.25);
-  const high = percentile(sorted, 0.75);
-  if (quote < low) return "below";
-  if (quote > high) return "above";
-  return "within";
+  const low = sorted[0] ?? quote;
+  const high = sorted[sorted.length - 1] ?? quote;
+  const p25 = percentile(sorted, 0.25);
+  const p75 = percentile(sorted, 0.75);
+  if (quote < low) return "under";
+  if (quote > high) return "over";
+  if (quote < p25) return "low";
+  if (quote > p75) return "high";
+  return "typical";
 }
 
 export function verdictTitle(higherThan: number, total: number, quote: number, lowest: number): string {
@@ -114,6 +118,12 @@ export function percentile(sorted: number[], p: number): number {
   const right = sorted[high] ?? left;
   if (low === high) return left;
   return left + (right - left) * (index - low);
+}
+
+/** The one typical number every page, title, and label should show. */
+export function typicalAmount(values: number[]): number | null {
+  if (values.length < 5) return null;
+  return roundStat(median(values));
 }
 
 export function roundStat(value: number): number {

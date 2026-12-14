@@ -35,9 +35,9 @@ describe("shared rate limit", () => {
     await db.exec(migration);
     const previous = process.env.DATABASE_URL;
     delete process.env.DATABASE_URL;
-    const globalDb = globalThis as unknown as { dbLocal?: Promise<PGlite> };
+    const globalDb = globalThis as unknown as { dbLocal?: PGlite };
     const saved = globalDb.dbLocal;
-    globalDb.dbLocal = Promise.resolve(db);
+    globalDb.dbLocal = db;
     try {
       const key = "a".repeat(64);
       const other = "b".repeat(64);

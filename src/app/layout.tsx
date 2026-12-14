@@ -2,14 +2,11 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Archivo, Inter } from "next/font/google";
 import { site, siteOrigin } from "@/config";
-import { brandContent } from "../../content/brands";
-import { repairContent } from "../../content/repairs";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { TooltipProvider } from "@/components/ui/overlay";
-import { getAllPrices } from "@/lib/catalog";
 import { primeWorker } from "@/lib/db";
-import { modelSearchItems } from "@/lib/search";
+import { prepared } from "@/lib/prepared";
 import "./globals.css";
 
 const sans = Inter({
@@ -34,6 +31,7 @@ export const metadata: Metadata = {
   },
   description: "See what tractor owners paid for repairs, each with a source link. Then check if your shop quote is in the usual range.",
   applicationName: site.name,
+  openGraph: { images: [{ url: "/photos/field.webp", width: 1600, height: 500 }] },
 };
 
 export const viewport: Viewport = {
@@ -44,17 +42,12 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   await primeWorker();
-  const all = await getAllPrices();
-  const searchItems = [
-    ...repairContent.map((repair) => ({ kind: "repair" as const, label: repair.name, href: `/repairs/${repair.slug}`, aliases: repair.aliases })),
-    ...brandContent.map((brand) => ({ kind: "brand" as const, label: brand.name, href: `/${brand.slug}`, aliases: [brand.slug, ...(brand.aliases ?? [])] })),
-    ...modelSearchItems(all),
-  ];
+  const searchItems = prepared.search;
   const beacon = (process.env.CF_BEACON_TOKEN ?? (globalThis as { __cfBeacon?: string }).__cfBeacon ?? "").trim();
   const beaconToken = /^[A-Za-z0-9_-]{8,80}$/.test(beacon) ? beacon : "";
   return (
     <html lang="en" className={`${sans.variable} ${display.variable}`}>
-      <body className="min-h-dvh bg-white text-n-900 antialiased">
+      <body className="flex min-h-dvh flex-col bg-white text-n-900 antialiased">
         {beaconToken ? (
           <Script src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: beaconToken })} strategy="afterInteractive" />
         ) : null}
@@ -63,9 +56,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <TooltipProvider>
           <SiteHeader items={searchItems} />
-          <main id="content">{children}</main>
+          <main id="content" className="flex-1">{children}</main>
+          <SiteFooter />
         </TooltipProvider>
-        <SiteFooter />
       </body>
     </html>
   );

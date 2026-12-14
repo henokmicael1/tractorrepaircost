@@ -10,7 +10,6 @@ import { CheckBar } from "./check-bar";
 import { Helpful } from "./helpful";
 import { CopyList } from "./copy-list";
 import { FilterToolbar } from "./filter-toolbar";
-import { RepairGlyph } from "./glyphs";
 import { PriceList } from "./price-list";
 import { RangeBar } from "./range-bar";
 import { money } from "@/lib/format";
@@ -98,20 +97,17 @@ export function RepairScreen({
         {crumbs.map((crumb, index) => (
           <span key={crumb.label} className="inline-flex items-center gap-1">
             {index > 0 ? <ChevronRight className="size-3.5" aria-hidden /> : null}
-            {crumb.href && index < crumbs.length - 1 ? <Link className="no-underline hover:underline" href={crumb.href}>{crumb.label}</Link> : <span aria-current="page">{crumb.label}</span>}
+            {crumb.href && index < crumbs.length - 1 ? <Link className="inline-flex min-h-11 items-center no-underline hover:underline" href={crumb.href}>{crumb.label}</Link> : <span className="inline-flex min-h-11 items-center" aria-current="page">{crumb.label}</span>}
           </span>
         ))}
       </nav>
-      <div className="mt-4 min-[1100px]:grid min-[1100px]:grid-cols-12 min-[1100px]:gap-8">
+      <div className="mt-2 min-[1100px]:grid min-[1100px]:grid-cols-12 min-[1100px]:gap-8">
         <div className="min-w-0 min-[1100px]:col-span-8">
-          <div className="flex items-start gap-4">
-            <RepairGlyph slug={repairSlug} size={48} />
-            <div>
+          <div>
               <h1 className="font-display text-[28px] leading-[34px] font-extrabold tracking-[-0.015em] min-[1100px]:text-[36px] min-[1100px]:leading-[42px]">{title}</h1>
               <p className="mt-2 text-[16px] leading-6 text-n-600">What owners paid, with a link to every source.{newest ? ` Updated ${monthYear(newest.year, newest.month) ?? ""}.` : ""}</p>
-            </div>
           </div>
-          <section id="price-summary" className="mt-6 rounded-[6px] border border-n-200 p-5">
+          <section id="price-summary" className="mt-3 rounded-[6px] border border-n-200 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">{thin ? "Not enough data" : tier === "typical" ? "Typical price" : "Early estimate"}</p>
               <Badge tone={thin ? "thin" : tier === "typical" ? "typical" : "early"}>{thin ? "Not enough data" : `${tier === "typical" ? "Typical" : "Early estimate"} · ${headline.length} prices`}</Badge>
@@ -123,25 +119,24 @@ export function RepairScreen({
               </>
             ) : (
               <>
-                <p className="mt-3 font-display text-[44px] leading-none font-extrabold tabular-nums min-[1100px]:text-[56px]">{money(typical)}</p>
-                <p className="mt-2 text-[16px]">Most owners paid {money(roundStat(p25))}–{money(roundStat(p75))}</p>
+                <p className="mt-2 font-display text-[40px] leading-none font-extrabold tabular-nums min-[1100px]:text-[48px]">{money(typical)}</p>
+                <p className="mt-1 text-[16px]">Most owners paid {money(roundStat(p25))}–{money(roundStat(p75))}</p>
               </>
             )}
             {values.length > 0 ? (
-              <div className="mt-4">
+              <div className="mt-3">
                 <RangeBar
                   min={low}
                   max={high}
                   p25={p25}
                   p75={p75}
                   median={mid}
-                  prices={headline.map((price) => ({ value: statPrice(price), kind: price.kind === "quoted" ? "quoted" : "paid", label: `${money(statPrice(price))} · ${price.kind === "quoted" ? "Quoted" : "Paid"}` }))}
-                  showDots
+                  prices={headline.map((price) => ({ value: statPrice(price), kind: price.kind === "quoted" ? "quoted" as const : "paid" as const, label: "" }))}
                   band={!thin && headline.length >= 5}
                 />
               </div>
             ) : null}
-            <p className="mt-3 text-[14px] text-n-600">{headline.length} prices · {paidCount} paid · {quotedCount} quoted{newest ? ` · newest ${monthYear(newest.year, newest.month)}` : ""} · <Link className="font-semibold text-brand-700 underline" href="/methodology">How we calculate</Link></p>
+            <p className="mt-2 text-[14px] text-n-600">Paid ticks are solid. Quoted ticks are open. {headline.length} prices · {paidCount} paid · {quotedCount} quoted{newest ? ` · newest ${monthYear(newest.year, newest.month)}` : ""} · <Link className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline" href="/methodology">How we calculate</Link></p>
             {thin ? <Button asChild className="mt-4"><Link href={addHref}>Add a price</Link></Button> : null}
           </section>
           {thin && allBrand ? (
@@ -157,14 +152,12 @@ export function RepairScreen({
             counts={{ all: visible.length, paid: visible.filter((price) => price.kind === "paid").length, quoted: visible.filter((price) => price.kind === "quoted").length }}
           />
           <PriceList rows={visible} showBrand={!brandSlug} />
-          <Accordion className="mt-4">
-            <AccordionItem value="parts" title={`Parts only (${parts.length})`}>
-              {parts.length ? <PriceList rows={parts} showBrand={!brandSlug} /> : <p>No parts-only prices.</p>}
-            </AccordionItem>
-            <AccordionItem value="labor" title={`Labor only (${labor.length})`}>
-              {labor.length ? <PriceList rows={labor} showBrand={!brandSlug} /> : <p>No labor-only prices. See <Link className="text-brand-700 underline" href="/labor-rates">hourly labor rates</Link>.</p>}
-            </AccordionItem>
-          </Accordion>
+          {parts.length + labor.length > 0 ? (
+            <Accordion className="mt-4">
+              {parts.length > 0 ? <AccordionItem value="parts" title={`Parts only (${parts.length})`}><PriceList rows={parts} showBrand={!brandSlug} /></AccordionItem> : null}
+              {labor.length > 0 ? <AccordionItem value="labor" title={`Labor only (${labor.length})`}><PriceList rows={labor} showBrand={!brandSlug} /></AccordionItem> : null}
+            </Accordion>
+          ) : null}
           <div className="mt-8 grid gap-4 min-[800px]:grid-cols-2">
             <section className="rounded-[6px] border border-n-200 p-5">
               <h2 className="font-display text-[18px] font-bold">What changes the price</h2>
@@ -195,7 +188,7 @@ export function RepairScreen({
               <h2 className="font-display text-[22px] font-bold">{brandName ? `Other ${brandName} repairs` : "Same repair, other brands"}</h2>
               <ul className="mt-3 divide-y divide-n-200 border-y border-n-200">
                 {siblings.slice(0, 5).map((item) => (
-                  <li key={item.href}><Link className="flex min-h-14 items-center justify-between text-n-900 no-underline" href={item.href}><span className="font-semibold">{item.name}</span><span className="text-[14px] text-n-600">{item.count} · {item.typical ?? "collecting"}</span></Link></li>
+                  <li key={item.href}><Link className="flex min-h-14 items-center justify-between text-n-900 no-underline" href={item.href}><span className="font-semibold">{item.name}</span><span className="text-[14px] text-n-600">{item.count} prices{item.typical ? ` · ${item.typical} typical` : ""}</span></Link></li>
                 ))}
               </ul>
             </section>
