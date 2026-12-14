@@ -19,10 +19,10 @@ export function AddStep1({
   return (
     <form action="/add" method="get" className="mt-6 grid gap-4">
       <input type="hidden" name="step" value="2" />
-      <h1 className="font-display text-[28px] leading-[34px] font-extrabold">The repair</h1>
+      <h2 className="font-display text-[22px] font-bold">The repair</h2>
       <SelectField id="repair" name="repair" label="Repair" value={repair} onValueChange={setRepair} placeholder="Select a repair" options={repairs} />
       <Segmented name="covers" label="What was done?" value={covers} onValueChange={setCovers} options={[{ value: "total", label: "The whole job" }, { value: "parts", label: "Parts only" }, { value: "labor", label: "Labor only" }]} />
-      <div className="flex justify-end"><Button type="submit">Next</Button></div>
+      <div className="flex justify-end"><Button type="submit" className="w-full sm:w-auto">Next</Button></div>
     </form>
   );
 }
@@ -43,7 +43,7 @@ export function AddStep2({
       <input type="hidden" name="covers" value={initial.covers ?? "total"} />
       <input type="hidden" name="brand" value={initial.brand ?? ""} />
       <input type="hidden" name="quote" value={initial.quote ?? ""} />
-      <h1 className="font-display text-[28px] leading-[34px] font-extrabold">The price</h1>
+      <h2 className="font-display text-[22px] font-bold">The price</h2>
       <label className="grid gap-1.5 text-[15px] font-medium">Amount
         <input name="price" inputMode="decimal" required defaultValue={initial.price ?? initial.quote ?? ""} className="h-12 rounded-[4px] border border-n-300 px-3 text-[16px]" />
       </label>
@@ -54,7 +54,7 @@ export function AddStep2({
       </label>
       <div className="flex items-center justify-end gap-3">
         <Link href={`/add?step=1&repair=${initial.repair ?? ""}&covers=${initial.covers ?? "total"}`} className="inline-flex h-12 items-center text-[15px] font-semibold text-brand-700 underline">Back</Link>
-        <Button type="submit">Next</Button>
+        <Button type="submit" className="w-full sm:w-auto">Next</Button>
       </div>
     </form>
   );
@@ -81,7 +81,7 @@ export function AddStep3({
       <input type="hidden" name="status" value={initial.status ?? "paid"} />
       <input type="hidden" name="by" value={initial.by ?? ""} />
       <input type="hidden" name="year" value={initial.year ?? year} />
-      <h1 className="font-display text-[28px] leading-[34px] font-extrabold">Review</h1>
+      <h2 className="font-display text-[22px] font-bold">Review</h2>
       <SelectField id="brand" name="brand" label="Brand" value={brand} onValueChange={setBrand} placeholder="Select a brand" options={brands} />
       <label className="grid gap-1.5 text-[15px] font-medium">Model
         <input name="model" placeholder="L3901" className="h-12 rounded-[4px] border border-n-300 px-3 text-[16px]" />
@@ -91,7 +91,7 @@ export function AddStep3({
         <textarea name="notes" maxLength={280} className="min-h-28 rounded-[4px] border border-n-300 px-3 py-2 text-[16px]" />
       </label>
       <InvoiceFields />
-      <div className="flex justify-end"><Button type="submit">Send my price</Button></div>
+      <div className="flex justify-end"><Button type="submit" className="w-full sm:w-auto">Send my price</Button></div>
     </form>
   );
 }

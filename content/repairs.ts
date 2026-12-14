@@ -250,7 +250,7 @@ export function repairContentBySlug(slug: string): RepairContent | null {
 export function repairFaqs(name: string, extra: { question: string; answer: string }[] = []): { question: string; answer: string }[] {
   return [
     {
-      question: `How much does a ${name.toLowerCase()} cost?`,
+      question: `How much does a ${name} cost?`,
       answer: "The page above shows what owners reported. The typical price is the middle whole-job price, and only when we have enough of them.",
     },
     {

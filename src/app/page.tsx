@@ -1,18 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BlueprintTractor, RepairGlyph } from "@/components/glyphs";
+import { DuotonePhoto } from "@/components/duotone-photo";
 import { HomeQuote } from "@/components/home-quote";
 import { HeroSearch } from "@/components/hero-search";
 import { RangeBar } from "@/components/range-bar";
 import { brandContent } from "../../content/brands";
 import { repairContent } from "../../content/repairs";
 import { site } from "@/config";
-import { getAllPrices } from "@/lib/catalog";
-import { siteFacts } from "@/lib/facts";
-import { money } from "@/lib/format";
-import { modelSearchItems, type SearchItem } from "@/lib/search";
-import type { PriceRecord } from "@/lib/normalize";
-import { headlinePrices, median, percentile, roundStat, statPrice } from "@/lib/stats";
+import { prepared } from "@/lib/prepared";
 
 export const metadata: Metadata = {
   title: { absolute: `Tractor repair costs: real prices owners paid | ${site.name}` },
@@ -27,26 +22,17 @@ const chips = [
   { href: "/repairs/injectors", label: "Injectors" },
 ];
 
-export default async function HomePage() {
-  const all = await getAllPrices();
-  const facts = siteFacts(all);
-  const items: SearchItem[] = [
-    ...repairContent.map((repair) => ({ kind: "repair" as const, label: repair.name, href: `/repairs/${repair.slug}`, aliases: repair.aliases })),
-    ...brandContent.map((brand) => ({ kind: "brand" as const, label: brand.name, href: `/${brand.slug}`, aliases: brand.aliases ?? [brand.slug] })),
-    ...modelSearchItems(all),
-  ];
-  const popular = popularRows(all);
-  const brands = brandContent
-    .map((brand) => ({ ...brand, count: headlinePrices(all.filter((price) => price.brandSlug === brand.slug)).rows.length }))
-    .filter((brand) => brand.count > 0)
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 8);
+export default function HomePage() {
+  const facts = prepared.facts;
+  const items = prepared.search;
+  const popular = prepared.popular;
+  const brands = prepared.brands;
 
   return (
     <div>
       <section className="relative overflow-hidden bg-ink text-white">
-        <BlueprintTractor />
-        <div className="relative mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-6 sm:py-16">
+        <div className="relative mx-auto grid w-full max-w-[1200px] items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-2 lg:py-12">
+          <div>
           <p className="text-[12px] font-semibold tracking-[0.06em] text-[var(--on-ink)] uppercase">Independent repair price ledger</p>
           <h1 className="mt-3 max-w-[16ch] font-display text-[34px] leading-[38px] font-extrabold tracking-[-0.02em] sm:text-[48px] sm:leading-[52px]">What should that tractor repair cost?</h1>
           <p className="mt-4 max-w-[42ch] text-[18px] leading-7 text-[var(--on-ink)]">Real prices from owners and public forums. Every price links to its source.</p>
@@ -59,10 +45,12 @@ export default async function HomePage() {
             ))}
           </div>
           <p className="mt-6 text-[14px] text-[var(--on-ink)]">Independent. Not affiliated with or endorsed by any tractor maker.</p>
+          </div>
+          <DuotonePhoto name="shop" width={1120} height={840} alt="A mechanic tightening a bolt on an engine, with no maker's name visible." className="h-auto w-full rounded-[8px] border border-n-200 object-cover lg:h-[420px]" />
         </div>
       </section>
       <section className="border-b border-n-200 bg-white">
-        <ul className="mx-auto flex w-full max-w-[1200px] flex-wrap gap-x-6 gap-y-2 px-4 py-4 text-[15px] font-semibold sm:h-16 sm:items-center sm:px-6">
+        <ul className="mx-auto grid w-full max-w-[1200px] grid-cols-2 gap-2 px-4 py-4 text-[14px] font-semibold sm:h-16 sm:flex sm:items-center sm:gap-6 sm:px-6 sm:text-[15px]">
           <li className="tabular-nums">{facts.priceLabel}</li>
           <li>{facts.brands} brands</li>
           <li>Every price has a source link</li>
@@ -72,21 +60,21 @@ export default async function HomePage() {
       <section className="mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-6 sm:py-16">
         <div className="flex items-end justify-between gap-3">
           <h2 className="font-display text-[22px] font-bold sm:text-[24px]">Popular repairs</h2>
-          <Link className="text-[14px] font-semibold text-brand-700 no-underline hover:underline" href="/repairs">See all repairs</Link>
+          <Link className="inline-flex min-h-11 items-center text-[14px] font-semibold text-brand-700 no-underline hover:underline" href="/repairs">See all repairs</Link>
         </div>
         <div className="mt-4 hidden md:block">
           <table className="w-full text-left">
             <thead>
               <tr className="h-10 text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">
-                <th>Repair</th><th>Typical</th><th>Middle half</th><th>Range</th><th className="text-right">Prices</th>
+                <th className="pr-4">Repair</th><th className="w-24">Typical</th><th className="hidden w-40 min-[1024px]:table-cell">Middle half</th><th className="w-40">Range</th><th className="w-16 text-right">Prices</th>
               </tr>
             </thead>
             <tbody>
               {popular.map((row) => (
                 <tr key={row.href} className="h-14 border-t border-n-200">
-                  <td><Link className="inline-flex items-center gap-2 font-semibold text-n-900 no-underline" href={row.href}><RepairGlyph slug={row.slug} size={32} />{row.name}</Link></td>
+                  <td className="pr-4"><Link className="inline-flex min-h-11 items-center font-semibold text-n-900 no-underline" href={row.href}>{row.name}</Link></td>
                   <td className="font-display text-[20px] font-bold tabular-nums">{row.typical}</td>
-                  <td className="text-[14px] tabular-nums">{row.band}</td>
+                  <td className="hidden text-[14px] tabular-nums min-[1024px]:table-cell">{row.band}</td>
                   <td><RangeBar min={row.low} max={row.high} p25={row.p25} p75={row.p75} median={row.mid} compact band={row.count >= 10} /></td>
                   <td className="text-right tabular-nums">{row.count}</td>
                 </tr>
@@ -120,11 +108,12 @@ export default async function HomePage() {
         </div>
         <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {brands.map((brand) => (
-            <li key={brand.slug}><Link href={`/${brand.slug}`} className="flex h-12 items-center justify-between rounded-[4px] border border-n-200 bg-n-100 px-3 text-n-900 no-underline"><span className="font-display font-extrabold tracking-[0.04em] uppercase">{brand.name}</span><span className="text-[14px] text-n-600 tabular-nums">{brand.count}</span></Link></li>
+            <li key={brand.slug}><Link href={`/${brand.slug}`} className="flex h-12 items-center justify-between rounded-[4px] border border-n-200 bg-white px-3 text-[16px] font-semibold text-n-900 no-underline hover:bg-brand-50"><span>{brand.name}</span><span className="text-[14px] text-n-600 tabular-nums">{brand.count}</span></Link></li>
           ))}
         </ul>
       </section>
       <section className="bg-ink text-white">
+        <DuotonePhoto name="field" width={1600} height={500} alt="A wheat field at the end of the day, with no machinery or maker's marks." className="h-40 w-full object-cover sm:h-52" />
         <div className="mx-auto flex w-full max-w-[1200px] flex-col items-start justify-between gap-4 px-4 py-10 sm:flex-row sm:items-center sm:px-6">
           <p className="font-display text-[22px] font-bold">Paid for a repair lately? Help the next owner. Anonymous, about a minute.</p>
           <Link href="/add" className="inline-flex h-12 items-center bg-brand-700 px-5 text-[15px] font-semibold text-white no-underline">Add what you paid</Link>
@@ -134,33 +123,3 @@ export default async function HomePage() {
   );
 }
 
-function popularRows(all: PriceRecord[]) {
-  const groups = new Map<string, PriceRecord[]>();
-  for (const price of all) {
-    if (price.brandSlug === "unknown") continue;
-    const key = `${price.brandSlug}/${price.repairSlug}`;
-    groups.set(key, [...(groups.get(key) ?? []), price]);
-  }
-  return [...groups.entries()]
-    .map(([key, rows]) => {
-      const head = headlinePrices(rows).rows;
-      const values = head.map(statPrice).sort((a, b) => a - b);
-      const mid = values.length ? median(values) : 0;
-      return {
-        href: `/${key}`,
-        slug: rows[0]?.repairSlug ?? "",
-        name: `${rows[0]?.brand ?? ""} ${rows[0]?.repair.toLowerCase() ?? ""}`.trim(),
-        count: head.length,
-        low: values[0] ?? 0,
-        high: values[values.length - 1] ?? 0,
-        p25: values.length ? percentile(values, 0.25) : 0,
-        p75: values.length ? percentile(values, 0.75) : 0,
-        mid,
-        typical: head.length >= 5 ? money(roundStat(mid)) : "—",
-        band: head.length >= 10 ? `${money(roundStat(percentile(values, 0.25)))}–${money(roundStat(percentile(values, 0.75)))}` : "—",
-      };
-    })
-    .filter((row) => row.count >= 5)
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 6);
-}

@@ -92,24 +92,25 @@ async function Result({
   const gap = quote - typical;
   const comparison = values.length < 5 ? null : gap === 0 ? `the same as the typical ${money(typical)}` : gap > 0 ? `${money(gap)} above the typical ${money(typical)}` : `${money(-gap)} below the typical ${money(typical)}`;
   const brandName = brandContent.find((item) => item.slug === brand)?.name;
-  const badge = bucket === "below" ? "BELOW RANGE" : bucket === "above" ? "ABOVE RANGE" : bucket === "within" ? "WITHIN RANGE" : "NOT ENOUGH DATA";
-  const tone = bucket === "below" ? "below" : bucket === "above" ? "above" : bucket === "within" ? "within" : "thin";
+  const badge = bucket === "under" ? "BELOW ANYTHING WE HAVE" : bucket === "low" ? "LOW" : bucket === "high" ? "HIGH" : bucket === "over" ? "ABOVE ANYTHING WE HAVE" : bucket === "typical" ? "TYPICAL" : "NOT ENOUGH DATA";
+  const tone = bucket === "under" || bucket === "low" ? "below" : bucket === "over" || bucket === "high" ? "above" : bucket === "typical" ? "within" : "thin";
+  const edge = bucket === "over" || bucket === "high" ? "border-l-signal-600" : bucket === "under" || bucket === "low" ? "border-l-[var(--warn)]" : "border-l-[var(--ok)]";
   await recordEvent({ name: "quote", repair: repairSlug, brand: brand || null, bucket });
   const closest = [...set].sort((a, b) => Math.abs(statPrice(a) - quote) - Math.abs(statPrice(b) - quote)).slice(0, 3);
   const shareText = `${brandName ? `${brandName} ` : ""}${repairName}: your quote ${money(quote)} is ${badge.toLowerCase()}.`;
   return (
-    <div data-testid="verdict">
+    <div data-testid="verdict" className={`rounded-[6px] border border-n-200 border-l-4 p-5 ${edge}`}>
       <Badge tone={tone}>{badge}</Badge>
-      <h1 className="mt-2 font-display text-[28px] leading-[34px] font-extrabold">{title}</h1>
-      <p className="mt-1 text-[16px] text-n-700">Your quote {money(quote)}{brandName ? ` · ${brandName}` : ""} · {repairName.toLowerCase()}</p>
+      <h1 className="mt-2 font-display text-[28px] leading-[34px] font-extrabold text-ink">{title}</h1>
+      <p className="mt-1 text-[16px] text-n-700">Your quote {money(quote)}{brandName ? ` · ${brandName}` : ""} · {repairName}</p>
       <p className="mt-2 text-[16px] leading-6">{comparison ? `Your quote is ${comparison}. Most owners paid ${money(roundStat(p25))}–${money(roundStat(p75))}.` : `We have ${judged.total} prices, so this is only a rough check.`}</p>
       {judged.total > 0 && judged.total < 10 ? <p className="mt-2 text-[16px] leading-6">We only have {judged.total} prices, so treat this as a rough check.</p> : null}
       {values.length > 0 ? (
         <div className="mt-4">
-          <RangeBar min={Math.min(low, quote)} max={Math.max(high, quote)} p25={p25} p75={p75} median={medianValue} quote={quote} band={values.length >= 5} />
+          <RangeBar min={low} max={high} p25={p25} p75={p75} median={medianValue} quote={quote} band={values.length >= 5} prices={set.map((price) => ({ value: statPrice(price), kind: price.kind === "quoted" ? "quoted" : "paid", label: "" }))} />
         </div>
       ) : null}
-      <p className="mt-3 text-[14px] text-n-600">{values.length >= 10 ? "Typical" : values.length >= 5 ? "Early estimate" : "Not enough data"} · {values.length} prices · <Link className="font-semibold text-brand-700 underline" href={brand ? `/${brand}/${repairSlug}` : `/repairs/${repairSlug}`}>See the {values.length} prices</Link></p>
+      <p className="mt-3 text-[14px] text-n-600">{values.length >= 10 ? "Typical" : values.length >= 5 ? "Early estimate" : "Not enough data"} · {values.length} prices · <Link className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline" href={brand ? `/${brand}/${repairSlug}` : `/repairs/${repairSlug}`}>See the {values.length} prices</Link></p>
       {closest.length > 0 ? (
         <>
           <h2 className="mt-4 font-display text-[18px] font-bold">Prices near this quote</h2>
@@ -119,14 +120,14 @@ async function Result({
       <ShareResult title="Tractor repair quote check" text={shareText} />
       <Helpful page="/check" repair={repairSlug} brand={brand} />
       <div className="mt-4">
-        <Accordion>
+        <Accordion defaultValue={["ask"]}>
           <AccordionItem value="ask" title="Questions to ask the shop">
             <ul className="list-disc space-y-1 pl-5">{ask.map((item) => <li key={item}>{item}</li>)}</ul>
             <CopyList lines={ask} />
           </AccordionItem>
         </Accordion>
       </div>
-      <p className="mt-4"><Link className="inline-flex h-12 items-center font-semibold text-brand-700 underline" href={`/add?repair=${repairSlug}&brand=${brand}&quote=${quote}&status=quoted`}>Add what you paid</Link></p>
+      <p className="mt-4"><Link className="inline-flex h-12 items-center rounded-[4px] border border-n-300 px-5 text-[15px] font-semibold text-n-900 no-underline" href={`/add?repair=${repairSlug}&brand=${brand}&quote=${quote}&status=quoted`}>Add what you paid</Link></p>
       <p className="mt-2"><Link className="inline-flex h-11 items-center text-[15px] text-brand-700 underline" href="/check">Check a different quote</Link></p>
     </div>
   );

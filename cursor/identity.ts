@@ -453,18 +453,17 @@ type KeySet = { keys: Map<string, CryptoKey>; fetchedAt: number };
 // window on an unknown kid, and nothing at all for a cooldown window after a
 // failed fetch. A forged token with a made-up kid therefore cannot make the
 // app hammer the issuer; it is reported as unknown_key.
-const keySets = new Map<string, Promise<KeySet>>();
+// Plain data only. A cached Promise is tied to the request that started the fetch,
+// and awaiting it later throws on Workers ("promise was created by a request that has since ended").
+const keySets = new Map<string, KeySet>();
 const failedAt = new Map<string, number>();
 
 /** The issuer's key for kid, from the cached JWKS, refetched once per cooldown when kid is new. */
 async function keyFor(issuer: string, kid: string | undefined): Promise<CryptoKey | undefined> {
-  const cached = loadKeySet(issuer);
-  let keySet = await cached;
+  let keySet = await loadKeySet(issuer);
   let key = pickKey(keySet, kid);
   if (key === undefined && Date.now() - keySet.fetchedAt > JWKS_REFETCH_COOLDOWN_MS) {
-    if (keySets.get(issuer) === cached) {
-      keySets.delete(issuer);
-    }
+    keySets.delete(issuer);
     keySet = await loadKeySet(issuer);
     key = pickKey(keySet, kid);
   }
@@ -478,21 +477,21 @@ function pickKey(keySet: KeySet, kid: string | undefined): CryptoKey | undefined
   return keySet.keys.size === 1 ? keySet.keys.values().next().value : undefined;
 }
 
-function loadKeySet(issuer: string): Promise<KeySet> {
-  let pending = keySets.get(issuer);
-  if (pending === undefined) {
-    const lastFailure = failedAt.get(issuer);
-    if (lastFailure !== undefined && Date.now() - lastFailure < JWKS_REFETCH_COOLDOWN_MS) {
-      return Promise.reject(new Error("identity issuer fetch failed recently; not retrying yet"));
-    }
-    pending = fetchKeySet(issuer).catch((error: unknown) => {
-      keySets.delete(issuer);
-      failedAt.set(issuer, Date.now());
-      throw error;
-    });
-    keySets.set(issuer, pending);
+async function loadKeySet(issuer: string): Promise<KeySet> {
+  const ready = keySets.get(issuer);
+  if (ready !== undefined) return ready;
+  const lastFailure = failedAt.get(issuer);
+  if (lastFailure !== undefined && Date.now() - lastFailure < JWKS_REFETCH_COOLDOWN_MS) {
+    throw new Error("identity issuer fetch failed recently; not retrying yet");
   }
-  return pending;
+  try {
+    const fetched = await fetchKeySet(issuer);
+    keySets.set(issuer, fetched);
+    return fetched;
+  } catch (error) {
+    failedAt.set(issuer, Date.now());
+    throw error;
+  }
 }
 
 async function fetchKeySet(issuer: string): Promise<KeySet> {

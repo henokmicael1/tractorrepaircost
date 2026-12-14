@@ -4,7 +4,7 @@ import pg from "pg";
 
 const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
 const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
-const cache = globalThis as unknown as { dbPool?: pg.Pool; dbLocal?: Promise<PGlite> };
+const cache = globalThis as unknown as { dbPool?: pg.Pool; dbLocal?: PGlite };
 
 type Query = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
 
@@ -46,11 +46,15 @@ async function localDatabase(): Promise<PGlite> {
   if (published && !building) {
     throw new Error("DATABASE_URL is not set: declare the database in cursor-app.json and publish again");
   }
-  cache.dbLocal ??= startLocal().catch((error: unknown) => {
+  if (cache.dbLocal) return cache.dbLocal;
+  try {
+    const db = await startLocal();
+    cache.dbLocal = db;
+    return db;
+  } catch (error) {
     cache.dbLocal = undefined;
     throw error;
-  });
-  return cache.dbLocal;
+  }
 }
 
 async function startLocal(): Promise<PGlite> {

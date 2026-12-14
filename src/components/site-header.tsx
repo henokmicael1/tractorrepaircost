@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Menu, Search, X } from "lucide-react";
+import { Command } from "cmdk";
+import { Menu, Search } from "lucide-react";
 import { rankSearch, type SearchItem } from "@/lib/search";
+import { Mark } from "@/components/mark";
 import { Sheet } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
+import * as Dialog from "@radix-ui/react-dialog";
 
 const links = [
   { href: "/repairs", label: "Repairs" },
@@ -23,8 +26,8 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
   return (
     <header className={ink ? "sticky top-0 z-30 bg-ink text-white" : "sticky top-0 z-30 border-b border-n-200 bg-white text-n-900"}>
       <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center gap-3 px-4 sm:px-6">
-        <Link href="/" className="inline-flex min-h-11 items-center gap-2 font-display text-[18px] font-extrabold tracking-[0.04em] uppercase no-underline">
-          <span className="size-1 bg-brand-600" aria-hidden />
+        <Link href="/" className="inline-flex min-h-11 min-w-0 items-center gap-2 font-display text-[15px] font-extrabold tracking-[0.01em] whitespace-nowrap uppercase no-underline min-[400px]:text-[18px] min-[400px]:tracking-[0.04em]">
+          <Mark size={32} />
           Tractor Repair Cost
         </Link>
         <nav aria-label="Main" className="ml-6 hidden items-center gap-1 min-[1200px]:flex">
@@ -69,45 +72,32 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
 function SearchDialog({ open, onOpenChange, items }: { open: boolean; onOpenChange: (open: boolean) => void; items: SearchItem[] }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const matches = useMemo(() => (query.trim() ? rankSearch(query, items) : items.slice(0, 6)), [query, items]);
+  const matches = useMemo(() => (query.trim() ? rankSearch(query, items) : items.slice(0, 8)), [query, items]);
   function go(href: string) {
     onOpenChange(false);
     setQuery("");
     router.push(href);
   }
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Search" side="right">
-      <form
-        className="grid gap-3 p-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          go(query.trim() ? `/repairs?q=${encodeURIComponent(query.trim())}` : "/repairs");
-        }}
-      >
-        <label className="sr-only" htmlFor="command-search">Search a repair or brand</label>
-        <input
-          id="command-search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search a repair or brand"
-          className="h-14 rounded-[4px] border border-n-300 px-3 text-[16px]"
-        />
-        <ul className="max-h-[50vh] overflow-auto">
-          {matches.map((item) => (
-            <li key={item.href}>
-              <button type="button" className="flex h-11 w-full items-center justify-between text-left text-[15px]" onClick={() => go(item.href)}>
-                <span>{item.label}</span>
-                <span className="text-[14px] text-n-600">{item.kind === "brand" ? "Brand" : item.kind === "model" ? "Model" : "Repair"}</span>
-              </button>
-            </li>
-          ))}
-          {query.trim() && matches.length === 0 ? <li className="py-3 text-[15px] text-n-600">No match for “{query.trim()}”</li> : null}
-        </ul>
-        <Button type="submit">Search</Button>
-        <button type="button" className="inline-flex h-11 items-center justify-center gap-2 text-[15px]" onClick={() => onOpenChange(false)}>
-          <X className="size-4" aria-hidden /> Close
-        </button>
-      </form>
-    </Sheet>
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-[rgba(16,22,28,0.5)]" />
+        <Dialog.Content className="fixed top-[12vh] left-1/2 z-50 w-[min(560px,calc(100%-32px))] -translate-x-1/2 rounded-[6px] border border-n-200 bg-white text-n-900 shadow-[0_8px_24px_rgba(16,22,28,0.16)] outline-none">
+          <Dialog.Title className="sr-only">Search</Dialog.Title>
+          <Command shouldFilter={false} label="Search">
+            <Command.Input autoFocus value={query} onValueChange={setQuery} placeholder="Search a repair or brand" className="h-14 w-full border-b border-n-200 px-4 text-[16px] outline-none" />
+            <Command.List className="max-h-80 overflow-auto p-2">
+              <Command.Empty className="px-3 py-3 text-[15px] text-n-600">No match for “{query.trim()}”</Command.Empty>
+              {matches.map((item) => (
+                <Command.Item key={item.href} value={item.href} onSelect={() => go(item.href)} className="flex h-12 cursor-pointer items-center justify-between rounded-[4px] px-3 text-[15px] data-[selected=true]:bg-n-50">
+                  <span>{item.label}</span>
+                  <span className="text-[14px] text-n-600">{item.kind === "brand" ? "Brand" : item.kind === "model" ? "Model" : "Repair"}</span>
+                </Command.Item>
+              ))}
+            </Command.List>
+          </Command>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

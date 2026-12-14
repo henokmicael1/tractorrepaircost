@@ -28,7 +28,8 @@ export function SelectField({
       <SelectPrimitive.Root value={value || undefined} onValueChange={onValueChange}>
         <SelectPrimitive.Trigger
           id={id}
-          className="flex h-12 w-full min-w-[160px] items-center justify-between gap-2 rounded-[4px] border border-n-300 bg-white px-3 text-left text-[15px] font-medium text-n-900 data-[placeholder]:text-n-500 sm:h-10"
+          aria-label={label || placeholder}
+          className="flex h-12 w-full min-w-0 items-center justify-between gap-2 rounded-[4px] border border-n-300 bg-white px-3 text-left text-[15px] font-medium text-n-900 data-[placeholder]:text-n-500 sm:h-10"
         >
           <SelectPrimitive.Value placeholder={placeholder} />
           <SelectPrimitive.Icon asChild>

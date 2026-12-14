@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/config";
-import { RepairGlyph } from "@/components/glyphs";
 import { RangeBar } from "@/components/range-bar";
 import { RepairsFilter } from "@/components/repairs-filter";
-import { brandContent } from "../../../content/brands";
 import { repairContent } from "../../../content/repairs";
 import { money, pricesWord } from "@/lib/format";
 import { prices } from "@/lib/assemble";
+import { importedPrices } from "@/lib/catalog";
 import { siteFacts } from "@/lib/facts";
 import { recordEvent } from "@/lib/events";
-import { modelSearchItems, rankSearch } from "@/lib/search";
+import { prepared, type RepairIndexRow } from "@/lib/prepared";
+import { rankSearch } from "@/lib/search";
 import { headlinePrices, median, percentile, roundStat, statPrice } from "@/lib/stats";
+import type { PriceRecord } from "@/lib/normalize";
 
 export const metadata: Metadata = {
   title: { absolute: `Tractor repair costs | ${site.name}` },
@@ -23,28 +24,10 @@ export default async function RepairsPage({ searchParams }: { searchParams: Prom
   const { q = "" } = await searchParams;
   const query = q.trim();
   const all = await prices();
-  const facts = siteFacts(all);
-  const cards = repairContent.map((repair) => {
-    const rows = headlinePrices(all.filter((price) => price.repairSlug === repair.slug)).rows;
-    const values = rows.map(statPrice).sort((a, b) => a - b);
-    const mid = values.length ? median(values) : 0;
-    return {
-      ...repair,
-      count: rows.length,
-      low: values[0] ?? 0,
-      high: values[values.length - 1] ?? 0,
-      p25: values.length ? percentile(values, 0.25) : 0,
-      p75: values.length ? percentile(values, 0.75) : 0,
-      mid,
-      typical: rows.length >= 5 ? money(roundStat(mid)) : null,
-      band: rows.length >= 10 ? `${money(roundStat(percentile(values, 0.25)))}–${money(roundStat(percentile(values, 0.75)))}` : null,
-    };
-  });
-  const items = [
-    ...repairContent.map((repair) => ({ kind: "repair" as const, label: repair.name, href: `/repairs/${repair.slug}`, aliases: repair.aliases })),
-    ...brandContent.map((brand) => ({ kind: "brand" as const, label: brand.name, href: `/${brand.slug}`, aliases: brand.aliases ?? [] })),
-    ...modelSearchItems(all),
-  ];
+  const seedOnly = all === importedPrices();
+  const facts = seedOnly ? prepared.facts : siteFacts(all);
+  const cards = seedOnly ? prepared.repairs : liveRepairIndex(all);
+  const items = prepared.search;
   const ranked = query ? rankSearch(query, items) : [];
   const repairHrefs = new Set(ranked.filter((item) => item.kind === "repair").map((item) => item.href));
   const matched = query ? cards.filter((repair) => repairHrefs.has(`/repairs/${repair.slug}`)) : cards;
@@ -79,6 +62,26 @@ export default async function RepairsPage({ searchParams }: { searchParams: Prom
   );
 }
 
+function liveRepairIndex(all: PriceRecord[]): RepairIndexRow[] {
+  return repairContent.map((repair) => {
+    const rows = headlinePrices(all.filter((price) => price.repairSlug === repair.slug)).rows;
+    const values = rows.map(statPrice).sort((a, b) => a - b);
+    const mid = values.length ? median(values) : 0;
+    return {
+      slug: repair.slug,
+      name: repair.name,
+      count: rows.length,
+      low: values[0] ?? 0,
+      high: values[values.length - 1] ?? 0,
+      p25: values.length ? percentile(values, 0.25) : 0,
+      p75: values.length ? percentile(values, 0.75) : 0,
+      mid,
+      typical: rows.length >= 5 ? money(roundStat(mid)) : null,
+      band: rows.length >= 10 ? `${money(roundStat(percentile(values, 0.25)))}–${money(roundStat(percentile(values, 0.75)))}` : null,
+    };
+  });
+}
+
 function LinkRow({ items }: { items: { href: string; label: string }[] }) {
   return (
     <ul className="mt-6 grid gap-2 sm:grid-cols-2">
@@ -94,13 +97,18 @@ function Section({ title, count, rows, muted = false }: { title: string; count: 
       <p className="text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">{title} ({count})</p>
       <div className="mt-2 hidden md:block">
         <table className="w-full text-left">
+          <thead>
+            <tr className="h-10 text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">
+              <th>Repair</th><th>Typical</th><th className="hidden min-[1024px]:table-cell">Middle half</th><th>Range</th><th className="text-right">Prices</th>
+            </tr>
+          </thead>
           <tbody>
             {rows.map((row) => (
               <tr key={row.slug} className="h-14 border-t border-n-200">
-                <td><Link className="inline-flex items-center gap-2 font-semibold no-underline" href={row.count > 0 ? `/repairs/${row.slug}` : `/add?repair=${row.slug}`}><RepairGlyph slug={row.slug} />{row.name}</Link></td>
+                <td><Link className="inline-flex min-h-11 items-center font-semibold no-underline" href={row.count > 0 ? `/repairs/${row.slug}` : `/add?repair=${row.slug}`}>{row.name}</Link></td>
                 <td className="font-display text-[20px] font-bold tabular-nums">{row.typical ?? "—"}</td>
-                <td className="text-[14px]">{row.band ?? "—"}</td>
-                <td>{row.count >= 5 ? <RangeBar min={row.low} max={row.high} p25={row.p25} p75={row.p75} median={row.mid} compact band={row.count >= 10} /> : null}</td>
+                <td className="hidden text-[14px] tabular-nums min-[1024px]:table-cell">{row.band ?? "—"}</td>
+                <td>{row.count >= 5 ? <RangeBar min={row.low} max={row.high} p25={row.p25} p75={row.p75} median={row.mid} compact band={row.count >= 10} /> : <span className="text-n-500">—</span>}</td>
                 <td className="text-right">{muted ? <Link className="text-[14px] font-semibold text-brand-700 no-underline" href={`/add?repair=${row.slug}`}>Add a price</Link> : row.count}</td>
               </tr>
             ))}

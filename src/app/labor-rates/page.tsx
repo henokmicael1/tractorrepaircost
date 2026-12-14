@@ -44,11 +44,24 @@ export default function LaborRatesPage() {
         <li className="py-3"><p className="font-semibold">Independent</p><p className="tabular-nums">{summary(independent)}</p></li>
       </ul>
       <h2 className="mt-10 font-display text-[22px] font-bold">Rates by shop ({rates.length})</h2>
-      <div className="mt-3 overflow-x-auto">
+      <ul className="mt-3 divide-y divide-n-200 border-y border-n-200 md:hidden">
+        {rates.map((rate) => {
+          const host = sourceHost(rate.sourceUrl);
+          return (
+            <li key={`${rate.shop}-${rate.rateType}-${rate.rate}`} className="py-3">
+              <p className="font-display text-[20px] font-bold tabular-nums">{money(rate.rate)}<span className="text-[14px] font-semibold text-n-600"> /hr</span></p>
+              <p className="mt-1">{rate.shop}</p>
+              <p className="text-[14px] text-n-600">Shop (as reported) · {rate.provider === "dealer" ? "Dealer" : "Independent"}</p>
+              {host ? <a className="inline-flex min-h-11 items-center break-all text-[14px] font-semibold text-brand-700 underline" href={rate.sourceUrl} target="_blank" rel="noopener noreferrer">{host} ↗</a> : null}
+            </li>
+          );
+        })}
+      </ul>
+      <div className="mt-3 hidden overflow-x-auto md:block">
         <table className="w-full min-w-[640px] text-left">
           <thead>
             <tr className="h-10 bg-n-50 text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">
-              <th className="px-3 text-right">Rate</th><th className="px-3">Shop</th><th className="px-3">Where</th><th className="px-3">Type</th><th className="px-3">Source</th>
+              <th className="px-3 text-right">Rate /hr</th><th className="px-3">Shop (as reported)</th><th className="px-3">Where</th><th className="px-3">Type</th><th className="px-3">Source</th>
             </tr>
           </thead>
           <tbody>
