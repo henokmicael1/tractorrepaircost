@@ -14,11 +14,11 @@ export type CalcData = {
 
 function MoneyField({ id, label, hint, value, onChange }: { id: string; label: string; hint?: string; value: string; onChange: (value: string) => void }) {
   return (
-    <label htmlFor={id} className="grid gap-1.5 text-[15px] font-medium">
+    <label htmlFor={id} className="grid min-w-0 content-start gap-1.5 text-[15px] font-medium">
       {label}
-      <span className="flex h-12 items-center rounded-[4px] border border-n-300 bg-white px-3 focus-within:ring-2 focus-within:ring-brand-700 focus-within:ring-offset-2">
+      <span className="flex h-12 w-full min-w-0 items-center rounded-[4px] border border-n-300 bg-white px-3 focus-within:ring-2 focus-within:ring-brand-700 focus-within:ring-offset-2">
         <span className="text-n-600" aria-hidden>$</span>
-        <input id={id} inputMode="decimal" autoComplete="off" className="h-full min-w-0 flex-1 bg-transparent pl-1 text-[16px] outline-none" value={value} onChange={(event) => onChange(event.target.value)} />
+        <input id={id} inputMode="decimal" autoComplete="off" size={1} className="h-full w-full min-w-0 flex-1 bg-transparent pl-1 text-[16px] outline-none" value={value} onChange={(event) => onChange(event.target.value)} />
       </span>
       {hint ? <span className="text-[13px] font-normal text-n-600">{hint}</span> : null}
     </label>
@@ -27,9 +27,9 @@ function MoneyField({ id, label, hint, value, onChange }: { id: string; label: s
 
 function PlainField({ id, label, hint, value, onChange }: { id: string; label: string; hint?: string; value: string; onChange: (value: string) => void }) {
   return (
-    <label htmlFor={id} className="grid gap-1.5 text-[15px] font-medium">
+    <label htmlFor={id} className="grid min-w-0 content-start gap-1.5 text-[15px] font-medium">
       {label}
-      <input id={id} inputMode="numeric" autoComplete="off" className="h-12 w-full min-w-0 rounded-[4px] border border-n-300 bg-white px-3 text-[16px] outline-none focus:ring-2 focus:ring-brand-700 focus:ring-offset-2" value={value} onChange={(event) => onChange(event.target.value)} />
+      <input id={id} inputMode="numeric" autoComplete="off" size={1} className="h-12 w-full min-w-0 rounded-[4px] border border-n-300 bg-white px-3 text-[16px] outline-none focus:ring-2 focus:ring-brand-700 focus:ring-offset-2" value={value} onChange={(event) => onChange(event.target.value)} />
       {hint ? <span className="text-[13px] font-normal text-n-600">{hint}</span> : null}
     </label>
   );
