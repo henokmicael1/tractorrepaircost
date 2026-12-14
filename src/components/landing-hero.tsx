@@ -51,7 +51,7 @@ export function LandingHero({
               <ul className="flex flex-wrap gap-2">
                 {chips.map((chip) => (
                   <li key={chip.href + chip.label}>
-                    <Link href={chip.href} className={"inline-flex min-h-11 items-center rounded-[4px] border px-3 text-[14px] font-semibold no-underline " + (chip.strong ? "border-brand-600 bg-brand-700 text-white hover:bg-brand-800" : "border-white/50 text-white hover:bg-white/10")}>
+                    <Link prefetch={false} href={chip.href} className={"inline-flex min-h-11 items-center rounded-[4px] border px-3 text-[14px] font-semibold no-underline " + (chip.strong ? "border-brand-600 bg-brand-700 text-white hover:bg-brand-800" : "border-white/50 text-white hover:bg-white/10")}>
                       {chip.label}
                     </Link>
                   </li>
@@ -106,7 +106,7 @@ export function HeroListCard({ title, rows, footer }: { title: string; rows: { h
       <ul className="mt-2 divide-y divide-n-200">
         {rows.map((row) => (
           <li key={row.href}>
-            <Link href={row.href} className="flex min-h-12 items-center justify-between gap-3 py-1.5 text-n-900 no-underline hover:text-brand-700">
+            <Link prefetch={false} href={row.href} className="flex min-h-12 items-center justify-between gap-3 py-1.5 text-n-900 no-underline hover:text-brand-700">
               <span className="min-w-0 font-semibold">{row.label}{row.note ? <span className="block text-[13px] font-normal text-n-600">{row.note}</span> : null}</span>
               {row.value ? <span className="shrink-0 font-display text-[18px] font-bold tabular-nums">{row.value}</span> : <span aria-hidden className="text-n-500">→</span>}
             </Link>
