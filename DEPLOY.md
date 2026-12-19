@@ -120,3 +120,12 @@ Prod checks: smoke 17 URLs all 200; sitemap sweep 61/61 = 200 (19 model pages in
 - Staging 29cd3b47: e2e 161/161, loadtest 1200 requests 0 failures, tail 0 5xx/1102. Local A/B (same machine, v12 vs v13 builds) shows no render regression. Prod CPU medians (ms): /kubota 19, /john-deere 16, /kubota/clutch-replacement 38, /repairs/clutch-replacement 50.5, /repairs/hydraulic-cylinder-reseal 48.5, model page 15-18, /kubota/models 12, /repair-or-replace 3.5.
 - D1 backup /workspace/trc-backups/d1-pre-ux-v13-20261214-144325.sql; bookmark 00000072-0000002a-00005141-0c2b249338ba32147e5e390f221ddfd1. No migration.
 - Prod: smoke 23 URLs 200 (labor-rates only trips the hidden React-key "poster)" check), sitemap 103/103 200, 150 light-load all 200, tail 0 5xx/1102, beacon once, www 301, thin model 308. IndexNow 103 URLs accepted.
+
+## Data v14 (branch data-v14, from ux-v13), 2026-12-19
+- Production version 97d98f17-ca7c-4fe0-a4ed-8adda8d0160a (deployed 12:50 CT). Rollback: npx wrangler rollback d75a6de4-dec8-4fa7-bea0-0d2ca87a1240.
+- 29 new verified forum/Reddit prices, 591 -> 620. Rows and review snippets: /workspace/data-expansion/r1219/ (new-rows.json, review-1219.csv).
+- add_started is no longer counted when /add renders. The browser sends it on the first real interaction with the add form, once per session (src/components/add-started-counter.tsx, /api/events accepts add_started).
+- Meta descriptions no longer start a sentence with lowercase "all quotes"/"all paid".
+- Health check scripts (/workspace/trc-deploy/scripts/daily-health.py, /workspace/trc-hc-run.py) compare the homepage count with the live public CSV instead of D1 seed_prices.
+- Staging d71ab933: e2e 161/161, load test 1200 requests 0 failures, tail all ok. Prod: smoke 23 URLs (labor-rates only trips the known hidden-text check), sitemap 107/107, load test 1200 requests 0 failures, tail 130 events all ok. IndexNow 107 URLs accepted.
+- D1 backup /workspace/trc-backups/d1-pre-data-v14-20261219-124950.sql; bookmark 0000046d-00000038-00005146-6bc17de13e8e75ea34141b7208221e44.
