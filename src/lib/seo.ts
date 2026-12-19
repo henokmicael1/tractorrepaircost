@@ -151,7 +151,7 @@ export function fitDescription(lead: string, extras: string[], tail: string): st
 /** At most 160 characters. */
 export function costDescription(phrase: string, stats: SeoStats): string {
   if (stats.count === 0) return `Prices for ${phrase}. Each price links to its source.`;
-  const kinds = stats.quoted === 0 ? "all paid" : stats.paid === 0 ? "all quotes" : `${stats.paid} paid, ${stats.quoted} quoted`;
+  const kinds = stats.quoted === 0 ? "All paid" : stats.paid === 0 ? "All quotes" : `${stats.paid} paid, ${stats.quoted} quoted`;
   const span = years(stats);
   const range = stats.low === stats.high ? `${money(stats.low)}` : `${money(stats.low)} to ${money(stats.high)}`;
   const text = `${stats.count === 1 ? "1 real price" : stats.count + " real prices"} for ${phrase}: ${range}, median ${money(stats.median)}. ${kinds}${span ? ", " + span : ""}. Every price links to its source.`;

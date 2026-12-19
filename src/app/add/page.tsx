@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AddStep1, AddStep2, AddStep3 } from "@/components/add-steps";
 import { brandContent } from "../../../content/brands";
 import { repairContent } from "../../../content/repairs";
-import { recordEvent } from "@/lib/events";
+import { AddStartedCounter } from "@/components/add-started-counter";
 
 export const metadata: Metadata = {
   title: "Add what you paid",
@@ -31,11 +31,11 @@ export default async function AddPage({
 }) {
   const params = await searchParams;
   const step = params.step === "2" || params.step === "3" ? params.step : "1";
-  if (step === "1") await recordEvent({ name: "add_started" });
   const year = params.year || String(new Date().getFullYear());
   const steps = ["Repair", "Details", "Review"];
   return (
     <div className="shell mx-auto max-w-[640px]">
+      <AddStartedCounter />
       <h1 className="font-display text-[28px] leading-[34px] font-extrabold text-ink min-[640px]:text-[36px]">Add what you paid</h1>
       <p className="mt-3 text-[12px] font-semibold tracking-[0.06em] text-n-600 uppercase">Step {step} of 3 · {steps[Number(step) - 1]}</p>
       <div className="mt-2 h-1 bg-n-200"><div className="h-1 bg-brand-700" style={{ width: `${(Number(step) / 3) * 100}%` }} /></div>

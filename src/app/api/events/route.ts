@@ -10,6 +10,12 @@ export async function POST(request: Request): Promise<Response> {
   } catch {
     return new Response(null, { status: 400 });
   }
+  // Sent by the browser on the first real interaction with the add form, once per visit.
+  // Counting on page load counted bots and reloads that never touched the form.
+  if (body.name === "add_started") {
+    await recordEvent({ name: "add_started" });
+    return new Response(null, { status: 204 });
+  }
   if (body.name === "share") {
     const repair = body.repair ?? "";
     const brand = body.brand ?? "";
