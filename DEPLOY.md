@@ -129,3 +129,13 @@ Prod checks: smoke 17 URLs all 200; sitemap sweep 61/61 = 200 (19 model pages in
 - Health check scripts (/workspace/trc-deploy/scripts/daily-health.py, /workspace/trc-hc-run.py) compare the homepage count with the live public CSV instead of D1 seed_prices.
 - Staging d71ab933: e2e 161/161, load test 1200 requests 0 failures, tail all ok. Prod: smoke 23 URLs (labor-rates only trips the known hidden-text check), sitemap 107/107, load test 1200 requests 0 failures, tail 130 events all ok. IndexNow 107 URLs accepted.
 - D1 backup /workspace/trc-backups/d1-pre-data-v14-20261219-124950.sql; bookmark 0000046d-00000038-00005146-6bc17de13e8e75ea34141b7208221e44.
+
+## Data v15 (branch data-v15, from data-v14), 2026-12-20
+- Production version d5fc035d-551c-45f5-93b0-b9a8a42f1818 (deployed 10:17 CT). Rollback: npx wrangler rollback 97d98f17-ca7c-4fe0-a4ed-8adda8d0160a.
+- 35 new verified forum prices (31 TractorByNet, 4 Orange Tractor Talks), 620 -> 655. Of the 35: 20 whole-job, 14 parts-only, 1 labor-only. Rows and review snippets: /workspace/data-expansion/r1220/ (new-rows.json, review-1220.csv).
+- Model name normalized: New Holland "T4 110" -> "T4.110".
+- /labor-rates React key fixed (mobile list and desktop table keys now include the row index), so the hidden "poster)" text no longer appears in the page source.
+- Empty-value placeholders changed from an em dash to "-" on labor rates, repairs, guides, brand, models, model pages and price rows.
+- Visual QA on staging (version 1f7f0997-5b9f-4a12-b6a7-6393adcbaf4b): /, /new-holland, /labor-rates, /john-deere/model/4120, /kubota/model/b7100 clean at 1280 and 390, HTTP 200, CSS loaded, homepage 655, clean "-" placeholders on /labor-rates, no horizontal overflow.
+- D1 backup /workspace/trc-backups/d1-pre-data-v15-20261220-101646.sql; bookmark 00000530-00000024-00005147-eaeb0c3ca41c6ba2e6c91842f4e7b672. No migration.
+- Prod: smoke 26 URLs 200 + CSS, no "poster)" on /labor-rates, homepage "655 Real Prices", live CSV 655 rows, beacon once, www 301; sitemap 112/112 200; load test 1200 requests 0 failures plus 150 light-load requests all 200 (p50 28 ms); tail 301 events all ok (298 x 200, 1 x 301, 2 x 308), 0 5xx, 0 1102. IndexNow 112 URLs accepted.
