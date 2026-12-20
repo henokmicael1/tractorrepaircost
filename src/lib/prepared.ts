@@ -47,8 +47,8 @@ function popularRows(all: PriceRecord[]): PopularRow[] {
         p25: values.length ? percentile(values, 0.25) : 0,
         p75: values.length ? percentile(values, 0.75) : 0,
         mid,
-        typical: head.length >= 5 ? money(roundStat(mid)) : "—",
-        band: head.length >= 10 ? `${money(roundStat(percentile(values, 0.25)))}–${money(roundStat(percentile(values, 0.75)))}` : "—",
+        typical: head.length >= 5 ? money(roundStat(mid)) : "-",
+        band: head.length >= 10 ? `${money(roundStat(percentile(values, 0.25)))}–${money(roundStat(percentile(values, 0.75)))}` : "-",
       };
     })
     .filter((row) => row.count >= 5)

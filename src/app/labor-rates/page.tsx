@@ -66,9 +66,9 @@ export default function LaborRatesPage() {
             {rows.map((row) => (
               <tr key={row.label} className="h-16 border-b border-n-200">
                 <td className="font-semibold">{row.label}</td>
-                <td className="font-display text-[28px] font-bold tabular-nums">{row.count >= 3 ? money(row.typical) : "—"}</td>
-                <td className="tabular-nums">{row.band ?? "—"}</td>
-                <td className="text-[15px] text-n-600 tabular-nums">{row.span ?? "—"}</td>
+                <td className="font-display text-[28px] font-bold tabular-nums">{row.count >= 3 ? money(row.typical) : "-"}</td>
+                <td className="tabular-nums">{row.band ?? "-"}</td>
+                <td className="text-[15px] text-n-600 tabular-nums">{row.span ?? "-"}</td>
                 <td className="text-right tabular-nums">{row.count}</td>
               </tr>
             ))}
@@ -78,18 +78,18 @@ export default function LaborRatesPage() {
           {rows.map((row) => (
             <li key={row.label} className="flex items-center justify-between gap-3 py-3">
               <span className="min-w-0"><span className="block font-semibold">{row.label}</span><span className="block text-[14px] text-n-600">{row.band ? "Most charge " + row.band : row.span} · {row.count} rates</span></span>
-              <span className="shrink-0 text-right"><span className="block font-display text-[24px] font-bold tabular-nums">{row.count >= 3 ? money(row.typical) : "—"}</span><span className="block text-[12px] text-n-600">typical / hr</span></span>
+              <span className="shrink-0 text-right"><span className="block font-display text-[24px] font-bold tabular-nums">{row.count >= 3 ? money(row.typical) : "-"}</span><span className="block text-[12px] text-n-600">typical / hr</span></span>
             </li>
           ))}
         </ul>
         <h2 id="shops" className="mt-10 scroll-mt-24 font-display text-[22px] font-bold sm:text-[24px]">Every rate, by shop ({rates.length})</h2>
         <p className="mt-1 text-[15px] text-n-600">Dealers first, highest rate first. Each rate links to the shop page or post where it was published.</p>
         <ul className="mt-3 divide-y divide-n-200 border-y border-n-200 md:hidden">
-          {sorted.map((rate) => {
+          {sorted.map((rate, index) => {
             const host = sourceHost(rate.sourceUrl);
             const where = [rate.city, rate.state].filter(Boolean).join(", ");
             return (
-              <li key={rate.shop + "-" + rate.rateType + "-" + rate.rate} className="py-3">
+              <li key={shopLabel(rate.shop, rate.provider) + "-" + rate.rateType + "-" + rate.rate + "-" + index} className="py-3">
                 <p className="flex flex-wrap items-baseline gap-x-2"><span className="font-display text-[20px] font-bold tabular-nums">{money(rate.rate)}<span className="text-[14px] font-semibold text-n-600"> /hr</span></span><span className="text-[14px] text-n-600">{rateTypeLabel(rate.rateType)}</span></p>
                 <p className="mt-1 font-semibold">{shopLabel(rate.shop, rate.provider)}</p>
                 <p className="text-[14px] text-n-600">{[rate.provider === "dealer" ? "Dealer" : "Independent", rate.brand, where].filter(Boolean).join(" · ")}</p>
@@ -107,14 +107,14 @@ export default function LaborRatesPage() {
               </tr>
             </thead>
             <tbody>
-              {sorted.map((rate) => {
+              {sorted.map((rate, index) => {
                 const host = sourceHost(rate.sourceUrl);
                 const where = [rate.city, rate.state].filter(Boolean).join(", ");
                 return (
-                  <tr key={rate.shop + "-" + rate.rateType + "-" + rate.rate} className="border-b border-n-200 align-top hover:bg-n-50">
+                  <tr key={shopLabel(rate.shop, rate.provider) + "-" + rate.rateType + "-" + rate.rate + "-" + index} className="border-b border-n-200 align-top hover:bg-n-50">
                     <td className="px-3 py-3 text-right font-display text-[20px] font-bold tabular-nums">{money(rate.rate)}</td>
                     <td className="px-3 py-3"><span className="font-semibold">{shopLabel(rate.shop, rate.provider)}</span><span className="mt-0.5 block text-[14px] text-n-600">{rate.provider === "dealer" ? "Dealer" : "Independent"}{rate.brand ? " · " + rate.brand : ""}{rate.note ? " · " + rate.note : ""}</span></td>
-                    <td className="px-3 py-3 text-[15px]">{where || "—"}</td>
+                    <td className="px-3 py-3 text-[15px]">{where || "-"}</td>
                     <td className="px-3 py-3 text-[15px]">{rateTypeLabel(rate.rateType)}</td>
                     <td className="px-3 py-2">{host ? <a className="inline-flex min-h-11 items-center text-[14px] font-semibold text-brand-700 underline" href={rate.sourceUrl} target="_blank" rel="noopener noreferrer">{host} ↗</a> : null}</td>
                   </tr>

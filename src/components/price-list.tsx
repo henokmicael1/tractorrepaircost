@@ -40,7 +40,7 @@ function who(price: PriceRecord) {
   if (price.provider === "dealer") return "Dealer";
   if (price.provider === "independent") return "Independent";
   if (price.provider === "diy") return "DIY";
-  return "—";
+  return "-";
 }
 
 /** Model name, linked to its model page when the model has one. */
@@ -57,9 +57,9 @@ function DesktopRow({ price, showBrand, linkModels }: { price: PriceRecord; show
     <tr className="h-14 border-b border-n-200 hover:bg-n-50" data-testid="price-row">
       <td className="px-4 text-right font-display text-[20px] leading-6 font-bold tabular-nums">{money(price.price)}</td>
       <td className="px-2"><Status price={price} /></td>
-      <td className="px-2">{price.provider ? <Badge tone="neutral">{who(price)}</Badge> : <span className="text-n-500">—</span>}</td>
-      <td className="px-2 text-[15px]">{showBrand ? price.brand : price.model ? <ModelName price={price} link={linkModels} /> : "—"}</td>
-      <td className="px-2 text-[14px] text-n-600">{when ?? "—"}</td>
+      <td className="px-2">{price.provider ? <Badge tone="neutral">{who(price)}</Badge> : <span className="text-n-500">-</span>}</td>
+      <td className="px-2 text-[15px]">{showBrand ? price.brand : price.model ? <ModelName price={price} link={linkModels} /> : "-"}</td>
+      <td className="px-2 text-[14px] text-n-600">{when ?? "-"}</td>
       <td className="px-2">{host && price.sourceUrl ? <a className="inline-flex min-h-11 items-center text-[14px] font-semibold text-brand-700 underline" href={price.sourceUrl} target="_blank" rel="noopener nofollow ugc">{host} ↗</a> : <span className="text-[14px] text-n-600">Owner submitted</span>}</td>
       <td className="px-1"><FlagLink id={price.id} /></td>
     </tr>
@@ -77,7 +77,7 @@ function MobileRow({ price, showBrand, linkModels }: { price: PriceRecord; showB
           <Status price={price} />
           <span className="text-[14px] text-n-600">{when}</span>
         </p>
-        <p className="mt-1 text-[15px] text-n-700">{showBrand || !price.model ? [showBrand ? price.brand : null, price.provider ? who(price) : null].filter(Boolean).join(" · ") || "—" : <><ModelName price={price} link={linkModels} />{price.provider ? " · " + who(price) : ""}</>}</p>
+        <p className="mt-1 text-[15px] text-n-700">{showBrand || !price.model ? [showBrand ? price.brand : null, price.provider ? who(price) : null].filter(Boolean).join(" · ") || "-" : <><ModelName price={price} link={linkModels} />{price.provider ? " · " + who(price) : ""}</>}</p>
         {host && price.sourceUrl ? <a className="mt-1 inline-flex min-h-11 items-center break-all text-[14px] font-semibold text-brand-700 underline" href={price.sourceUrl} target="_blank" rel="noopener nofollow ugc">{host} ↗</a> : null}
       </div>
       <FlagLink id={price.id} />

@@ -16,7 +16,7 @@ export function shopLabel(shop: string, provider: string): string {
 
 const rateTypes: Record<string, string> = { shop: "In the shop", field: "Field call", mobile: "Mobile service" };
 export function rateTypeLabel(type: string): string {
-  return rateTypes[type] ?? (type ? type.charAt(0).toUpperCase() + type.slice(1) : "—");
+  return rateTypes[type] ?? (type ? type.charAt(0).toUpperCase() + type.slice(1) : "-");
 }
 
 /** One plain sentence comparing typical dealer and independent hourly rates. Null when either side has fewer than 3 rates. */

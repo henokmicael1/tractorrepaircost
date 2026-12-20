@@ -92,9 +92,9 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               <tr className="h-10 border-b border-n-300 text-[13px] font-semibold text-n-600"><th>Brand</th><th>Typical price</th><th className="text-right">Prices</th></tr>
             </thead>
             <tbody>
-              <tr className="h-12 border-b border-n-200"><td className="font-semibold"><Link className="text-n-900 underline" href={"/repairs/" + slug}>All brands</Link></td><td className="font-display text-[20px] font-bold tabular-nums">{thin ? "—" : money(stats.median)}</td><td className="text-right tabular-nums">{stats.count}</td></tr>
+              <tr className="h-12 border-b border-n-200"><td className="font-semibold"><Link className="text-n-900 underline" href={"/repairs/" + slug}>All brands</Link></td><td className="font-display text-[20px] font-bold tabular-nums">{thin ? "-" : money(stats.median)}</td><td className="text-right tabular-nums">{stats.count}</td></tr>
               {facts.brands.map((item) => (
-                <tr key={item.slug} className="h-12 border-b border-n-200"><td className="font-semibold"><Link className="text-n-900 underline" href={"/" + item.slug + "/" + slug}>{item.brand}</Link></td><td className="font-display text-[20px] font-bold tabular-nums">{item.count >= 5 ? money(item.median) : "—"}</td><td className="text-right tabular-nums">{item.count}</td></tr>
+                <tr key={item.slug} className="h-12 border-b border-n-200"><td className="font-semibold"><Link className="text-n-900 underline" href={"/" + item.slug + "/" + slug}>{item.brand}</Link></td><td className="font-display text-[20px] font-bold tabular-nums">{item.count >= 5 ? money(item.median) : "-"}</td><td className="text-right tabular-nums">{item.count}</td></tr>
               ))}
             </tbody>
           </table>

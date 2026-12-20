@@ -119,7 +119,7 @@ export function RepairScreen({
     { value: String(headline.length), label: headline.length === 1 ? "Real price" : "Real prices" },
     stats.dealer && stats.independent && stats.dealer.count >= 3 && stats.independent.count >= 3
       ? { value: money(stats.dealer.median) + " / " + money(stats.independent.median), label: "Dealer / independent typical" }
-      : { value: newest ? monthYear(newest.year, newest.month) ?? "—" : "—", label: "Newest price" },
+      : { value: newest ? monthYear(newest.year, newest.month) ?? "-" : "-", label: "Newest price" },
     { label: "Every price links to its source", icon: "link" },
     { label: "How we collect prices", icon: "check", href: "/methodology" },
   ];

@@ -129,7 +129,7 @@ export default async function ModelPage({ params }: { params: Promise<{ brand: s
       <StatsStrip items={[
         { value: String(stats.count), label: "Whole-job prices" },
         { value: String(rows.length), label: "All prices, incl. parts" },
-        { value: rowYears ?? "—", label: "Years of prices" },
+        { value: rowYears ?? "-", label: "Years of prices" },
         { label: "Every price links to its source", icon: "link" },
       ]} />
       <div className="shell after-hero">

@@ -115,9 +115,9 @@ function Section({ title, count, rows, muted = false, withKey = false }: { title
             {rows.map((row) => (
               <tr key={row.slug} className="h-14 border-b border-n-200 hover:bg-n-50">
                 <td className="pr-4"><Link className="inline-flex min-h-11 items-center font-semibold text-n-900 no-underline hover:underline" href={row.count > 0 ? "/repairs/" + row.slug : "/add?repair=" + row.slug}>{row.name}</Link></td>
-                <td className="font-display text-[20px] font-bold tabular-nums">{row.typical ?? "—"}</td>
-                <td className="tabular-nums">{row.band ?? "—"}</td>
-                <td className="text-[15px] text-n-600 tabular-nums">{span(row) ?? "—"}</td>
+                <td className="font-display text-[20px] font-bold tabular-nums">{row.typical ?? "-"}</td>
+                <td className="tabular-nums">{row.band ?? "-"}</td>
+                <td className="text-[15px] text-n-600 tabular-nums">{span(row) ?? "-"}</td>
                 <td className="text-right">{muted ? <Link className="text-[14px] font-semibold text-brand-700 no-underline" href={"/add?repair=" + row.slug}>{row.count > 0 ? pricesWord(row.count) + " · add yours" : "Add a price"}</Link> : row.count}</td>
               </tr>
             ))}

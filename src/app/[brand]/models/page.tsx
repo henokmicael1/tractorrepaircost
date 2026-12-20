@@ -75,7 +75,7 @@ export default async function BrandModelsPage({ params }: { params: Promise<{ br
       <StatsStrip items={[
         { value: String(models.length), label: "Models with a page" },
         { value: String(whole), label: "Whole-job prices" },
-        { value: years ?? "—", label: "Years of prices" },
+        { value: years ?? "-", label: "Years of prices" },
         { label: "Every price links to its source", icon: "link" },
       ]} />
       <div className="shell after-hero">

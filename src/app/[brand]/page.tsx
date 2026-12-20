@@ -129,7 +129,7 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
       <StatsStrip items={[
         { value: String(stats.count), label: "Real " + name + " prices" },
         { value: String(cards.filter((card) => card.count > 0).length), label: "Repairs priced" },
-        { value: newest ? monthYear(newest.year, newest.month) ?? "—" : "—", label: "Newest price" },
+        { value: newest ? monthYear(newest.year, newest.month) ?? "-" : "-", label: "Newest price" },
         { label: "Every price links to its source", icon: "link" },
       ]} />
       <div className="shell after-hero">
