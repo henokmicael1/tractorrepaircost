@@ -1,7 +1,7 @@
 id,brand,model,repair,price_usd,price_high_usd,price_type,paid_or_quoted,provider,year,month,state,source_name,source_url,verified_with_invoice
 a6625fc0ac3c1768,Bobcat,CT225,Engine rebuild,3000,,whole job,paid,,2019,5,,TractorByNet,https://tractorbynet.com/forums/threads/bobcat-back-in-the-shop.412906,false
 c1c3f02e8ce80006,Bobcat,CT225,Front axle and steering,1300,,whole job,paid,,2019,5,,TractorByNet,https://tractorbynet.com/forums/threads/bobcat-back-in-the-shop.412906,false
-193a0988012a551c,Bobcat,CT225,Front axle seal,3500,,whole job,quoted,,2019,5,,TractorByNet,https://tractorbynet.com/forums/threads/bobcat-back-in-the-shop.412906,false
+193a0988012a551c,Bobcat,CT225,Front axle and steering,3500,,whole job,quoted,,2019,5,,TractorByNet,https://tractorbynet.com/forums/threads/bobcat-back-in-the-shop.412906,false
 f991bd9c53e0b1f8,Bobcat,CT225,Transmission and rear end,2000,,whole job,quoted,dealer,2014,6,,TractorByNet,https://tractorbynet.com/forums/threads/labor-to-split-a-bobcat-tractor.315866,false
 af0aebe56a0b7cb2,Branson,3520,Cooling system,390,,parts only,paid,,2025,9,,TractorByNet,https://tractorbynet.com/forums/threads/radiator-replacement-or-just-fix-it.604299,false
 99b88ef6643e4f6b,Branson,8050,Cooling system,500,,parts only,paid,,2023,1,,TractorByNet,https://tractorbynet.com/forums/threads/have-you-replaced-your-water-pump.463120,false
@@ -22,7 +22,6 @@ e9aded32dd0c85cd,Case IH,,Engine rebuild,600,,parts only,paid,diy,2019,5,,Tracto
 e97794ab3cdd9e0b,Case IH,585,Hydraulic cylinder reseal,300,,parts only,quoted,dealer,2023,3,,TractorByNet,https://tractorbynet.com/forums/threads/power-steering-cylinder-seals-case-ih-585-mfwd.464242,false
 5a8b8dff879f7fc5,Case IH,2250,Hydraulic cylinder reseal,118,,whole job,paid,independent,2004,,,Yesterday's Tractors,https://yesterdaystractors.com/cgi-bin/viewit.cgi?bd=implment&th=79582,false
 bce128fab5785f43,Case IH,,Hydraulic pump,1900,,parts only,quoted,dealer,2022,9,,TractorByNet,https://tractorbynet.com/forums/threads/hydraulic-pump-kaput.457400,false
-7c15a353e43a97fa,Case IH,DX35,Hydrostatic transmission,12250,,whole job,quoted,dealer,2026,5,,TractorByNet,https://tractorbynet.com/forums/threads/2008-farmall-35-with-bad-hst-pump.671246,false
 cc850452b4830b23,Case IH,DX35,Hydrostatic transmission,14000,,whole job,paid,dealer,2026,6,,TractorByNet,https://tractorbynet.com/forums/threads/2008-farmall-35-with-bad-hst-pump.671246,false
 1c4a830b2b6a26a7,Case IH,,Loader cylinder reseal,120,,whole job,paid,independent,2020,2,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/2250-loader.1464793,false
 65fad9d1d4e83ad5,Ford,6700,Clutch replacement,1500,,labor only,quoted,independent,2009,11,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/time-required-or-flatrate-time.604584,false
@@ -61,25 +60,23 @@ f21d9d2b51097fee,John Deere,4300,Engine rebuild,750,,parts only,paid,diy,2018,2,
 36c6ae296951dca4,John Deere,2210,Engine rebuild,1300,,parts only,paid,diy,2014,,,TractorByNet,https://tractorbynet.com/forums/threads/jd-2210-360-hours-blown-head-gasket.314069,false
 76336f69f84caee5,John Deere,,Engine rebuild,3000,,whole job,paid,independent,2024,1,,TractorByNet,https://tractorbynet.com/forums/threads/how-much-should-i-expect-to-pay-for-having-engine-replaced.473929,false
 04504749676a0d75,John Deere,4255,Engine rebuild,7900,,whole job,paid,dealer,2023,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/engine-rebuild.1791362,false
-4770b55e2b5bacf6,John Deere,,Engine rebuild,12000,,whole job,quoted,dealer,2022,11,,TractorByNet,https://tractorbynet.com/forums/threads/engine-replacement.460509,false
 ef0fd881f0216b2b,John Deere,4300,Engine rebuild,16000,,whole job,quoted,dealer,2017,1,,TractorByNet,https://tractorbynet.com/forums/threads/4300-engine-rebuild.374322,false
-165f8134e6dc2458,John Deere,,Engine rebuild,17500,,whole job,quoted,dealer,2024,1,,TractorByNet,https://tractorbynet.com/forums/threads/how-much-should-i-expect-to-pay-for-having-engine-replaced.473929,false
-d67abff44635f1b0,John Deere,1025R,Engine rebuild,30000,,whole job,quoted,dealer,2026,,,reddit.com,https://reddit.com/r/johndeere/comments/1w9x9hj/1025r_threw_a_rod,false
-17924a5998c47353,John Deere,,Engine Replacement,15000,20000,whole job,quoted,dealer,2024,1,,TractorByNet,https://tractorbynet.com/forums/threads/how-much-should-i-expect-to-pay-for-having-engine-replaced.473929,false
-3c04627265bc3a31,John Deere,1025R,Front axle and steering,100,,parts only,quoted,dealer,2022,,,reddit.com,https://reddit.com/r/johndeere/comments/13jpd05/made_my_own_1025r_front_seals_pn_lvu802855,false
+4770b55e2b5bacf6,John Deere,,Engine Replacement,12000,,whole job,quoted,dealer,2022,11,,TractorByNet,https://tractorbynet.com/forums/threads/engine-replacement.460509,false
+17924a5998c47353,John Deere,2020,Engine Replacement,15000,20000,whole job,quoted,dealer,2024,1,,TractorByNet,https://tractorbynet.com/forums/threads/how-much-should-i-expect-to-pay-for-having-engine-replaced.473929,false
+d67abff44635f1b0,John Deere,1025R,Engine Replacement,30000,,whole job,quoted,dealer,2026,,,reddit.com,https://reddit.com/r/johndeere/comments/1w9x9hj/1025r_threw_a_rod,false
 51aca04f06177b03,John Deere,2305,Front axle and steering,120,,parts only,quoted,dealer,2026,10,,TractorByNet,https://tractorbynet.com/forums/threads/join-deere-2305-steering-leak.805501,false
-25053727586d3956,John Deere,4110,Front axle and steering,390,,parts only,paid,diy,2020,5,,TractorByNet,https://tractorbynet.com/forums/threads/jd-4110-front-axle-seals-leaking-need-help-advice.338024,false
 c875ec2c3826e269,John Deere,4400,Front axle and steering,700,,parts only,quoted,dealer,2005,8,,TractorByNet,https://tractorbynet.com/forums/threads/john-deere-4400-steering-cylinder-failure.63864,false
 3baf2f7afb2342c3,John Deere,2305,Front axle and steering,800,,parts only,quoted,independent,2021,3,,TractorByNet,https://tractorbynet.com/forums/threads/b26-repair-of-broken-u-joint-on-front-drive-shaft-at-hst-output.435289,false
 927ee01aa4253cee,John Deere,110 TLB,Front axle and steering,1180,,parts only,quoted,dealer,2019,11,,TractorByNet,https://tractorbynet.com/forums/threads/jd-110-tlb-front-axle-gear-case-repair.418890,false
 1e03f7dd435791eb,John Deere,6420,Front axle and steering,2200,,parts only,quoted,dealer,2023,,,reddit.com,https://reddit.com/r/Ranching/comments/1dobxnq/john_deere_prices,false
 92c1f14b8a87f0ce,John Deere,4120,Front axle and steering,4000,,parts only,quoted,dealer,2015,5,,TractorByNet,https://tractorbynet.com/forums/threads/john-deere-4120-front-axle-seal-replacement.333542,false
-b68dc0cbd063456d,John Deere,4120,Front axle and steering,389,,whole job,paid,dealer,2015,5,,TractorByNet,https://tractorbynet.com/forums/threads/john-deere-4120-front-axle-seal-replacement.333542,false
 11e658a5e3c30576,John Deere,5065E,Front axle and steering,540,,whole job,quoted,dealer,2024,8,,TractorByNet,https://tractorbynet.com/forums/threads/5065e-tie-rod-ball-joint-boot-seal-replace.483683,false
-e8ca84f285c6b333,John Deere,4600,Front axle and steering,1300,,whole job,paid,independent,2025,,,TractorByNet,https://tractorbynet.com/forums/threads/front-mfwd-jd4600-leaking-axle-seals.525613,false
-8631834b7966a8f1,John Deere,4600,Front axle and steering,1400,,whole job,paid,dealer,2025,1,,TractorByNet,https://tractorbynet.com/forums/threads/2006-4320-front-wheel-seals-leaking.526786,false
 26c76911566943b9,John Deere,4120,Front axle and steering,1600,,whole job,paid,,2015,5,,TractorByNet,https://tractorbynet.com/forums/threads/john-deere-4120-front-axle-seal-replacement.333542,false
+3c04627265bc3a31,John Deere,1025R,Front axle seal,100,,parts only,quoted,dealer,2022,,,reddit.com,https://reddit.com/r/johndeere/comments/13jpd05/made_my_own_1025r_front_seals_pn_lvu802855,false
+25053727586d3956,John Deere,4110,Front axle seal,390,,parts only,paid,diy,2020,5,,TractorByNet,https://tractorbynet.com/forums/threads/jd-4110-front-axle-seals-leaking-need-help-advice.338024,false
+b68dc0cbd063456d,John Deere,4120,Front axle seal,389,,whole job,paid,dealer,2015,5,,TractorByNet,https://tractorbynet.com/forums/threads/john-deere-4120-front-axle-seal-replacement.333542,false
 6e83404d74571d79,John Deere,3720,Front axle seal,600,,whole job,quoted,dealer,2023,11,,TractorByNet,https://tractorbynet.com/forums/threads/john-deere-3720-front-axle-seal.472762,false
+8631834b7966a8f1,John Deere,4600,Front axle seal,1400,,whole job,paid,dealer,2025,1,,TractorByNet,https://tractorbynet.com/forums/threads/2006-4320-front-wheel-seals-leaking.526786,false
 2f4c9e9c425a857a,John Deere,4600,Front axle seal,1500,2000,whole job,quoted,dealer,2021,2,,TractorByNet,https://tractorbynet.com/forums/threads/jd-4600-4wd-leaking-front-axle.433956,false
 2a18a7c0d5cb4317,John Deere,790,Fuel system,500,,parts only,paid,diy,2016,1,,TractorByNet,https://tractorbynet.com/forums/threads/deere-790-injection-pump-needed.350601,false
 4e3f188c0f41a2ba,John Deere,1050,Fuel system,668,,whole job,paid,independent,2021,4,,TractorByNet,https://tractorbynet.com/forums/threads/john-deere-1050-fuel-injection-pump.436413,false
@@ -89,12 +86,9 @@ f917ab949a16cba2,John Deere,790,Fuel system,1800,,whole job,quoted,,2016,1,,Trac
 a27c9e9ad6811289,John Deere,790,Head gasket,116,,parts only,paid,dealer,2020,2,,TractorByNet,https://tractorbynet.com/forums/threads/epic-790-hydraulic-pump-fail-oil-flowing-from-dip-stic-bent-connecting-rod-and.421536,false
 0ba5989266cedc2e,John Deere,850,Head gasket,750,,whole job,paid,independent,2012,3,,TractorByNet,https://tractorbynet.com/forums/threads/head-gasket-on-a-850.207038,false
 dfba6aecc816a0e7,John Deere,,Hydraulic cylinder reseal,600,,labor only,quoted,dealer,2019,,,reddit.com,https://reddit.com/r/johndeere/comments/flftwi/john_deere_service_cost,false
-387b0f4587c6f486,John Deere,420 Loader,Hydraulic cylinder reseal,104,,parts only,paid,,2019,1,,TractorByNet,https://tractorbynet.com/forums/threads/aftermarket-cylinders-on-420-loader.407714,false
 54089fa1e44e8f56,John Deere,8B Backhoe,Hydraulic cylinder reseal,135,,parts only,quoted,dealer,2019,1,,TractorByNet,https://tractorbynet.com/forums/threads/8b-backhoe-hyd-cylinder.407591,false
 4f603b0899ce3a30,John Deere,5103,Hydraulic cylinder reseal,157,,parts only,quoted,dealer,2022,9,,TractorByNet,https://tractorbynet.com/forums/threads/jd-5103-steering-cylinder.457392,false
-7cec5c16fdffd9d4,John Deere,4200,Hydraulic cylinder reseal,550,,parts only,paid,dealer,2015,12,,TractorByNet,https://tractorbynet.com/forums/threads/jd-4200-with-420-loader-replacement-cylinder.348753,false
 31b444f92a70356b,John Deere,8B Backhoe,Hydraulic cylinder reseal,1500,,parts only,quoted,dealer,2019,1,,TractorByNet,https://tractorbynet.com/forums/threads/8b-backhoe-hyd-cylinder.407591,false
-76a65ba20dfe810e,John Deere,4600,Hydraulic cylinder reseal,1500,,parts only,quoted,dealer,2022,5,,TractorByNet,https://tractorbynet.com/forums/threads/540-loader-bucket-cylinder-broke.450345,false
 c03172c67542d36d,John Deere,300 Backhoe,Hydraulic cylinder reseal,2500,,parts only,quoted,dealer,2022,3,,TractorByNet,https://tractorbynet.com/forums/threads/jd300-backhoe-leaking-help.448371,false
 a228ad42171b74bb,John Deere,,Hydraulic cylinder reseal,800,,whole job,quoted,dealer,2019,,,reddit.com,https://reddit.com/r/johndeere/comments/flftwi/john_deere_service_cost,false
 4ffbddc294ec14f6,John Deere,4430,Hydraulic pump,1100,,parts only,paid,,2014,6,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/4430-jd-hydraulic-problems.1188287,false
@@ -118,6 +112,9 @@ daccf9443908f09b,John Deere,4020,Injectors,400,,whole job,paid,independent,2016,
 f56963f7e5c82489,John Deere,,Injectors,1000,,whole job,paid,independent,2016,8,,TractorByNet,https://tractorbynet.com/forums/threads/any-injection-pump-specialists.354338,false
 0dcaa7ab1b18d44d,John Deere,1050,Injectors,3000,,whole job,quoted,dealer,2022,7,,TractorByNet,https://tractorbynet.com/forums/threads/jd-1050-labor-cost-for-cleaning-and-reinstalling-injectors.454849,false
 a56b582a19349a20,John Deere,5100E,Injectors,3000,,whole job,quoted,dealer,2021,4,,TractorByNet,https://tractorbynet.com/forums/threads/jd-5100e-engine-problem-dealer-doesnt-know-what-it-is.437011,false
+387b0f4587c6f486,John Deere,420 Loader,Loader cylinder reseal,104,,parts only,paid,,2019,1,,TractorByNet,https://tractorbynet.com/forums/threads/aftermarket-cylinders-on-420-loader.407714,false
+7cec5c16fdffd9d4,John Deere,4200,Loader cylinder reseal,550,,parts only,paid,dealer,2015,12,,TractorByNet,https://tractorbynet.com/forums/threads/jd-4200-with-420-loader-replacement-cylinder.348753,false
+76a65ba20dfe810e,John Deere,4600,Loader cylinder reseal,1500,,parts only,quoted,dealer,2022,5,,TractorByNet,https://tractorbynet.com/forums/threads/540-loader-bucket-cylinder-broke.450345,false
 a2667f7d25b7027d,John Deere,,Loader cylinder reseal,200,,whole job,paid,independent,2022,1,,TractorByNet,https://tractorbynet.com/forums/threads/hydraulic-arm-cylinder-repairs.445978,false
 90b43c9a27d0b831,John Deere,4320,Other,3000,,labor only,quoted,dealer,2019,10,,TractorByNet,https://tractorbynet.com/forums/threads/4320-coolant-leak-from-timing-cover-advise-please.417998,false
 54982a051d4043c2,John Deere,2032R,Other,270,,parts only,paid,,2019,,,reddit.com,https://reddit.com/r/johndeere/comments/cze1pl/compact_utility_hydraulic_leaks,false
@@ -247,7 +244,6 @@ fef07a55646f19c8,Kubota,B6200,Cooling system,650,,parts only,quoted,dealer,2013,
 9b2fe2a0cb39d5e2,Kubota,B3350,"DPF, DEF and EGR (emissions)",600,,labor only,quoted,dealer,2023,10,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-b3350-regen-and-stalling-problems.471742,false
 56548514008a0350,Kubota,,"DPF, DEF and EGR (emissions)",600,,parts only,quoted,dealer,2020,,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/have-problems-with-m108s-bad-injector.46927,false
 14016ee22f00e3af,Kubota,L4760,"DPF, DEF and EGR (emissions)",1200,,parts only,quoted,dealer,2021,2,,TractorByNet,https://tractorbynet.com/forums/threads/dpf-regen-cycles-fuel-additives.433283,false
-8195599681ff9efa,Kubota,B3350,"DPF, DEF and EGR (emissions)",4000,,parts only,quoted,dealer,2023,,,TractorByNet,https://tractorbynet.com/forums/threads/b3350-regen-problems-fix.446467,false
 efa68b210773336f,Kubota,B3350,"DPF, DEF and EGR (emissions)",4000,,parts only,quoted,dealer,2023,10,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-b3350-regen-and-stalling-problems.471742,false
 757216eb2bf0dbc7,Kubota,B3350,"DPF, DEF and EGR (emissions)",5000,,parts only,quoted,dealer,2019,5,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-b3350-diesel-particulate-filter-dpf-regeneration-issues.407978,false
 885486d0d1b9c78f,Kubota,M7060,"DPF, DEF and EGR (emissions)",7500,,parts only,quoted,dealer,2026,7,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/buying-out-of-state-m7060-w-deleted-def-system-and-transporting-using-in-ca.79989,false
@@ -255,11 +251,13 @@ efa68b210773336f,Kubota,B3350,"DPF, DEF and EGR (emissions)",4000,,parts only,qu
 27cbd86f0abd558d,Kubota,M62,"DPF, DEF and EGR (emissions)",3039,,whole job,paid,dealer,2025,10,,TractorByNet,https://tractorbynet.com/forums/threads/particulate-filter.599857,false
 fe4e424d7d6a521e,Kubota,L6060,"DPF, DEF and EGR (emissions)",3500,,whole job,quoted,dealer,2013,10,,TractorByNet,https://tractorbynet.com/forums/threads/cost-of-a-new-dpf-filter-for-an-l60-just-curious.294560,false
 cad8f1abc69879d4,Kubota,B3350,"DPF, DEF and EGR (emissions)",3750,,whole job,paid,,2021,6,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-b3350-tractor-regeneration-problems.331669,false
+8195599681ff9efa,Kubota,B3350,"DPF, DEF and EGR (emissions)",4000,,whole job,paid,dealer,2023,,,TractorByNet,https://tractorbynet.com/forums/threads/b3350-regen-problems-fix.446467,false
 004e53caf06141c1,Kubota,,"DPF, DEF and EGR (emissions)",4700,,whole job,quoted,,2019,12,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/dpf-question.43374,false
 a721543b2a49e5c5,Kubota,B3350,"DPF, DEF and EGR (emissions)",5700,,whole job,quoted,dealer,2024,9,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/kubota-refuses-to-honor-my-5-year-emissions-warranty-on-my-b3350.70737,false
 9841ca4ea6ca91aa,Kubota,M5 111,"DPF, DEF and EGR (emissions)",8000,,whole job,paid,dealer,2026,9,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/2018-m5-111-def-scr-sensor-issues-rendered-our-tractor-useless-after-8k-in-repairs-help.80605,false
 6208b742c05a3395,Kubota,M9960,"DPF, DEF and EGR (emissions)",9000,,whole job,quoted,dealer,2026,1,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/kubota-m9960-regen-red-light.78261,false
-a6e710493c624de1,Kubota,L4760,Electrical System,6000,,whole job,quoted,,2020,4,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/l4760dhst-service-call-charges.45167,false
+fb6423cb1a2cde36,Kubota,L45,Electrical System,2300,,whole job,paid,dealer,2014,12,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-hst-solenoid-connector-broken-wire-2300-skinning.327776,false
+a6e710493c624de1,Kubota,L4760,Electrical System,6000,,whole job,quoted,dealer,2020,4,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/l4760dhst-service-call-charges.45167,false
 0f1f457393db83e2,Kubota,,Engine rebuild,3000,4000,whole job,quoted,dealer,2019,5,,TractorByNet,https://tractorbynet.com/forums/threads/top-end-damage-guidance-please.412509,false
 1a8e0bac993dbcf4,Kubota,B2410,Engine rebuild,7500,10000,whole job,quoted,dealer,2019,5,,TractorByNet,https://tractorbynet.com/forums/threads/top-end-damage-guidance-please.412509,false
 f1be0786dc9139c2,Kubota,L3901,Engine rebuild,16000,,whole job,quoted,dealer,2024,3,Kentucky,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/16k-repair-bill.68005,false
@@ -272,26 +270,24 @@ dc71094481f95730,Kubota,M6060,Engine Replacement,30014,,whole job,quoted,dealer,
 09e96c00af33e994,Kubota,,Front axle and steering,451,,labor only,paid,dealer,2005,8,,TractorByNet,https://tractorbynet.com/forums/threads/500-00-repair.63493,false
 9560b61f4445231f,Kubota,M4700DT,Front axle and steering,560,,labor only,paid,,2026,6,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/steering-on-a-bx-2360.79852,false
 32de6401c342d852,Kubota,,Front axle and steering,283,,parts only,quoted,dealer,2024,,,reddit.com,https://reddit.com/r/kubota/comments/1kmu283/steering_cylinder_rebuild,false
-7ece35b7f632f548,Kubota,,Front axle and steering,800,,parts only,quoted,,2026,8,,TractorByNet,https://tractorbynet.com/forums/threads/tc45-da-front-reduction-gear-can-i-use-corn-head-grease-instead-of-hyd-oil-have-a-leak-on-the-case-just-above-the-drive-goes-out-totire.764956,false
 a4b676aea34e6bd3,Kubota,BX2230,Front axle and steering,848,,parts only,quoted,dealer,2017,10,,TractorByNet,https://tractorbynet.com/forums/threads/steering-control-valve-for-kubota-2230.386375,false
 0a486dbf6de31595,Kubota,L3710,Front axle and steering,900,,parts only,quoted,dealer,2024,11,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/tie-rod-replacement-l3710.71731,false
 20a30f0df8ccb5c6,Kubota,BX2230,Front axle and steering,1180,,parts only,quoted,dealer,2017,10,,TractorByNet,https://tractorbynet.com/forums/threads/steering-control-valve-for-kubota-2230.386375,false
 7345c21fc7a6f1cf,Kubota,L3710,Front axle and steering,1300,,parts only,quoted,,2022,6,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-l3710-steering-seal-fix.452634,false
 2102e7f7647b72da,Kubota,L4400,Front axle and steering,1400,,parts only,quoted,,2024,8,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/steering-cylinder-seal-kit.54629,false
 b191f3d5121cdff8,Kubota,BX2200,Front axle and steering,200,,whole job,paid,dealer,2012,6,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/bx2200-steering-freewheeling.7087,false
-d7ff975bd28c331f,Kubota,BX2230,Front axle and steering,200,,whole job,paid,,2012,6,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/bx2230-steering-failure.7225,false
-d5d76a170275470a,Kubota,L3540,Front axle and steering,275,,whole job,paid,dealer,2022,10,,TractorByNet,https://tractorbynet.com/forums/threads/front-axle-seal-kubota-l3540.612804,false
-0910f33b347516e1,Kubota,B2400,Front axle and steering,350,,whole job,paid,dealer,2019,,,TractorByNet,https://tractorbynet.com/forums/threads/b2400-front-axle-leak-pivot.418556,false
 ffcaaf5bde3ff05d,Kubota,L3010,Front axle and steering,500,,whole job,paid,dealer,2025,1,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/4wd-repair-costs.72306,false
-b37a541d64fc0bd4,Kubota,L3430,Front axle and steering,800,,whole job,quoted,dealer,2017,,,TractorByNet,https://tractorbynet.com/forums/threads/need-help-w-kubota-l3710-front-axle-bevel-gear-housing-lesak.123302,false
 29854e636fdfc03b,Kubota,M4700DT,Front axle and steering,2200,,whole job,paid,dealer,2022,10,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/steering-cylinder.60255,false
-da62861bbad1beaf,Kubota,M4700DT,Front axle and steering,2200,,whole job,paid,,2026,6,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/steering-on-a-bx-2360.79852,false
 7eb36b96d1f87457,Kubota,B7800,Front axle and steering,2500,,whole job,quoted,dealer,2024,3,,TractorByNet,https://tractorbynet.com/forums/threads/b7800-front-axle-leaking.475104,false
 17637a58cc0fc436,Kubota,M105S,Front axle and steering,8000,,whole job,paid,,2010,5,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/kubota-m-front-hubs.663124,false
 8d3ce014224bd450,Kubota,M5400DT,Front axle seal,300,,parts only,quoted,,2018,9,,TractorByNet,https://tractorbynet.com/forums/threads/m5400dt-front-axle-seals.402821,false
+7ece35b7f632f548,Kubota,,Front axle seal,800,,parts only,quoted,,2026,8,,TractorByNet,https://tractorbynet.com/forums/threads/tc45-da-front-reduction-gear-can-i-use-corn-head-grease-instead-of-hyd-oil-have-a-leak-on-the-case-just-above-the-drive-goes-out-totire.764956,false
+d5d76a170275470a,Kubota,L3540,Front axle seal,275,,whole job,paid,dealer,2022,10,,TractorByNet,https://tractorbynet.com/forums/threads/front-axle-seal-kubota-l3540.612804,false
 182f2541437f2193,Kubota,BX25D,Front axle seal,300,350,whole job,paid,dealer,2020,6,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/leaky-front-axle-seal-repair-cost.45888,false
+0910f33b347516e1,Kubota,B2400,Front axle seal,350,,whole job,paid,dealer,2019,,,TractorByNet,https://tractorbynet.com/forums/threads/b2400-front-axle-leak-pivot.418556,false
 d53372d14141941d,Kubota,B7800,Front axle seal,350,,whole job,quoted,dealer,2016,1,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/b7800-front-axle-leak.15652,false
 30c02583652ff13d,Kubota,B3030,Front axle seal,500,,whole job,quoted,dealer,2014,9,,TractorByNet,https://tractorbynet.com/forums/threads/b3030-front-axle-oil-leak.322227,false
+b37a541d64fc0bd4,Kubota,L3430,Front axle seal,800,,whole job,quoted,dealer,2017,,,TractorByNet,https://tractorbynet.com/forums/threads/need-help-w-kubota-l3710-front-axle-bevel-gear-housing-lesak.123302,false
 53fda2bd978a54bc,Kubota,L2900,Fuel system,245,,parts only,paid,diy,2025,7,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/l2900-fuel-system-problem.76604,false
 a6f75f86b042ab94,Kubota,L2500,Fuel system,814,,parts only,quoted,,2019,12,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/iso-l2500-injection-pump.43212,false
 e327b2016ca3ed93,Kubota,,Fuel system,1200,,parts only,quoted,dealer,2017,3,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/injector-pump.28404,false
@@ -303,8 +299,6 @@ ebc8d2fb372958eb,Kubota,L6060,Fuel system,10000,,whole job,paid,,2022,7,,Tractor
 a97280f2d7f44656,Kubota,L4701,Fuel system,13000,,whole job,quoted,dealer,2024,4,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/kubota-l4701-tractor-fuel-issue.68260,false
 1488f53ec906f618,Kubota,L210,Head gasket,1400,,parts only,quoted,,2014,10,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/l210-head.16147,false
 0994759f3604a963,Kubota,,Hydraulic cylinder reseal,120,,labor only,paid,independent,2023,,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/repacking-hydraulic-cyclinder.61954,false
-fb4e4ac8644f0bc0,Kubota,,Hydraulic cylinder reseal,76,,parts only,quoted,dealer,2022,5,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/seal-kits-b1640a-loader-lift-and-bucket-cylinders.57725,false
-94e8bea4b1262a3f,Kubota,,Hydraulic cylinder reseal,116,,parts only,quoted,dealer,2022,5,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/seal-kits-b1640a-loader-lift-and-bucket-cylinders.57725,false
 23c7b5d2a7acee45,Kubota,B7200,Hydraulic cylinder reseal,121,,parts only,quoted,,2026,9,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/tilt-cylinder-repack-on-b7200.79251,false
 902bdf9f9906690a,Kubota,,Hydraulic cylinder reseal,145,,parts only,quoted,dealer,2025,11,,TractorByNet,https://tractorbynet.com/forums/threads/cylinder-seal-kits-for-kubota-backhoe-bh75.625706,false
 85b2ee771cb8992b,Kubota,B8200,Hydraulic cylinder reseal,200,,parts only,quoted,dealer,2025,11,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/rebuild-or-replace-hydraulic-cylinders-on-b8200.77657,false
@@ -312,26 +306,13 @@ fb4e4ac8644f0bc0,Kubota,,Hydraulic cylinder reseal,76,,parts only,quoted,dealer,
 cac0c6ecde82687b,Kubota,BH75,Hydraulic cylinder reseal,232,,parts only,paid,,2025,8,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-bh75-bent-bucket-cylinder-rod.591143,false
 030c05590b5e4571,Kubota,L2800,Hydraulic cylinder reseal,250,,parts only,quoted,dealer,2025,,,reddit.com,https://reddit.com/r/kubota/comments/1q0ov63/cylinder_reseal_not_that_difficult,false
 4978c34a2fb838ed,Kubota,BH75,Hydraulic cylinder reseal,250,,parts only,quoted,dealer,2025,11,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/seal-kits-for-bh75-backhoe.77505,false
-d5e546c5a3e67723,Kubota,BX25D,Hydraulic cylinder reseal,430,,parts only,quoted,dealer,2017,9,,TractorByNet,https://tractorbynet.com/forums/threads/pop-in-fel-curl-cylinder-in-my-bx25d-bucket-uncurls-on-own-weight.384992,false
-52206bae8317c22f,Kubota,,Hydraulic cylinder reseal,500,,parts only,quoted,,2023,7,,TractorByNet,https://tractorbynet.com/forums/threads/leaking-lift-cylinder-la450-front-end-loader.379303,false
-207908c3eccb4cae,Kubota,,Hydraulic cylinder reseal,900,,parts only,quoted,dealer,2017,10,,TractorByNet,https://tractorbynet.com/forums/threads/leaking-lift-cylinder-la450-front-end-loader.379303,false
-81d2a3fb500ec2d4,Kubota,,Hydraulic cylinder reseal,100,,whole job,quoted,,2020,12,,TractorByNet,https://tractorbynet.com/forums/threads/replace-loader-lift-tilt-cylinders-with-larger-ones.433134,false
 b5489ca711d0be72,Kubota,,Hydraulic cylinder reseal,100,,whole job,paid,independent,2023,,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/leaking-boom-cylinder.61337,false
-caca28d04bd3b5c1,Kubota,B2910,Hydraulic cylinder reseal,100,,whole job,paid,independent,2025,9,Pennsylvania,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/tilt-cylinder-leaking-bx23-la210-1.77048,false
-dfd2db88ce196d28,Kubota,,Hydraulic cylinder reseal,130,,whole job,paid,dealer,2015,,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-loader-cylinders-leaking.332212,false
 34d62c2bf6931709,Kubota,,Hydraulic cylinder reseal,150,,whole job,paid,independent,2023,,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/repacking-hydraulic-cyclinder.61954,false
-7d4f5ce79d25970a,Kubota,B1630,Hydraulic cylinder reseal,213,,whole job,quoted,,2022,,California,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/b1630-fel-bucket-cylinder-rebuild.58576,false
 72f54888ab1f688c,Kubota,L3710,Hydraulic cylinder reseal,220,,whole job,paid,,2022,6,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/give-me-tips-on-removing-rebuilding-l3710-steering-cylinder.58138,false
 594faf7184d52413,Kubota,B7800,Hydraulic cylinder reseal,225,,whole job,quoted,,2023,2,,TractorByNet,https://tractorbynet.com/forums/threads/hydraulic-cylinders-on-l4400-are-dripping.464025,false
-9918d570ae33d848,Kubota,MX5000,Hydraulic cylinder reseal,225,,whole job,quoted,dealer,2020,9,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-loader-ram-hydraulic-cylinder-leaking-mx-5000-loader-lb-702-nervous-need-help.429688,false
-36d075fdf13f0ee9,Kubota,,Hydraulic cylinder reseal,240,,whole job,paid,independent,2012,,,TractorByNet,https://tractorbynet.com/forums/threads/curl-cylinder-rebuild.257643,false
 8736387663501ebf,Kubota,L2350,Hydraulic cylinder reseal,247,,whole job,paid,,2024,,,reddit.com,https://reddit.com/r/tractors/comments/1hcza23/just_paid_550_to_rebuild_2_kubota_l2350_hydraulic,false
-538f53ae6bfcdc2b,Kubota,,Hydraulic cylinder reseal,250,,whole job,quoted,independent,2023,2,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-la402-loader-bucket-cylinder-leak.463471,false
-430848bb5aef834a,Kubota,BX25D,Hydraulic cylinder reseal,275,,whole job,quoted,independent,2017,9,,TractorByNet,https://tractorbynet.com/forums/threads/pop-in-fel-curl-cylinder-in-my-bx25d-bucket-uncurls-on-own-weight.384992,false
-84e485f72bfbc6b3,Kubota,,Hydraulic cylinder reseal,300,,whole job,paid,independent,2023,4,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-wont-start-pissing-loader-cylinder-and-more-oh-my.465730,false
 a170d71647e6b545,Kubota,,Hydraulic cylinder reseal,300,,whole job,quoted,independent,2025,6,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/where-to-buy-cylinder-repair-kits.75515,false
 161903e25fd03a9f,Kubota,,Hydraulic cylinder reseal,325,,whole job,quoted,independent,2025,6,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/where-to-buy-cylinder-repair-kits.75515,false
-7fe83c6ce78e2605,Kubota,,Hydraulic cylinder reseal,459,,whole job,paid,independent,2012,,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/loader-cylinder-replace-vs-rebuild.6376,false
 06bf8e6318bfe074,Kubota,L2800,Hydraulic cylinder reseal,500,,whole job,quoted,dealer,2025,,,reddit.com,https://reddit.com/r/kubota/comments/1q0ov63/cylinder_reseal_not_that_difficult,false
 534a27ea2ea11f17,Kubota,B7200,Hydraulic cylinder reseal,500,,whole job,quoted,independent,2026,4,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/tilt-cylinder-repack-on-b7200.79251,false
 9beda33bb24bea79,Kubota,B7200,Hydraulic cylinder reseal,600,,whole job,paid,,2026,9,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/tilt-cylinder-repack-on-b7200.79251,false
@@ -380,19 +361,31 @@ fca39fa4f4478100,Kubota,L3901,Injectors,1600,,parts only,quoted,,2024,3,,Orange 
 a74035aca3af2036,Kubota,M7060,Injectors,6800,,whole job,quoted,dealer,2026,12,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/m7060-injector-failure-with-240-hours.81311,false
 e1bb7e50c5c6a69d,Kubota,M4-071,Injectors,7000,,whole job,quoted,dealer,2023,9,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/m4-injector-problem-fixed-under-warranty.65233,false
 19bbab59d669b0d6,Kubota,L6060,Injectors,10027,,whole job,paid,dealer,2021,,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-l6060-engine-failure.434620,false
+fb4e4ac8644f0bc0,Kubota,,Loader cylinder reseal,76,,parts only,quoted,dealer,2022,5,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/seal-kits-b1640a-loader-lift-and-bucket-cylinders.57725,false
+94e8bea4b1262a3f,Kubota,,Loader cylinder reseal,116,,parts only,quoted,dealer,2022,5,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/seal-kits-b1640a-loader-lift-and-bucket-cylinders.57725,false
 f058e30c3c17f51f,Kubota,L3130,Loader cylinder reseal,265,,parts only,paid,dealer,2013,2,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-front-loader-cylinders.269921,false
-018f67e73e39dc5f,Kubota,,Loader cylinder reseal,100,,whole job,paid,independent,2020,9,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/got-my-curl-cylinders-back-today.47503,false
+d5e546c5a3e67723,Kubota,BX25D,Loader cylinder reseal,430,,parts only,quoted,dealer,2017,9,,TractorByNet,https://tractorbynet.com/forums/threads/pop-in-fel-curl-cylinder-in-my-bx25d-bucket-uncurls-on-own-weight.384992,false
+52206bae8317c22f,Kubota,,Loader cylinder reseal,500,,parts only,quoted,,2023,7,,TractorByNet,https://tractorbynet.com/forums/threads/leaking-lift-cylinder-la450-front-end-loader.379303,false
+207908c3eccb4cae,Kubota,,Loader cylinder reseal,900,,parts only,quoted,dealer,2017,10,,TractorByNet,https://tractorbynet.com/forums/threads/leaking-lift-cylinder-la450-front-end-loader.379303,false
 38a0af3003436fbf,Kubota,,Loader cylinder reseal,100,,whole job,paid,independent,2024,9,,TractorByNet,https://tractorbynet.com/forums/threads/bx22-fel-curl-cylinder-replacement.490112,false
-53bf709123ade2ac,Kubota,LA402,Loader cylinder reseal,100,,whole job,paid,independent,2022,4,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/repair-la-402-loader-cylinder.57028,false
 64df599683689f66,Kubota,,Loader cylinder reseal,100,,whole job,paid,independent,2022,11,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/loader-cylinder-seals.60747,false
-8dfefde9e1929d5e,Kubota,LA402,Loader cylinder reseal,100,,whole job,paid,independent,2021,6,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/repacking-cylinders.52292,false
+81d2a3fb500ec2d4,Kubota,,Loader cylinder reseal,100,,whole job,quoted,,2020,12,,TractorByNet,https://tractorbynet.com/forums/threads/replace-loader-lift-tilt-cylinders-with-larger-ones.433134,false
 9a3225e5211e1e9b,Kubota,LA402,Loader cylinder reseal,100,,whole job,paid,independent,2020,9,,TractorByNet,https://tractorbynet.com/forums/threads/bucket-cylinder-la463-loader.430053,false
+caca28d04bd3b5c1,Kubota,B2910,Loader cylinder reseal,100,,whole job,paid,independent,2025,9,Pennsylvania,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/tilt-cylinder-leaking-bx23-la210-1.77048,false
 f70a6ff77cbd430f,Kubota,,Loader cylinder reseal,100,,whole job,quoted,,2015,3,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-loader-cylinders-leaking.332212,false
 4cece0aad90d0702,Kubota,BX2200,Loader cylinder reseal,125,,whole job,paid,independent,2015,3,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-loader-cylinders-leaking.332212,false
+dfd2db88ce196d28,Kubota,,Loader cylinder reseal,130,,whole job,paid,dealer,2015,,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-loader-cylinders-leaking.332212,false
 2f94cf22019d4a3b,Kubota,BX22,Loader cylinder reseal,179,,whole job,paid,dealer,2024,9,Pennsylvania,TractorByNet,https://tractorbynet.com/forums/threads/bx22-fel-curl-cylinder-replacement.490112,false
 c601dcc6fe2b0819,Kubota,,Loader cylinder reseal,195,230,whole job,quoted,independent,2022,7,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/b1630-fel-bucket-cylinder-rebuild.58576,false
+7d4f5ce79d25970a,Kubota,B1630,Loader cylinder reseal,213,,whole job,quoted,,2022,,California,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/b1630-fel-bucket-cylinder-rebuild.58576,false
+9918d570ae33d848,Kubota,MX5000,Loader cylinder reseal,225,,whole job,quoted,dealer,2020,9,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-loader-ram-hydraulic-cylinder-leaking-mx-5000-loader-lb-702-nervous-need-help.429688,false
+36d075fdf13f0ee9,Kubota,,Loader cylinder reseal,240,,whole job,paid,independent,2012,,,TractorByNet,https://tractorbynet.com/forums/threads/curl-cylinder-rebuild.257643,false
+538f53ae6bfcdc2b,Kubota,,Loader cylinder reseal,250,,whole job,quoted,independent,2023,2,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-la402-loader-bucket-cylinder-leak.463471,false
 bd85753bcf4c3977,Kubota,,Loader cylinder reseal,250,,whole job,paid,independent,2013,2,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-front-loader-cylinders.269921,false
 ef5297754e980ee8,Kubota,L355,Loader cylinder reseal,250,,whole job,quoted,dealer,2014,2,,TractorByNet,https://tractorbynet.com/forums/threads/3601-loader-cylinder-repair.304432,false
+430848bb5aef834a,Kubota,BX25D,Loader cylinder reseal,275,,whole job,quoted,independent,2017,9,,TractorByNet,https://tractorbynet.com/forums/threads/pop-in-fel-curl-cylinder-in-my-bx25d-bucket-uncurls-on-own-weight.384992,false
+84e485f72bfbc6b3,Kubota,,Loader cylinder reseal,300,,whole job,paid,independent,2023,4,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-wont-start-pissing-loader-cylinder-and-more-oh-my.465730,false
+7fe83c6ce78e2605,Kubota,,Loader cylinder reseal,459,,whole job,paid,independent,2012,,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/loader-cylinder-replace-vs-rebuild.6376,false
 bd22b1d298ff583a,Kubota,L3750DT,Loader cylinder reseal,915,,whole job,paid,independent,2012,2,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/loader-cylinder-replace-vs-rebuild.6376,false
 787b126a9548a3a2,Kubota,L3130,Loader cylinder reseal,1100,,whole job,quoted,dealer,2020,11,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/new-seals-for-all-four-cylinders-for-la-513-loader.48233,false
 8313a2947b795aa6,Kubota,,Loader cylinder reseal,1500,,whole job,paid,,2021,11,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/repacked-fel-cylinders.54757,false
@@ -401,7 +394,6 @@ db492d993e01b841,Kubota,BX23S,Other,221,,parts only,quoted,dealer,2026,6,,Tracto
 7d901ba562414961,Kubota,MX5400HST,Other,1350,,parts only,quoted,dealer,2024,3,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/finding-a-pto-engagement-electrical-connector-for-mx5400hst.68058,false
 68ef4af175f16237,Kubota,,Other,200,,whole job,paid,dealer,2020,7,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/help-air-conditioner-not-cooling.46405,false
 e847a026c96fb949,Kubota,BX22,Other,1000,,whole job,quoted,independent,2025,5,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/bt600-backhoe-control-valve-leaking.74107,false
-fb6423cb1a2cde36,Kubota,,Other,2300,,whole job,paid,dealer,2014,12,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-hst-solenoid-connector-broken-wire-2300-skinning.327776,false
 c56f96eca38e2ccf,Kubota,M4700,PTO,2000,,labor only,quoted,dealer,2024,7,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/m4700-pto-clutch.69375,false
 e0a4ef85d616e4bd,Kubota,M4700,PTO,3000,,labor only,quoted,dealer,2024,6,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/m4700-pto-clutch.69375,false
 92bfb15b09d84f5c,Kubota,BX2350,PTO,1300,,parts only,paid,diy,2018,1,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/experience-with-pto-clutch-failure-bx2350.33833,false
@@ -433,7 +425,7 @@ e9e84a9f49cf36c0,Kubota,,Tires,470,,whole job,paid,dealer,2026,4,,Orange Tractor
 6a55cf3042bd8e06,Kubota,M9960D,Transmission and rear end,8000,,labor only,quoted,dealer,2025,10,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/m9960d-4speed-transmission-rebuild-labor-time.77477,false
 25ebc1fd1bbe67af,Kubota,L3710,Transmission and rear end,500,,parts only,paid,diy,2025,1,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/l3710-gst-no-power-steering-once-shifted-into-gear.71652,false
 a96d93090ebf9de0,Kubota,L3560,Transmission and rear end,14000,,parts only,quoted,dealer,2026,1,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/kubota-l3560-hst-lacks-pushing-power-and-top-speed.77117,false
-5ab7db12d4a73c62,Kubota,B3200,Transmission and rear end,800,,whole job,quoted,independent,2024,10,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-b3200-rear-seal-is-leaking-what-where-exactly-is-the-rear-seal-on-this-tractor.501900,false
+5ab7db12d4a73c62,Kubota,B3200,Transmission and rear end,800,,whole job,quoted,dealer,2024,10,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-b3200-rear-seal-is-leaking-what-where-exactly-is-the-rear-seal-on-this-tractor.501900,false
 1db7aa31b24de8f0,Kubota,B21,Transmission and rear end,2000,,whole job,paid,dealer,2009,12,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/b21-rear-end-noise.829,false
 22b8e970eab47627,Kubota,M4900,Transmission and rear end,2000,,whole job,paid,,2013,3,,TractorByNet,https://tractorbynet.com/forums/threads/broken-hst-no-reverse-huge-to-fix.272775,false
 3588d6aa318589b5,Kubota,M4900,Transmission and rear end,2000,,whole job,paid,dealer,2010,,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/2008-m6800sdt-clutch-replacement.41284,false
@@ -490,14 +482,12 @@ e8510cf70843fd4d,Mahindra,,"DPF, DEF and EGR (emissions)",6000,,parts only,quote
 1b0914b64151be4f,Mahindra,2555,Front axle and steering,1180,,parts only,quoted,dealer,2019,1,,TractorByNet,https://tractorbynet.com/forums/threads/mahidra-2555-hst-power-steering-control-valve-leak.406771,false
 317bbfd883028e69,Mahindra,5570,Front axle and steering,1200,,parts only,quoted,,2023,10,,TractorByNet,https://tractorbynet.com/forums/threads/tie-rod-replacement.471245,false
 b003328b5aca2043,Mahindra,2516,Fuel system,143,,parts only,quoted,dealer,2015,6,,TractorByNet,https://tractorbynet.com/forums/threads/mahindra-2516-gear-fuel-pump.338486,false
-b7917903546c1a14,Mahindra,,Fuel system,143,,parts only,quoted,dealer,2015,6,,TractorByNet,https://tractorbynet.com/forums/threads/fuel-pump-scam-by-dealers.338993,false
 b1c234d9d8fffe4b,Mahindra,,Fuel system,248,,parts only,quoted,,2015,6,,TractorByNet,https://tractorbynet.com/forums/threads/fuel-pump-scam-by-dealers.338993,false
 99eb5854732e04b6,Mahindra,MAX 24,Fuel system,300,,parts only,quoted,,2025,11,,TractorByNet,https://tractorbynet.com/forums/threads/max-24-hst-fuel-pump-specs.624763,false
 880fbd64cb1de6e4,Mahindra,,Fuel system,4200,,parts only,quoted,dealer,2019,11,,TractorByNet,https://tractorbynet.com/forums/threads/mahindra-after-4-1-2-months-sent-parts.419430,false
 2781235c51455aac,Mahindra,5035,Fuel system,850,,whole job,quoted,independent,2019,6,,TractorByNet,https://tractorbynet.com/forums/threads/mahindra-5035-smoking.413576,false
 24e7ff1418114e70,Mahindra,,Fuel system,1500,,whole job,quoted,independent,2024,6,,TractorByNet,https://tractorbynet.com/forums/threads/mahindra-fuel-injection-pump.392612,false
 1c965a8ad1ed3006,Mahindra,4540,Hydraulic cylinder reseal,88,,whole job,paid,independent,2018,4,,TractorByNet,https://tractorbynet.com/forums/threads/mahindra-4540-replacing-steering-hydraulic-cylinder.566323,false
-ec63adbb960a656f,Mahindra,3535,Hydraulic cylinder reseal,500,,whole job,paid,,2021,,,TractorByNet,https://tractorbynet.com/forums/threads/bucket-cylinder-bent-rod.439810,false
 ce2719b133fae6ee,Mahindra,4005,Hydraulic pump,700,800,parts only,quoted,dealer,2008,11,,TractorByNet,https://tractorbynet.com/forums/threads/mahindra-4005-hydraulics.132200,false
 0b2f3f20de0408bc,Mahindra,2555CL,Hydraulic pump,814,,parts only,quoted,,2021,4,,TractorByNet,https://tractorbynet.com/forums/threads/2016-mahindra-2555cl-hst-failed-pump-powertrain-warranty-covered.437085,false
 1b9da36683c560cb,Mahindra,3215,Hydrostatic transmission,4800,,parts only,quoted,dealer,2018,,,TractorByNet,https://tractorbynet.com/forums/threads/2007-3215-hst-mahindra-hydrostatic-transmission-issue.400945,false
@@ -510,6 +500,7 @@ fff0c8e6b951c7a1,Mahindra,5530,Injectors,3650,,parts only,quoted,dealer,2024,4,,
 fc2a6bfb4ea81f42,Mahindra,2538,Loader cylinder reseal,125,,whole job,paid,independent,2018,5,,TractorByNet,https://tractorbynet.com/forums/threads/2538-curl-cylinder-repair-kit.395591,false
 0c7a9321a2600b88,Mahindra,ML112,Loader cylinder reseal,170,,whole job,quoted,independent,2020,5,,TractorByNet,https://tractorbynet.com/forums/threads/ml112-hydr-cyl-rebuild.422846,false
 9839cb7222b5a85a,Mahindra,,Loader cylinder reseal,175,,whole job,quoted,independent,2022,1,,TractorByNet,https://tractorbynet.com/forums/threads/mahindra-fel-hydraulic-leak.446320,false
+ec63adbb960a656f,Mahindra,3535,Loader cylinder reseal,500,,whole job,paid,,2021,,,TractorByNet,https://tractorbynet.com/forums/threads/bucket-cylinder-bent-rod.439810,false
 d2390da3a1f8150f,Mahindra,2538,Loader cylinder reseal,600,,whole job,quoted,independent,2020,6,,TractorByNet,https://tractorbynet.com/forums/threads/2538-bucket-hydraulic-cylinder-replacement.426860,false
 de84ea9710ab98c5,Mahindra,1626,PTO,640,,parts only,quoted,,2025,7,,TractorByNet,https://tractorbynet.com/forums/threads/1626-hst-pto-job.591110,false
 b31c6587ad2c4738,Mahindra,4110,PTO,700,,parts only,paid,,2014,9,,TractorByNet,https://tractorbynet.com/forums/threads/mahindra-4110-pto-wont-work.212156,false
@@ -594,13 +585,12 @@ c1515739ae31ea46,New Holland,Boomer 37,"DPF, DEF and EGR (emissions)",5000,,whol
 6bd1f8444090faf9,New Holland,T4.110,"DPF, DEF and EGR (emissions)",8000,,whole job,paid,dealer,2026,1,,NewAgTalk,https://talk.newagtalk.com/forums/thread-view.asp?tid=1224843,false
 e4c91c2af3e1c9a8,New Holland,3000,Front axle and steering,125,,labor only,quoted,dealer,2009,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/3000-axle-seals-leaking.523488,false
 703a31ac5562c07e,New Holland,3000,Front axle and steering,175,,labor only,quoted,dealer,2009,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/3000-axle-seals-leaking.523488,false
-e49dec09cef6dd8b,New Holland,TW35,Front axle and steering,1500,,labor only,quoted,independent,2024,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/tw35-front-axle-seals.1700907,false
 3de655f2f682ec2a,New Holland,TL80A,Front axle and steering,154,,whole job,paid,independent,2022,10,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/steering-cylinder.60255,false
 bec17c141ed3c5cf,New Holland,TC29DA,Front axle and steering,180,,whole job,paid,dealer,2017,2,,TractorByNet,https://tractorbynet.com/forums/threads/steering-cylinder-repair-or-replacement-on-a-tc29da.375067,false
-17bbc967f66ccc83,New Holland,3000,Front axle and steering,200,,whole job,paid,dealer,2006,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/1973-2000-series-axle-seals-brake-shoes-labor-repair-cost.1305531,false
 33f6985917c47450,New Holland,1620,Front axle and steering,250,350,whole job,quoted,independent,2024,2,,TractorByNet,https://tractorbynet.com/forums/threads/new-holland-1620-steering-cylinder-rebuild-kit-questions.466879,false
 9f2e682a7fbd5fcf,New Holland,TC35A,Front axle and steering,300,400,whole job,quoted,independent,2014,6,North Carolina,TractorByNet,https://tractorbynet.com/forums/threads/need-advice-bent-steering-cylinder-nh-tc35a.315564,false
-125b62a5fc4f8e48,New Holland,TW35,Front axle and steering,1660,,whole job,paid,independent,2024,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/tw35-front-axle-seals.1700907,false
+e49dec09cef6dd8b,New Holland,TW35,Front axle seal,1500,,labor only,quoted,independent,2024,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/tw35-front-axle-seals.1700907,false
+125b62a5fc4f8e48,New Holland,TW35,Front axle seal,1660,,whole job,paid,independent,2024,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/tw35-front-axle-seals.1700907,false
 24ea18c25dce3c51,New Holland,4610,Head gasket,1451,,whole job,quoted,dealer,2013,,,TractorByNet,https://tractorbynet.com/forums/threads/84-ford-4610-head-gasket.290923,false
 46aa5f37fec2ccf3,New Holland,TC30,Head gasket,1600,,whole job,paid,,2013,,,TractorByNet,https://tractorbynet.com/forums/threads/tc-30-wont-start.279860,false
 7094e04e1104844f,New Holland,,Hydraulic cylinder reseal,100,,whole job,paid,independent,2026,3,,TractorByNet,https://tractorbynet.com/forums/threads/leaking-dump-cylinder-diy.661753,false
@@ -652,14 +642,14 @@ c69c9d8a421fb3bc,RK,37,Front axle and steering,969,,parts only,quoted,,2024,2,,T
 a2bd901f3bb3fde9,TYM,T503,PTO,300,,parts only,paid,,2019,3,,TractorByNet,https://tractorbynet.com/forums/threads/2009-tym-t503-pto-quit-working.399947,false
 c9c56e83cad0e957,TYM,T330,Starter and alternator,500,,parts only,quoted,dealer,2022,12,,TractorByNet,https://tractorbynet.com/forums/threads/t330-starter.461640,false
 e62d541b63f65112,TYM,273,Transmission and rear end,250,,parts only,paid,,2017,1,,TractorByNet,https://tractorbynet.com/forums/threads/tym-273hst-wont-move.374154,false
-c0ec34173a0dd261,Unknown,,Clutch replacement,321,,whole job,quoted,independent,2024,11,,TractorByNet,https://tractorbynet.com/forums/threads/ceramic-clutch-discs.514676,false
+c0ec34173a0dd261,Unknown,,Clutch replacement,321,,parts only,quoted,independent,2024,11,,TractorByNet,https://tractorbynet.com/forums/threads/ceramic-clutch-discs.514676,false
 3470fcddf2b3b71d,Unknown,,Clutch replacement,2500,,whole job,quoted,dealer,2010,,,TractorByNet,https://tractorbynet.com/forums/threads/clutch-replacement-pricing.186618,false
 790af062fbba31ba,Unknown,,Cooling system,1500,,parts only,quoted,,2024,12,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/b8200hst-radiator-replacement.72147,false
 5bf517bc777c82d1,Unknown,,Cooling system,150,,whole job,paid,independent,2024,12,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/b8200hst-radiator-replacement.72147,false
 53a5de0a66e41972,Unknown,1742,"DPF, DEF and EGR (emissions)",720,,whole job,paid,dealer,2026,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/2016-1742-wont-regenerate-in-cold-weather.1790346,false
 99dfb2fa0e86e572,Unknown,4710,"DPF, DEF and EGR (emissions)",1900,,whole job,quoted,,2025,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/def-dpf-egr-delete-and-tuning-or-pay-to-repair-broken-def-system-thoughts.1782627,false
 2ed87b6fb57c8dd7,Unknown,1520,Engine rebuild,700,,parts only,paid,diy,2017,,,TractorByNet,https://tractorbynet.com/forums/threads/1520-injectors.386103,false
-0dbb00432f6a783a,Unknown,,Front axle and steering,450,,whole job,quoted,dealer,2014,,,TractorByNet,https://tractorbynet.com/forums/threads/front-axle-pivot-seal.314337,false
+0dbb00432f6a783a,Unknown,,Front axle seal,450,,whole job,quoted,dealer,2014,,,TractorByNet,https://tractorbynet.com/forums/threads/front-axle-pivot-seal.314337,false
 b4bcb9bd044b4d00,Unknown,,Head gasket,150,,labor only,paid,independent,2024,10,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/replacement-cylinder-head.71219,false
 528d0cc882b1623b,Unknown,,Head gasket,500,,whole job,quoted,independent,2012,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/pic-do-i-need-new-head-gasket.985301,false
 684c49c4c84f88d4,Unknown,,Head gasket,1500,,whole job,quoted,independent,2017,,,TractorByNet,https://tractorbynet.com/forums/threads/blown-head-gasket-can-i-use-it.376785,false
@@ -667,21 +657,14 @@ b4bcb9bd044b4d00,Unknown,,Head gasket,150,,labor only,paid,independent,2024,10,,
 5e8ad1b135aa27e7,Unknown,,Hydraulic cylinder reseal,800,,labor only,paid,independent,2026,9,,TractorByNet,https://tractorbynet.com/forums/threads/clamshell-bucket-cylinder-options.767391,false
 0e80b06508f5806d,Unknown,,Hydraulic cylinder reseal,109,,parts only,quoted,independent,2017,2,,TractorByNet,https://tractorbynet.com/forums/threads/advice-on-estimate-for-cylinder-rebuild.374989,false
 b28837a3e09744e8,Unknown,,Hydraulic cylinder reseal,109,,parts only,paid,independent,2026,6,,TractorByNet,https://tractorbynet.com/forums/threads/aftermarket-cylinder-seals.682698,false
-8bd564df9f4bf8a7,Unknown,1630,Hydraulic cylinder reseal,500,,parts only,quoted,dealer,2017,,,TractorByNet,https://tractorbynet.com/forums/threads/1630-loader.375587,false
-22fa36173dc75c9d,Unknown,,Hydraulic cylinder reseal,100,,whole job,paid,independent,2026,2,Tennessee,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/30-yr-old-fel-cyls-leaking-which-route-to-take.78490,false
 b825529112519b76,Unknown,,Hydraulic cylinder reseal,125,,whole job,quoted,independent,2015,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/hydraulic-cylinder-rebuild-price.1295749,false
-36de2a5d3652bc57,Unknown,,Hydraulic cylinder reseal,200,,whole job,quoted,independent,2023,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/2246-qt-front-end-loader-hyd-cylinder.1669547,false
 45ca8462fe088ff1,Unknown,,Hydraulic cylinder reseal,200,,whole job,paid,independent,2023,3,,TractorByNet,https://tractorbynet.com/forums/threads/smc-2408-cylinder-repair-seals.464618,false
 28c673b91b508f76,Unknown,,Hydraulic cylinder reseal,212,,whole job,paid,,2015,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/hydraulic-cylinder-rebuild-price.1295749,false
 cc8b272c72ffe554,Unknown,,Hydraulic cylinder reseal,230,,whole job,paid,independent,2012,,,TractorByNet,https://tractorbynet.com/forums/threads/hydraulic-cylinder-rod-reconditioning.259521,false
 14fd865ea535ba15,Unknown,,Hydraulic cylinder reseal,234,,whole job,paid,,2013,,,TractorByNet,https://tractorbynet.com/forums/threads/hydraulic-cylinder-rod-reconditioning.259521,false
 200cc40881a0ee3a,Unknown,,Hydraulic cylinder reseal,350,,whole job,quoted,independent,2023,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/hyd-cylinder-rebuild.1654893,false
-9ac6aeb88cb356a1,Unknown,,Hydraulic cylinder reseal,360,,whole job,paid,independent,2026,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/dunham-lehr-22-loader-cylinder-disassembly.1796560,false
 dc06dff175e7e1d5,Unknown,,Hydraulic cylinder reseal,400,,whole job,paid,independent,2015,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/hydraulic-cylinder-rebuild-price.1295749,false
-f842fab31b68303c,Unknown,,Hydraulic cylinder reseal,700,,whole job,paid,independent,2018,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/replacement-hydraulic-cylinder-730-loader.1416610,false
-8e4af86abb560de7,Unknown,,Hydraulic cylinder reseal,1000,,whole job,paid,dealer,2020,12,,TractorByNet,https://tractorbynet.com/forums/threads/replace-loader-lift-tilt-cylinders-with-larger-ones.433134,false
 405d89fb0cdad0d3,Unknown,,Hydraulic cylinder reseal,1532,,whole job,quoted,independent,2017,2,,TractorByNet,https://tractorbynet.com/forums/threads/advice-on-estimate-for-cylinder-rebuild.374989,false
-741c2d8a4e104e4b,Unknown,,Hydraulic cylinder reseal,2000,,whole job,quoted,independent,2026,4,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/hydraulic-cylinder-repair-or-replace.79077,false
 042e1cdaa27ef878,Unknown,,Hydrostatic transmission,1078,,parts only,quoted,independent,2007,,,TractorByNet,https://tractorbynet.com/forums/threads/sounds-expensive.99124,false
 0bf71a0668c30369,Unknown,,Hydrostatic transmission,1300,,parts only,quoted,dealer,2007,,,TractorByNet,https://tractorbynet.com/forums/threads/sounds-expensive.99124,false
 281d1814c758d5ad,Unknown,,Injectors,356,,parts only,quoted,dealer,2025,5,,TractorByNet,https://tractorbynet.com/forums/threads/injector-problem-or-something-else.575420,false
@@ -689,6 +672,12 @@ f842fab31b68303c,Unknown,,Hydraulic cylinder reseal,700,,whole job,paid,independ
 5835967e3116ff7a,Unknown,,Injectors,300,,whole job,quoted,independent,2023,,,reddit.com,https://reddit.com/r/tractors/comments/19dzf9g/tractor_injectors,false
 4c2935fbabb1c58a,Unknown,,Injectors,440,,whole job,paid,independent,2023,,,TractorByNet,https://tractorbynet.com/forums/threads/ct225-head-gasket.458643,false
 6c9b27ad2a0e5c1f,Unknown,,Injectors,2350,,whole job,quoted,,2014,,,TractorByNet,https://tractorbynet.com/forums/threads/fuel-injector-pump-replacement.305000,false
+8bd564df9f4bf8a7,Unknown,1630,Loader cylinder reseal,500,,parts only,quoted,dealer,2017,,,TractorByNet,https://tractorbynet.com/forums/threads/1630-loader.375587,false
+22fa36173dc75c9d,Unknown,,Loader cylinder reseal,100,,whole job,paid,independent,2026,2,Tennessee,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/30-yr-old-fel-cyls-leaking-which-route-to-take.78490,false
+36de2a5d3652bc57,Unknown,,Loader cylinder reseal,200,,whole job,quoted,independent,2023,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/2246-qt-front-end-loader-hyd-cylinder.1669547,false
+9ac6aeb88cb356a1,Unknown,,Loader cylinder reseal,360,,whole job,paid,independent,2026,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/dunham-lehr-22-loader-cylinder-disassembly.1796560,false
+f842fab31b68303c,Unknown,,Loader cylinder reseal,700,,whole job,paid,independent,2018,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/replacement-hydraulic-cylinder-730-loader.1416610,false
+8e4af86abb560de7,Unknown,,Loader cylinder reseal,1000,,whole job,paid,dealer,2020,12,,TractorByNet,https://tractorbynet.com/forums/threads/replace-loader-lift-tilt-cylinders-with-larger-ones.433134,false
 4047e6a99e4b7023,Unknown,,PTO,4000,,parts only,quoted,dealer,2024,8,,Orange Tractor Talks,https://orangetractortalks.com/forums/threads/tractor-pto-sensor-plug.67902,false
 d8c19543fbc7f64f,Unknown,,PTO,5500,,whole job,paid,,2017,9,,TractorByNet,https://tractorbynet.com/forums/threads/kubota-l2900-weak-pto-help-please.386216,false
 1ffc9efac988f255,Unknown,,Starter and alternator,169,,whole job,paid,independent,2010,,,Yesterday's Tractors,https://forums.yesterdaystractors.com/threads/620-starter.1511343,false
