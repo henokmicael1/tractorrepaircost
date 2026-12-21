@@ -139,3 +139,13 @@ Prod checks: smoke 17 URLs all 200; sitemap sweep 61/61 = 200 (19 model pages in
 - Visual QA on staging (version 1f7f0997-5b9f-4a12-b6a7-6393adcbaf4b): /, /new-holland, /labor-rates, /john-deere/model/4120, /kubota/model/b7100 clean at 1280 and 390, HTTP 200, CSS loaded, homepage 655, clean "-" placeholders on /labor-rates, no horizontal overflow.
 - D1 backup /workspace/trc-backups/d1-pre-data-v15-20261220-101646.sql; bookmark 00000530-00000024-00005147-eaeb0c3ca41c6ba2e6c91842f4e7b672. No migration.
 - Prod: smoke 26 URLs 200 + CSS, no "poster)" on /labor-rates, homepage "655 Real Prices", live CSV 655 rows, beacon once, www 301; sitemap 112/112 200; load test 1200 requests 0 failures plus 150 light-load requests all 200 (p50 28 ms); tail 301 events all ok (298 x 200, 1 x 301, 2 x 308), 0 5xx, 0 1102. IndexNow 112 URLs accepted.
+
+## Data v16 (branch data-v16, from data-v15), 2026-12-20
+- Production version 49cf1877-bf84-42f3-a72b-a0c129096c92 (deployed 22:42 CT). Rollback: npx wrangler rollback d5fc035d-551c-45f5-93b0-b9a8a42f1818.
+- 42 new verified forum prices (37 TractorByNet, 3 Yesterday's Tractors, 2 Orange Tractor Talks), 655 -> 697. Of the 42: 19 whole-job, 20 parts-only, 3 labor-only. Rows and review snippets: /workspace/data-expansion/r1220b/ (new-rows.json, review-1220b.csv, fresh/ source pages fetched this run).
+- Every source page was fetched again this run (HTTP 200) and each review snippet was checked verbatim against the fetched post text.
+- Cleanliness audit of the existing 655 rows: no duplicates, no em dashes, no bad prices or URLs, no model casing variants. No fixes needed.
+- D1 seed_prices held the older 433-row subset (all ids present in the bundled data). Appended the 42 new rows only (433 -> 475); existing rows untouched. The site reads bundled src/data/prices.json. Insert file: /workspace/data-expansion/r1220b/seed-v16-insert.sql.
+- Staging 29f4ee18: homepage 697, CSV 697, e2e 161/161 on rerun (first run had 3 transient failures in the add-form checks).
+- Prod: key pages 200, homepage "697 Real Prices", live CSV 697 rows with all 42 new ids, all 42 new rows render on their brand repair pages, sitemap 120/120 200, www 301, no em dashes.
+- D1 backup /workspace/trc-backups/d1-pre-data-v16-20261220-223852.sql; bookmark 000005d4-00000000-00005148-6ccfbfbfff593c5d1a214117470844bf.
