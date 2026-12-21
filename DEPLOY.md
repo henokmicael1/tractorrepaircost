@@ -45,13 +45,13 @@ v4 (merge 9ce7eb5, Worker version 7489dd1b-af98-4cd4-b578-b006be8be9ed) passed e
 - Fix committed in bd6d6ae, not yet deployed: the cache key includes the git build id, so each deploy starts with an empty HTML cache. Deploy it with the next release. Alternative: keep previous hashed assets.
 - Details: deploy-logs/v61-prod-result.md.
 
-## v6.2 — sitemap 404 fix + build-id cache key (2026-12-13, live)
+## v6.2: sitemap 404 fix + build-id cache key (2026-12-13, live)
 
 **Root cause of the 10 sitemap 404s:** `src/app/[brand]/model/[model]/page.tsx` validated the *brand* slug with the *model* slug regex (`^[a-z0-9]{1,40}$`, no hyphens), so every hyphenated brand (john-deere, new-holland, case-ih…) hit `notFound()` even though the sitemap legitimately listed it. Fix: `src/lib/slugs.ts` has separate brand/model patterns, `modelPageRows()` (used by the page) and `sitemapModelKeys()` (used by the sitemap, same data source `getAllPrices()`, skips unknown brands/invalid slugs and models with <3 prices). Sitemap can no longer list a URL the page rejects. Models with <3 prices stay noindex and are not in the sitemap.
 
 **Tests:** `src/lib/slugs.test.ts` (35 unit tests total pass); `tests/e2e.mjs` requests every sitemap URL + its CSS and expects 200 ("sitemap urls all 200 (61)").
 
-**Also included:** bd6d6ae (build id in HTML cache key, `/__trc_build/<id>/path`) — after this deploy no stale-CSS window (first prod requests were all MISS, CSS 200).
+**Also included:** bd6d6ae (build id in HTML cache key, `/__trc_build/<id>/path`): after this deploy no stale-CSS window (first prod requests were all MISS, CSS 200).
 
 **Staging** (tractorrepaircost-staging, version 4e2e7472-b498-4e58-90ec-02d740b0096f): e2e 66/66, 300-req load all 200 (0 1102), sitemap sweep 61/61 + CSS 200.
 
@@ -149,3 +149,12 @@ Prod checks: smoke 17 URLs all 200; sitemap sweep 61/61 = 200 (19 model pages in
 - Staging 29f4ee18: homepage 697, CSV 697, e2e 161/161 on rerun (first run had 3 transient failures in the add-form checks).
 - Prod: key pages 200, homepage "697 Real Prices", live CSV 697 rows with all 42 new ids, all 42 new rows render on their brand repair pages, sitemap 120/120 200, www 301, no em dashes.
 - D1 backup /workspace/trc-backups/d1-pre-data-v16-20261220-223852.sql; bookmark 000005d4-00000000-00005148-6ccfbfbfff593c5d1a214117470844bf.
+
+## Weekly cycle, 2026-12-21 (branch weekly-1221, from data-v16)
+- Production version 079e6264-e85b-4e52-b8b1-0dfac1697429 (deployed 08:35 CT). Rollback: npx wrangler rollback 49cf1877-bf84-42f3-a72b-a0c129096c92.
+- D1 seed_prices synced with src/data/prices.json: inserted the 222 missing rows with INSERT OR IGNORE (475 -> 697) and set model "T4 110" -> "T4.110" on one older row. Now 697 rows, 697 distinct ids, every field matches the bundled data. Backup /workspace/trc-backups/d1-pre-weekly-1221-20261221-083120.sql; bookmark before the sync 0000063a-00000000-00005148-8652f290c8db997bbcca8d07a61063bd. Insert file: /workspace/trc-weekly-1221/seed-sync-1221.sql.
+- Redirects (308): /contact, /contact-us, /contacts and /about-us go to /about; /<brand>/<brand> goes to /<brand> for all 16 brand pages. No internal link produced /massey-ferguson/massey-ferguson (all 503 internal links on the 120 sitemap pages return 200), so it was an outside or guessed URL.
+- Structured data: repair pages (brand+repair and /repairs/<repair>) output the BreadcrumbList twice, once from the page and once from the breadcrumb trail. Removed the duplicate; 62 sitemap pages affected, 0 now.
+- Brand model index: "(1 Models)" and "1 Kioti models" now read "(1 Model)" and "1 Kioti model".
+- DEPLOY.md: removed the 2 leftover em dashes.
+- Checks: unit 61/61. Staging ac6b9871: e2e 161/161, load test 1200 requests 0 failures, sitemap 120/120 200. Prod: e2e 161/161, load test 1200 requests 0 failures, sitemap 120/120 200, CSV 697, homepage 697, redirects as expected, www 301, no em dashes, health check 28 URLs 200, max 0.19 s.

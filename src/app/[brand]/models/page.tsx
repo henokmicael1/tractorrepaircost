@@ -28,10 +28,10 @@ export async function generateMetadata({ params }: { params: Promise<{ brand: st
   const data = await load(brand);
   if (!data) return { title: "Page not found", robots: { index: false, follow: true } };
   const { name, models } = data;
-  const options = [name + " Tractor Repair Costs by Model (" + models.length + " Models)", name + " Repair Costs by Model (" + models.length + " Models)", name + " Repair Costs by Model"];
+  const options = [name + " Tractor Repair Costs by Model (" + models.length + (models.length === 1 ? " Model)" : " Models)"), name + " Repair Costs by Model (" + models.length + (models.length === 1 ? " Model)" : " Models)"), name + " Repair Costs by Model"];
   const title = options.find((option) => option.length <= TITLE_TARGET) ?? options[options.length - 1] ?? name;
   const description = fitDescription(
-    "Real repair prices for " + models.length + " " + name + " models. ",
+    "Real repair prices for " + models.length + " " + name + (models.length === 1 ? " model. " : " models. "),
     models.slice(0, 5).map((_, index, list) => list.slice(0, index + 1).map((item) => item.model + " " + span(item)).join(", ") + ". "),
     "Each price links to its source.",
   );

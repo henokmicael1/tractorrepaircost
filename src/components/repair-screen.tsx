@@ -3,7 +3,7 @@ import { LandingHero, StatsStrip, type HeroChip, type StripItem } from "./landin
 import type { RepairContent } from "../../content/repairs";
 import { repairFaqs } from "../../content/repairs";
 import { siteOrigin } from "@/config";
-import { costFaqs, costIntro, crumbList, dataLastModified, jsonLd, priceDataset, repairLabel, repairPhrase, seoStats } from "@/lib/seo";
+import { costFaqs, costIntro, dataLastModified, jsonLd, priceDataset, repairLabel, repairPhrase, seoStats } from "@/lib/seo";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -75,7 +75,8 @@ export function RepairScreen({
   const intro = costIntro(phrase, stats);
   const dataFaqs = costFaqs(phrase, stats);
   const pagePath = brandSlug ? `/${brandSlug}/${repairSlug}` : `/repairs/${repairSlug}`;
-  const graphs: object[] = [crumbList(siteOrigin, crumbs.map((crumb) => ({ ...crumb })))];
+  // The breadcrumb trail in LandingHero already outputs the BreadcrumbList markup.
+  const graphs: object[] = [];
   if (stats.count >= 3) {
     graphs.push(priceDataset({
       origin: siteOrigin,
@@ -156,7 +157,7 @@ export function RepairScreen({
 
   return (
     <article className="pb-20 min-[1100px]:pb-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(graphs) }} />
+      {graphs.length > 0 ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(graphs) }} /> : null}
       <LandingHero
         crumbs={crumbs}
         eyebrow={brandName ? brandName + " · real repair prices" : "All brands · real repair prices"}
