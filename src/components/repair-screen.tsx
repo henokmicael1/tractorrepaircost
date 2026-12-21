@@ -112,7 +112,7 @@ export function RepairScreen({
       : "Typical price " + money(typical) + ", from " + headline.length + " real prices (" + paidQuoted + "). Half paid more than the typical price, half paid less.";
   const chips: HeroChip[] = [
     { href: checkHref, label: "Check my quote", strong: true },
-    ...(visible.length > 0 ? [{ href: "#prices", label: "See all " + visible.length + " prices" }] : []),
+    ...(visible.length > 0 ? [{ href: "#prices", label: visible.length === 1 ? "See 1 price" : "See all " + visible.length + " prices" }] : []),
     ...(guide ? [{ href: "/guides/" + repairSlug, label: "Read the guide" }] : []),
     { href: addHref, label: "Add what you paid" },
   ];

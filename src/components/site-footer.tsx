@@ -7,7 +7,7 @@ export function SiteFooter() {
   const facts = prepared.facts;
   return (
     <footer className="bg-ink text-white">
-      <div className="mx-auto grid w-full max-w-[1200px] gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-5">
+      <div className="mx-auto grid w-full max-w-[1200px] gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_1.35fr]">
         <div className="flex items-center gap-2 font-display text-[16px] font-extrabold tracking-[0.04em] uppercase">
           <Mark size={32} />
           Tractor Repair Cost
@@ -45,7 +45,7 @@ function FooterCol({ title, links }: { title: string; links: [string, string][] 
         {links.map(([href, label]) => (
           <li key={href + label}>
             {href.startsWith("mailto:") ? (
-              <a className="inline-flex min-h-11 max-w-full items-center break-all text-[15px] text-[var(--on-ink)] no-underline hover:underline md:min-h-8" href={href}>{label}</a>
+              <a className="inline-flex min-h-11 max-w-full items-center whitespace-nowrap text-[15px] text-[var(--on-ink)] no-underline hover:underline md:min-h-8" href={href}>{label}</a>
             ) : (
               <Link className="inline-flex min-h-11 items-center text-[15px] text-[var(--on-ink)] no-underline hover:underline md:min-h-8" href={href}>{label}</Link>
             )}

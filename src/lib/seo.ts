@@ -169,7 +169,16 @@ export function costIntro(lower: string, stats: SeoStats): string {
       : `We have ${stats.count} whole-job prices for ${lower}, from ${money(stats.low)} to ${money(stats.high)}. The median is ${money(stats.median)}.`,
   );
   if (stats.p25 && stats.p75) parts.push(`The middle half of prices fall between ${money(stats.p25)} and ${money(stats.p75)}.`);
-  const kinds = stats.quoted === 0 ? `All ${stats.count} were paid prices.` : stats.paid === 0 ? `All ${stats.count} were quotes.` : `${stats.paid} were prices owners paid and ${stats.quoted} were quotes.`;
+  const kinds =
+    stats.count === 1
+      ? stats.quoted === 0
+        ? "It was a paid price."
+        : "It was a quote."
+      : stats.quoted === 0
+        ? `All ${stats.count} were paid prices.`
+        : stats.paid === 0
+          ? `All ${stats.count} were quotes.`
+          : `${stats.paid} were prices owners paid and ${stats.quoted} were quotes.`;
   const span = years(stats);
   parts.push(span ? `${kinds} They date from ${span.replace("–", " to ")}.` : kinds);
   if (stats.dealer && stats.independent) {

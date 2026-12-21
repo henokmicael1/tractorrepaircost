@@ -64,3 +64,13 @@ test("only workers.dev hosts are staging, so noindex never reaches production", 
   assert.equal(isStagingHost("www.tractorrepaircost.com"), false);
   assert.equal(isStagingHost("tractorrepaircost.com:443"), false);
 });
+
+test("intro uses singular wording when there is one price", () => {
+  const paid = costIntro("LS hydraulic pump repair", seoStats([row(2000, { year: 2025 })]));
+  assert.match(paid, /It was a paid price\./);
+  assert.doesNotMatch(paid, /All 1/);
+  const quoted = costIntro("Case IH hydraulic pump repair", seoStats([row(1500, { kind: "quoted", year: 2025 })]));
+  assert.match(quoted, /It was a quote\./);
+  assert.doesNotMatch(quoted, /All 1/);
+  assert.match(costIntro("Kubota clutch replacement", seoStats(rows.filter((r) => r.kind === "paid"))), /All 5 were paid prices\./);
+});

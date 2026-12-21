@@ -43,6 +43,9 @@ export function RangeBar({
   const below = quote !== undefined && quote < min;
   const pin = quote === undefined ? null : place(Math.min(max, Math.max(min, quote)), axisMin, axisMax);
   const typical = median === undefined ? null : money(roundStat(median));
+  // When the typical price equals the lowest or highest price, its label would repeat that end label, so show it at that end instead.
+  const typicalAtMin = typical !== null && typical === money(min);
+  const typicalAtMax = typical !== null && typical === money(max);
   const quoteText = quote === undefined ? "" : above ? `Your quote ${money(quote)} (above range)` : below ? `Your quote ${money(quote)} (below range)` : `Your quote ${money(quote)}`;
   const label = showBand
     ? `Prices range from ${money(min)} to ${money(max)}; most between ${money(roundStat(p25 ?? min))} and ${money(roundStat(p75 ?? max))}; typical ${typical}`
@@ -74,9 +77,9 @@ export function RangeBar({
         </div>
         {compact ? null : (
           <div className="mt-2 flex justify-between gap-3 text-[14px] font-medium text-n-700 tabular-nums">
-            <span>{money(min)}</span>
-            {typical ? <span>Typical {typical}</span> : <span />}
-            <span>{money(max)}</span>
+            <span>{typicalAtMin ? `Typical ${typical}` : money(min)}</span>
+            {typical && !typicalAtMin && !typicalAtMax ? <span>Typical {typical}</span> : <span />}
+            <span>{typicalAtMax && !typicalAtMin ? `Typical ${typical}` : typicalAtMin && typicalAtMax ? "" : money(max)}</span>
           </div>
         )}
       </div>
